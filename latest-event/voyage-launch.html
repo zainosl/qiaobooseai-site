@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-mode="deck">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="乔不不斯 · 一堂 AI 大航海正式发布会（2026.11.29）：接下来，我们一起和 AI，把你的一人公司从 0 推到第一单。">
+<title>AI 大航海正式发布会｜和 AI 一起，把一人公司从 0 推到第一单（2026.11.29）</title>
+<meta name="description" content="2026 一堂 AI 大航海（一人公司 0→1）正式线上发布会完整演示材料：从定位、商业预判、用户需求到产品成交与 AI 协作闭环，含 20 份真实商业闭环诊断速览与上船指南。">
+<link rel="canonical" href="https://qiaoboose.com/latest-event/voyage-launch.html">
+<link rel="icon" href="../campaign-icon.svg" type="image/svg+xml">
+<style>
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d0f;
+  --bg2: #13161a;
+  --surface: #13161a;
+  --raised: #1b2026;
+  --inset: #090b0d;
+  --text: #f7f8fa;
+  --muted: #aeb6c0;
+  --dim: #79838f;
+  --accent: #58e1c1;
+  --accent-2: #3bb89a;
+  --accent-ink: #07110e;
+  --accent-soft: rgba(88, 225, 193, 0.09);
+  --accent-border: rgba(88, 225, 193, 0.32);
+  --gold: #f5ca75;
+  --gold-soft: rgba(245, 202, 117, 0.12);
+  --gold-border: rgba(245, 202, 117, 0.38);
+  --warn: #f6b66b;
+  --warn-soft: rgba(246, 182, 107, 0.11);
+  --warn-border: rgba(246, 182, 107, 0.34);
+  --rose: #ffa1ac;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.17);
+  --border: rgba(255, 255, 255, 0.09);
+  --border2: rgba(255, 255, 255, 0.16);
+  --grid: rgba(88, 225, 193, 0.045);
+  --shadow: 0 24px 72px rgba(0, 0, 0, 0.38);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef2f0;
+  --bg2: #f8faf9;
+  --surface: #f8faf9;
+  --raised: #e4ebe8;
+  --inset: #dde5e2;
+  --text: #151a18;
+  --muted: #4f5d57;
+  --dim: #72807a;
+  --accent: #137a66;
+  --accent-2: #0c6656;
+  --accent-ink: #f7fffc;
+  --accent-soft: rgba(19, 122, 102, 0.09);
+  --accent-border: rgba(19, 122, 102, 0.32);
+  --gold: #a66c10;
+  --gold-soft: rgba(166, 108, 16, 0.10);
+  --gold-border: rgba(166, 108, 16, 0.34);
+  --warn: #a45e14;
+  --warn-soft: rgba(164, 94, 20, 0.10);
+  --warn-border: rgba(164, 94, 20, 0.30);
+  --rose: #c44353;
+  --line: rgba(21, 26, 24, 0.11);
+  --line-strong: rgba(21, 26, 24, 0.20);
+  --border: rgba(21, 26, 24, 0.11);
+  --border2: rgba(21, 26, 24, 0.18);
+  --grid: rgba(19, 122, 102, 0.06);
+  --shadow: 0 18px 48px rgba(20, 38, 32, 0.10);
+}
+
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --topbar-h: 58px;
+  --footbar-h: 54px;
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  color: var(--text);
+  font: 16px/1.62 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.28; letter-spacing: -0.025em; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+em { font-style: normal; color: var(--accent); }
+strong { font-weight: 700; color: var(--text); }
+
+/* Topbar */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--topbar-h);
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 14px; white-space: nowrap;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: grid; place-items: center;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent); font: 700 13px var(--mono);
+}
+.brand-sub { color: var(--muted); font-weight: 500; font-size: 13px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.ctl-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.ctl-btn:hover { border-color: var(--accent); background: var(--raised); }
+.ctl-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.ctl-btn kbd {
+  font: 11px var(--mono); color: var(--dim);
+  border: 1px solid var(--line); border-radius: 4px;
+  padding: 0 4px; line-height: 1.4;
+}
+
+.progress-track {
+  position: fixed; top: var(--topbar-h); left: 0; right: 0;
+  height: 2px; background: var(--line); z-index: 41;
+}
+.progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 220ms ease; }
+
+/* Deck mode */
+html[data-mode="deck"] body { overflow: hidden; }
+html[data-mode="deck"] .deck {
+  position: fixed;
+  top: calc(var(--topbar-h) + 2px);
+  bottom: var(--footbar-h);
+  left: 0; right: 0;
+  overflow: hidden;
+}
+html[data-mode="deck"] .slide {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 24px 36px 30px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 200ms ease, transform 220ms ease;
+}
+html[data-mode="deck"] .slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+html[data-mode="deck"] .slide-inner { margin: auto; }
+
+/* Scroll mode */
+html[data-mode="scroll"] .deck { padding-top: calc(var(--topbar-h) + 16px); padding-bottom: 72px; }
+html[data-mode="scroll"] .slide { padding: 52px 36px; border-bottom: 1px solid var(--line); }
+html[data-mode="scroll"] .footbar { display: none; }
+
+.slide-inner { width: min(1260px, 100%); margin-inline: auto; }
+.slide-inner.wide { width: min(1480px, 100%); }
+
+/* Footbar */
+.footbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--footbar-h);
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.foot-meta { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.slide-counter {
+  font: 700 13px var(--mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.slide-time-badge {
+  font: 600 12px var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.slide-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-arrows { display: flex; align-items: center; gap: 8px; }
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 13px; font-size: 13px; font-weight: 600;
+}
+.nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.nav-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.nav-btn.primary:hover:not(:disabled) { filter: brightness(0.95); color: var(--accent-ink); }
+
+/* Typography & Components */
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 13.5px var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.kicker .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
+.slide-title {
+  font-size: clamp(28px, 3.3vw, 42px);
+  font-weight: 800;
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.slide-lead {
+  font-size: clamp(16px, 1.35vw, 18.5px);
+  color: var(--muted);
+  max-width: 72ch;
+  margin-bottom: 22px;
+  line-height: 1.65;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  min-width: 0;
+}
+.card.highlight {
+  border-color: var(--accent-border);
+  background: linear-gradient(160deg, var(--accent-soft), var(--surface) 60%);
+}
+.card.warn {
+  border-color: var(--warn-border);
+  background: linear-gradient(160deg, var(--warn-soft), var(--surface) 65%);
+}
+.card h3 { font-size: 20px; margin-bottom: 9px; }
+.card h4 { font-size: 16.5px; margin-bottom: 7px; }
+.card p { font-size: 15.5px; color: var(--muted); line-height: 1.68; }
+.card ul, .card ol { margin: 10px 0 0; padding-left: 1.25rem; }
+.card li { font-size: 15.5px; color: var(--muted); line-height: 1.68; }
+.card li + li { margin-top: 8px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.grid-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.split-60-40 { display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; align-items: start; }
+.split-40-60 { display: grid; grid-template-columns: 1fr 1.42fr; gap: 20px; align-items: start; }
+.split-52-48 { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; align-items: start; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text);
+}
+.pill.accent { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+.pill.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+.pill.gold { border-color: var(--gold-border); background: var(--gold-soft); color: var(--gold); }
+
+.callout {
+  margin-top: 16px;
+  padding: 15px 20px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-left: 3px solid var(--accent);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.callout.warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
+  border-left-color: var(--warn);
+}
+
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 18px; border-radius: 8px;
+  background: var(--accent); color: var(--accent-ink);
+  font-weight: 750; font-size: 15px; text-decoration: none;
+  border: 1px solid var(--accent);
+  transition: filter 140ms ease, transform 140ms ease;
+}
+.cta-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.cta-btn.secondary { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
+.cta-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+.cta-btn.small { padding: 8px 14px; font-size: 13.5px; }
+
+/* Slide 2 Stages & Problem lists */
+.stage-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.stage-pill-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 3px;
+}
+.stage-pill-card.active { border-color: var(--accent-border); background: var(--accent-soft); }
+.stage-pill-card.dim { opacity: 0.72; }
+.stage-pill-card b { font: 700 14.5px var(--mono); color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+.stage-pill-card.active b { color: var(--accent); }
+.stage-pill-card span { font-size: 13.5px; color: var(--muted); }
+.tri-list { list-style: none; padding: 0 !important; margin: 8px 0 0 !important; display: grid; gap: 6px; }
+.tri-list li { font-size: 15px !important; line-height: 1.55 !important; margin: 0 !important; color: var(--muted); }
+.tri-list li strong { color: var(--text); }
+
+/* Slide 15 Live 20-Sample Stats */
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+  padding: 15px 18px; display: flex; flex-direction: column; gap: 4px;
+}
+.kpi-card.accent-kpi { border-color: var(--accent-border); background: linear-gradient(155deg, var(--accent-soft), var(--surface) 65%); }
+.kpi-card.warn-kpi { border-color: var(--gold-border); background: linear-gradient(155deg, var(--gold-soft), var(--surface) 65%); }
+.kpi-num { font: 800 clamp(26px, 2.5vw, 34px) var(--mono); color: var(--accent); line-height: 1.1; }
+.kpi-card.warn-kpi .kpi-num { color: var(--gold); }
+.kpi-label { font-size: 14px; font-weight: 700; color: var(--text); }
+.kpi-sub { font-size: 12.5px; color: var(--muted); }
+.avg-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--inset); border: 1px solid var(--line-strong); border-radius: 9px;
+  padding: 10px 16px; margin-bottom: 16px; font-size: 13.5px; color: var(--muted);
+}
+.avg-strip b { color: var(--text); font-family: var(--mono); }
+.avg-strip .low-val { color: var(--rose); }
+.avg-strip .hi-val { color: var(--accent); }
+.case-score-line {
+  display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px;
+  font: 600 12px var(--mono);
+}
+.score-chip { padding: 2px 8px; border-radius: 999px; background: var(--inset); border: 1px solid var(--line); color: var(--muted); }
+.score-chip.low { color: var(--rose); border-color: rgba(255,161,172,0.35); }
+.score-chip.hi { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+.png-case-card {
+  background: var(--surface); border: 1px solid var(--accent-border); border-radius: 11px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.png-case-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.png-case-head h4 { font-size: 15px; margin: 0; color: var(--text); }
+.png-case-frame {
+  background: #0b0d0f; border: 1px solid var(--line-strong); border-radius: 9px;
+  overflow: hidden; cursor: zoom-in; position: relative;
+  display: flex; justify-content: center; align-items: flex-start;
+  height: 360px;
+}
+.png-case-frame img {
+  width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block;
+}
+.png-zoom-hint {
+  position: absolute; right: 8px; bottom: 8px;
+  background: rgba(11,13,15,0.88); color: #58e1c1; border: 1px solid rgba(88,225,193,0.45);
+  font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+}
+.png-case-takeaway { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+.png-case-takeaway strong { color: var(--accent); }
+
+/* Slide 1 Hero */
+.hero-cover {
+  display: grid; grid-template-columns: 1.32fr 0.82fr; gap: 36px; align-items: center;
+}
+.hero-cover h1 {
+  font-size: clamp(34px, 3.8vw, 54px);
+  font-weight: 850;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  margin: 12px 0 18px;
+}
+.hero-cover h1 .line { display: block; }
+.hero-lead-list {
+  display: grid; gap: 7px; margin: 0 0 14px; padding: 0; list-style: none;
+  font-size: 16px; color: var(--muted);
+}
+.hero-lead-list li { display: flex; align-items: baseline; gap: 8px; }
+.hero-lead-list .no { color: var(--dim); font: 700 13px var(--mono); flex: none; }
+.hero-lead-yes {
+  font-size: 16.5px; color: var(--text); line-height: 1.65;
+  padding: 12px 15px; border-radius: 9px;
+  background: var(--accent-soft); border: 1px solid var(--accent-border);
+}
+.hero-agenda {
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.hero-agenda::before {
+  content: "";
+  position: absolute; top: -1px; left: 24px; width: 64px; height: 2px; background: var(--accent);
+}
+.agenda-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.agenda-list li {
+  display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center;
+  padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px;
+}
+.agenda-list li span:first-child { font: 700 12px var(--mono); color: var(--accent); }
+.agenda-list li span:last-child { font: 12px var(--mono); color: var(--dim); }
+
+/* Slide 2 Problem lists */
+.problem-card ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.problem-card li {
+  padding: 8px 12px; border-radius: 8px; background: var(--inset); border: 1px solid var(--line);
+  color: var(--text); font-size: 15px; line-height: 1.5; display: flex; gap: 8px; align-items: baseline;
+}
+.problem-card li::before { content: "•"; color: var(--accent); font-weight: 800; }
+
+/* Slide 3 Medals & Table */
+.profile-box { display: grid; grid-template-columns: 74px 1fr; gap: 15px; align-items: center; margin-bottom: 14px; }
+.avatar { width: 74px; height: 74px; border-radius: 14px; object-fit: cover; border: 1px solid var(--accent-border); background: var(--raised); }
+.medal-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+.medal-card {
+  background: linear-gradient(145deg, var(--gold-soft), var(--inset) 70%);
+  border: 1px solid var(--gold-border);
+  border-radius: 11px;
+  padding: 14px 15px;
+  display: flex; align-items: center; gap: 12px;
+  text-align: left; width: 100%;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+.medal-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+.medal-icon {
+  width: 42px; height: 42px; border-radius: 999px; flex: none;
+  display: grid; place-items: center;
+  background: var(--gold-soft); border: 1.5px solid var(--gold);
+  font-size: 20px; line-height: 1;
+}
+.medal-info b { display: block; font-size: 15px; color: var(--gold); line-height: 1.3; }
+.medal-info span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+.compare-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  font-size: 15px;
+}
+.compare-table th, .compare-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare-table th { background: var(--raised); font-size: 13px; color: var(--muted); font-weight: 700; }
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td:first-child { font-weight: 700; white-space: nowrap; color: var(--text); width: 19%; }
+.compare-table td:nth-child(2) { color: var(--dim); width: 37%; }
+.compare-table td:nth-child(3) { color: var(--text); }
+.compare-table td:nth-child(3) strong { color: var(--accent); }
+
+/* Slide 5 Panorama Graph (ported from voyage.html for full impact) */
+.pan-head-bar {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 12px;
+}
+.pan-counts { display: flex; gap: 22px; flex: none; }
+.pan-counts > div { display: flex; align-items: baseline; gap: 6px; }
+.pan-counts b { font: 800 30px var(--mono); color: var(--accent); line-height: 1; }
+.pan-counts span { font-size: 12.5px; color: var(--muted); }
+.pan-map { border: 1px solid var(--border2); background: var(--bg2); border-radius: 10px; padding: 12px 14px; }
+.pan-workbench {
+  display: grid; grid-template-columns: 1fr 1.25fr 1.25fr 0.9fr;
+  align-items: center; gap: 16px; padding: 2px 2px 12px;
+}
+.pan-host { display: flex; gap: 11px; align-items: center; }
+.pan-ai-symbol {
+  width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px;
+  border: 1px solid var(--accent-border); background: var(--accent-soft);
+  font-size: 22px; color: var(--accent); flex: none;
+}
+.pan-host b { font-size: 16px; display: block; }
+.pan-host p { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; }
+.pan-partner { display: grid; gap: 2px; border-left: 1px solid var(--border2); padding-left: 14px; }
+.pan-partner small { font: 700 10px var(--mono); color: var(--accent); letter-spacing: 0.1em; }
+.pan-partner b { font-size: 13.5px; font-weight: 650; }
+.pan-partner > span { font-size: 11.5px; color: var(--muted); }
+.pan-workflow { font-size: 11.5px; color: var(--muted); line-height: 1.7; text-align: right; }
+.pan-workflow i { font-style: normal; color: var(--accent); margin: 0 4px; }
+.pan-columns {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0;
+  border-top: 1px solid var(--border2); border-left: 1px solid var(--border2);
+}
+.pan-domain {
+  display: grid; grid-template-rows: subgrid; grid-row: span 4; min-width: 0;
+  border-right: 1px solid var(--border2);
+}
+.pan-domain-head { background: var(--accent-soft); padding: 10px 10px; border-bottom: 1px solid var(--border2); }
+.pan-domain-head > small { font: 700 11px var(--mono); color: var(--accent); display: flex; justify-content: space-between; margin-bottom: 4px; }
+.pan-domain-head small span { opacity: 0.55; }
+.pan-domain:last-child .pan-domain-head small span { visibility: hidden; }
+.pan-domain-head h3 { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.pan-domain-head p { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.pan-layer { padding: 10px 10px 11px; border-bottom: 1px solid var(--border2); background: var(--bg); }
+.pan-layer > header { display: flex; justify-content: space-between; gap: 6px; align-items: center; margin-bottom: 7px; }
+.pan-layer header b { font-size: 11px; font-weight: 600; color: var(--muted); }
+.pan-layer header small { font: 10px var(--mono); color: var(--dim); }
+.pan-layer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.pan-layer li { font-size: 12px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.pan-skills { background: var(--accent-soft); }
+.pan-skills header b { color: var(--accent); }
+.pan-skills li { font-size: 12px; color: var(--accent); font-weight: 550; padding-left: 7px; border-left: 2px solid var(--accent-border); }
+.pan-products li { display: flex; gap: 5px; color: var(--muted); }
+.pan-products li::before { content: "▤"; color: var(--dim); font-size: 10px; padding-top: 2px; flex: none; }
+.pan-foundation {
+  display: grid; grid-template-columns: 0.85fr repeat(5, 1fr); gap: 12px;
+  padding: 12px 2px 10px; border-bottom: 1px solid var(--border2);
+}
+.pan-foundation > div small { font-size: 10.5px; color: var(--muted); }
+.pan-foundation h3 { font-size: 15px; margin-top: 3px; }
+.pan-foundation article { border-left: 1px solid var(--border2); padding-left: 11px; }
+.pan-foundation b { display: block; font-size: 12px; font-weight: 650; margin-bottom: 3px; }
+.pan-foundation span { font-size: 11px; color: var(--muted); line-height: 1.55; }
+.pan-loop {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding-top: 9px; font-size: 12px; color: var(--muted);
+}
+.pan-loop i { font-style: normal; color: var(--accent); }
+.pan-loop strong { font-weight: 650; color: var(--accent); }
+
+/* Feishu wiki tree */
+.wiki-tree { background: var(--inset); border: 1px solid var(--line-strong); border-radius: 12px; padding: 15px 17px; font-size: 13.5px; }
+.wiki-tree-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.wiki-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+.wiki-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 7px; background: var(--surface); border: 1px solid transparent; }
+.wiki-list li.core-chain { border-color: var(--accent-border); background: var(--accent-soft); }
+.wiki-list li.skip-trap { border-color: var(--warn-border); background: var(--warn-soft); }
+.wiki-list li small { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.wiki-list li.core-chain small { color: var(--accent); font-weight: 600; }
+.wiki-list li.skip-trap small { color: var(--warn); font-weight: 600; }
+.tag-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.tag-item { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font-size: 13px; }
+.tag-item b { color: var(--accent); display: block; font-size: 12.5px; margin-bottom: 2px; }
+.tag-item span { color: var(--muted); font-size: 12px; }
+
+/* Slide 8: 10 AI tasks */
+.ai-task-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+  padding: 16px 16px; display: flex; flex-direction: column; gap: 7px; min-width: 0;
+  min-height: 196px;
+}
+.ai-task-card.live { border-color: var(--accent-border); background: linear-gradient(160deg, var(--accent-soft), var(--surface) 65%); }
+.ai-task-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.ai-task-num { font: 700 12px var(--mono); color: var(--accent); }
+.ai-task-status { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--raised); color: var(--muted); border: 1px solid var(--line); }
+.ai-task-card.live .ai-task-status { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.ai-task-card h4 { font-size: 16px; line-height: 1.35; margin: 2px 0 0; }
+.ai-task-card p { font-size: 13.5px; color: var(--muted); line-height: 1.58; }
+.ai-task-link { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--accent); font-weight: 650; text-decoration: none; }
+.ai-task-link:hover { text-decoration: underline; }
+
+/* Topic & Milestone cards */
+.topic-card { display: flex; flex-direction: column; gap: 6px; }
+.topic-week { font: 700 12.5px var(--mono); color: var(--accent); }
+.topic-out { margin-top: auto; padding-top: 9px; border-top: 1px dashed var(--line-strong); font-size: 14px; color: var(--text); }
+.topic-out b { color: var(--accent); }
+
+.milestone-card {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+}
+.ms-day { font: 700 13px var(--mono); color: var(--accent); }
+.ms-gate {
+  margin-top: auto; padding: 9px 12px; border-radius: 8px;
+  background: var(--inset); border: 1px solid var(--line);
+  font-size: 14px; color: var(--text); line-height: 1.5;
+}
+.ms-gate b { color: var(--accent); }
+
+/* Slide 14: Embedded Pixel-Faithful Boarding Card Sample */
+.sample-boarding-card {
+  background: #0b0d0f;
+  color: #f7f8fa;
+  border: 1px solid #32685e;
+  border-top: 4px solid #58e1c1;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+.sbc-kicker { font: 700 11.5px var(--mono); color: #58e1c1; letter-spacing: 0.04em; }
+.sbc-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 3px 0 8px; }
+.sbc-title-row h3 { font-size: 21px; font-weight: 800; color: #f7f8fa; margin: 0; }
+.sbc-stage { font-size: 12.5px; color: #58e1c1; font-weight: 700; }
+.sbc-meta { font-size: 12px; color: #a9b0ba; margin-bottom: 10px; }
+.sbc-charts { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px; align-items: center; margin-bottom: 12px; }
+.sbc-bars { display: grid; gap: 5px; }
+.sbc-bar-row {
+  display: grid; grid-template-columns: 58px 1fr 34px; gap: 8px; align-items: center;
+  background: #13161a; padding: 5px 8px; border-radius: 5px; font-size: 12px;
+}
+.sbc-bar-row.ai-row { background: #1c2026; margin-top: 3px; }
+.sbc-segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.sbc-seg { height: 7px; border-radius: 2px; background: #2e363f; }
+.sbc-seg.low { background: #ffa1ac; }
+.sbc-seg.mid { background: #f5ca75; }
+.sbc-seg.high { background: #58e1c1; }
+.sbc-score { text-align: right; font: 700 11.5px var(--mono); }
+.sbc-score.low { color: #ffa1ac; }
+.sbc-score.mid { color: #f5ca75; }
+.sbc-score.high { color: #58e1c1; }
+.sbc-box {
+  background: #13161a; border: 1px solid #262e36; border-radius: 7px;
+  padding: 8px 11px; margin-bottom: 7px;
+}
+.sbc-box.accent-box { background: #172122; border-color: #2b544d; }
+.sbc-box b { display: block; font-size: 11.5px; color: #58e1c1; margin-bottom: 2px; }
+.sbc-box p { font-size: 12.5px; color: #e8edf2; line-height: 1.45; margin: 0; }
+.sbc-problem {
+  background: #16181c; border-left: 2.5px solid #f5ca75; border-radius: 5px;
+  padding: 7px 10px; font-size: 12px; color: #d5dce3;
+}
+.sbc-problem b { color: #f5ca75; }
+
+/* Steps, FAQ, QR */
+.step-item {
+  display: grid; grid-template-columns: 30px 1fr; gap: 11px; align-items: start;
+  padding: 11px 14px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line);
+}
+.step-item + .step-item { margin-top: 9px; }
+.step-num {
+  width: 26px; height: 26px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--accent-soft); border: 1px solid var(--accent-border);
+  color: var(--accent); font: 700 12.5px var(--mono);
+}
+.step-item h4 { font-size: 15.5px; margin-bottom: 3px; }
+.step-item p { font-size: 14.5px; color: var(--muted); line-height: 1.58; }
+
+.faq-list { display: grid; gap: 12px; }
+.faq-item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.faq-item summary {
+  list-style: none; cursor: pointer; padding: 14px 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  font-weight: 700; font-size: 16.5px;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; font: 700 18px var(--mono); color: var(--accent); flex-shrink: 0; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-body { padding: 12px 20px 15px; font-size: 15.5px; line-height: 1.68; color: var(--muted); border-top: 1px solid var(--line); }
+
+.qr-card {
+  background: var(--surface); border: 1px solid var(--accent-border);
+  border-radius: 14px; padding: 18px 20px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+}
+.qr-card img { width: 156px; height: 156px; border-radius: 10px; background: #fff; padding: 6px; object-fit: contain; border: 1px solid var(--line); }
+.qr-dual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.qr-mini { width: 96px; height: 96px; border-radius: 8px; background: #fff; padding: 4px; object-fit: contain; border: 1px solid var(--accent-border); flex: none; cursor: zoom-in; }
+.url-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--inset); border: 1px solid var(--accent-border);
+  border-radius: 9px; padding: 9px 13px; font: 600 13.5px var(--mono); color: var(--accent);
+  word-break: break-all;
+}
+
+/* Modal & Lightbox */
+.modal {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(5, 8, 10, 0.82); backdrop-filter: blur(8px);
+  display: none; place-items: center; padding: 24px;
+}
+.modal.open { display: grid; }
+.modal-panel {
+  width: min(1020px, 100%); max-height: 86vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow);
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ov-item {
+  text-align: left; padding: 11px 13px; border-radius: 9px;
+  background: var(--raised); border: 1px solid var(--line);
+  transition: border-color 140ms ease;
+}
+.ov-item:hover, .ov-item.current { border-color: var(--accent); background: var(--accent-soft); }
+.ov-item span { display: block; font: 700 11px var(--mono); color: var(--accent); margin-bottom: 4px; }
+.ov-item strong { display: block; font-size: 13.5px; line-height: 1.35; }
+.lightbox-img { max-width: min(1000px, 92vw); max-height: 86vh; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); }
+
+/* Two-part Speaker Notes Drawer */
+.notes-bar {
+  position: fixed;
+  right: 22px; bottom: calc(var(--footbar-h) + 14px);
+  width: min(470px, calc(100vw - 44px));
+  z-index: 45;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+.notes-bar.open { display: block; }
+.notes-head {
+  font-size: 12.5px; color: var(--accent); font-family: var(--mono);
+  margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+}
+.notes-grid { display: grid; gap: 9px; }
+.notes-block {
+  background: var(--inset); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+}
+.notes-block.interact { border-color: var(--gold-border); background: var(--gold-soft); }
+.notes-block b { display: block; font-size: 12px; margin-bottom: 4px; color: var(--accent); }
+.notes-block.interact b { color: var(--gold); }
+.notes-block p { font-size: 13px; color: var(--text); line-height: 1.55; }
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .pan-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pan-workbench { grid-template-columns: 1fr 1fr; }
+  .pan-foundation { grid-template-columns: repeat(3, 1fr); }
+  .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .hero-cover, .split-60-40, .split-40-60, .split-52-48, .grid-2, .grid-3, .grid-4, .grid-5, .grid-6, .sbc-charts, .pan-columns, .pan-foundation {
+    grid-template-columns: 1fr;
+  }
+  .brand-sub, .ctl-btn kbd, .slide-time-badge { display: none; }
+  html[data-mode="deck"] .slide { padding: 18px 16px 26px; justify-content: flex-start; }
+  .topbar, .footbar { padding: 0 14px; }
+}
+@media print {
+  .topbar, .progress-track, .footbar, .notes-bar { display: none !important; }
+  html[data-mode="deck"] body { overflow: visible; }
+  html[data-mode="deck"] .deck { position: static; overflow: visible; }
+  html[data-mode="deck"] .slide { position: static; opacity: 1; pointer-events: auto; transform: none; page-break-after: always; padding: 20px 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#slide-1" id="brand-home">
+    <span class="brand-mark">Q</span>
+    <span>乔不不斯 · AI 大航海</span>
+    <span class="brand-sub">正式发布会（2026.11.29）</span>
+  </a>
+  <div class="controls">
+    <button class="ctl-btn" id="btn-overview" type="button" title="目录概览 (G)">目录 <kbd>G</kbd></button>
+    <a class="ctl-btn" href="voyage.html" style="text-decoration:none;" title="返回一起完成你的一人公司 0～1 活动页">← 返回活动页</a>
+    <button class="ctl-btn" id="btn-mode" type="button" title="切换演示/长页模式 (M)">长页模式 <kbd>M</kbd></button>
+    <button class="ctl-btn" id="btn-theme" type="button" title="切换暗色/亮色 (T)">亮色 <kbd>T</kbd></button>
+    <button class="ctl-btn" id="btn-full" type="button" title="全屏 (F)">全屏 <kbd>F</kbd></button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 01 -->
+  <section class="slide is-active" id="slide-1" data-title="开场封面" data-time="14:00 · 开场">
+    <div class="slide-inner hero-cover">
+      <div>
+        <div class="kicker"><span class="dot"></span>一堂 AI 大航海 · 正式线上发布会 · 2026.11.29</div>
+        <h1>
+          <span class="line">接下来，我们一起和 AI，</span>
+          <span class="line">把你的一人公司<em>从 0 推到第一单</em>。</span>
+        </h1>
+        <ul class="hero-lead-list">
+          <li><span class="no">× 不是</span><span>来听一堆空泛的 AI 概念、听完激动三天就忘；</span></li>
+          <li><span class="no">× 不是</span><span>收藏一堆永远用不上的提示词和吃灰资料包；</span></li>
+          <li><span class="no">× 不是</span><span>闭门造车写完美计划，却迟迟不敢迈出第一步；</span></li>
+        </ul>
+        <p class="hero-lead-yes"><strong>→ 而是带着你自己的真实想法与任务，</strong>走出去向真实用户拿反馈、用 AI 把判断和执行放大，一步步走完选方向、做预判、找需求、做产品、成交交付到复盘的 0→1 完整闭环。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+          <span class="pill accent">主理人：钟蔚（乔不不斯）</span>
+          <span class="pill">8 位创客共建</span>
+        </div>
+      </div>
+      <aside class="hero-agenda">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:17px;">今天 2 小时，一起对齐 4 件事</strong>
+          <span style="font:600 12px var(--mono); color:var(--accent);">14:00 – 16:00</span>
+        </div>
+        <ol class="agenda-list">
+          <li><span>01 定调</span><strong>解决什么问题、适合谁与同行底气</strong><span>25 min</span></li>
+          <li><span>02 实战</span><strong>飞书实践库与十大 AI 落地演示</strong><span>35 min</span></li>
+          <li><span>03 机制</span><strong>串行主线、单轮节奏与第一题剧透</strong><span>25 min</span></li>
+          <li><span>04 上船</span><strong>上船卡实例剖析、答疑与正式报名</strong><span>35 min</span></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SLIDE 02 -->
+  <section class="slide top-align" id="slide-2" data-title="解决什么问题与人群边界" data-time="14:05–14:15">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>01 / 开场定调 · 我们奔着解决哪些真实问题去</div>
+      <h2 class="slide-title">你卡在下面这些问题里吗？<em>实战船员就是来解决它们的</em></h2>
+      <p class="slide-lead">把一人公司从想法推到首单变现，最常见的卡点集中在两条线——如果你近期时间精力还不确定，完全可以先做<strong>观察员</strong>。</p>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <article class="card highlight problem-card">
+          <span class="pill accent" style="margin-bottom:8px;">业务线</span>
+          <h3>想做一门自己能独立完成商业闭环的生意</h3>
+          <p>不大也不小，能由自己组织起来、持续经营。</p>
+          <ul>
+            <li>有经验、有能力，但不知道<strong>先做哪个方向</strong>。</li>
+            <li>有了业务想法，但拿不准<strong>机会值不值得投入</strong>。</li>
+            <li>有想做的产品，但没想清<strong>谁需要、为什么会买</strong>。</li>
+            <li>有了初步方案，但卡在<strong>做出来、找到客户或卖出去</strong>。</li>
+          </ul>
+        </article>
+        <article class="card highlight problem-card">
+          <span class="pill accent" style="margin-bottom:8px;">工作场景线</span>
+          <h3>想把自己的工作结合进 AI，扩大自己的能力边界</h3>
+          <p>让一个人能承担的工作更多，也做得更好。</p>
+          <ul>
+            <li>不知道怎么用 AI <strong>写文章、做视频</strong>。</li>
+            <li>不知道怎么用 AI <strong>做调研</strong>。</li>
+            <li>不知道怎么让 AI 输出<strong>高质量的业务分析</strong>。</li>
+            <li>不知道怎么复用 AI，把<strong>一次做对变成持续好用</strong>。</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="stage-strip">
+        <div class="stage-pill-card active">
+          <b><span>0 → 1 跑通第一个商业闭环</span><span class="pill accent" style="padding:2px 8px; font-size:11.5px;">本次主聚焦</span></b>
+          <span>从还没起步或方向模糊，走到拿到真实首单与交付闭环。</span>
+        </div>
+        <div class="stage-pill-card dim">
+          <b><span>1 → 10 放大已跑通的模式</span><span style="font-size:11.5px; color:var(--dim);">非本次主线</span></b>
+          <span>已稳定获客与交付，核心诉求是放大流量、单价与规模。</span>
+        </div>
+        <div class="stage-pill-card dim">
+          <b><span>10 → 100 组织与多模式扩张</span><span style="font-size:11.5px; color:var(--dim);">非本次主线</span></b>
+          <span>主业务已稳定，重点搭建团队、渠道与新收入模式。</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout" style="margin-top:0;">
+          <strong>✅ 适合做实战船员：</strong>正处在 <strong>0→1 阶段</strong>，被上面业务线或工作场景线的问题卡住、愿意亲自下场拿结果的同学。（近期时间精力还不确定，<strong>可以先做观察员</strong>，先看懂做法、有精力再随时转实战。）
+        </div>
+        <div class="callout warn" style="margin-top:0;">
+          <strong>⚠️ 暂不优先的人群：</strong>如果你已在 <strong>1→10 / 10→100</strong> 稳定变现、只想单点学短视频爆款或纯买量放大，本次主线并不优先；但如果你发了很久内容依然没人买单，很可能前序方向与需求闭环有漏洞，建议留下来听完今天的拆解。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 03 -->
+  <section class="slide" id="slide-3" data-title="个人起点与上轮真实成果" data-time="14:15–14:22">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>02 / 我的起点与真实证据</div>
+      <h2 class="slide-title">上一轮商业大航海：3 个月，从 0 走到 <em>0.5</em></h2>
+      <p class="slide-lead">不敢说已经彻底走完 0→1，但用户、产品、付款、交付与公域获客已经真实接起来了。</p>
+
+      <div class="split-40-60">
+        <div class="card">
+          <div class="profile-box">
+            <img class="avatar" src="https://qiaoboose.com/latest-event/voyage-assets/portrait.d0c8254bbbbf.webp" alt="钟蔚，乔不不斯" onerror="this.style.display='none'">
+            <div>
+              <h3 style="margin-bottom:4px;">钟蔚 · 乔不不斯</h3>
+              <p style="font-size:13.5px;">一堂 3 年学龄同学 · 8 年 AI 产品经验，曾任头部 AI 大厂产品一号位（千万级软硬件产品线）。</p>
+            </div>
+          </div>
+          <ul>
+            <li><strong>和你一样的起步条件：</strong>利用工作日晚上和周末，把产品、商业与 AI 经验放进真实市场检验。</li>
+            <li><strong>全程开源实践：</strong>把预判、调研、产品设计、关键会议与踩坑记录持续公开，帮你直接站在已有积累上起步。</li>
+          </ul>
+          <div class="medal-row">
+            <button class="medal-card" type="button" data-lightbox="https://qiaoboose.com/latest-event/voyage-assets/award-breakthrough.b451568f3ccf.webp" title="点击可查看原始榜单">
+              <span class="medal-icon" aria-hidden="true">🏅</span>
+              <span class="medal-info">
+                <b>突破先锋奖 · TOP 10</b>
+                <span>一堂商业突破大航海 · #1463</span>
+              </span>
+            </button>
+            <button class="medal-card" type="button" data-lightbox="https://qiaoboose.com/latest-event/voyage-assets/award-open-source.1af5f5bbc5bc.webp" title="点击可查看原始榜单">
+              <span class="medal-icon" aria-hidden="true">🏆</span>
+              <span class="medal-info">
+                <b>案例开源奖 · TOP 10</b>
+                <span>一堂商业突破大航海 · #1463</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <table class="compare-table">
+            <thead>
+              <tr><th>要回答的问题</th><th>上轮航海前</th><th>三个月后的真实结果</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>服务谁？</td><td>泛泛想服务“一人公司职场人”，谁都像用户</td><td><strong>明确目标用户与需求</strong>，锁定具体服务对象</td></tr>
+              <tr><td>卖什么？</td><td>0 个正式产品，只有模糊想法</td><td><strong>2 个付费产品</strong>完成设计并正式发布</td></tr>
+              <tr><td>有人买吗？</td><td>0 位付款用户，不知是礼貌夸还是真愿意买</td><td><strong>7 位付款用户 · 3,193 元</strong>，进入真实交付</td></tr>
+              <tr><td>交付有用吗？</td><td>0 个真实交付案例，流程未经检验</td><td><strong>完成真实交付与反馈</strong>，围绕用户变化持续迭代</td></tr>
+              <tr><td>客户从哪来？</td><td>文章有阅读、微信有人加，但没有购买路径</td><td><strong>首位一堂之外的客户</strong>，从内容走到真实购买</td></tr>
+              <tr><td>一个人怎么做？</td><td>研究、内容与业务零散推进</td><td><strong>AI 深度进入真实业务</strong>（调研、内容、运营、交付）</td></tr>
+              <tr><td>怎样持续交流？</td><td>一百多位零散联系人</td><td><strong>100+ 人一人公司运营群</strong>，围绕同主题持续推进</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 04 -->
+  <section class="slide" id="slide-4" data-title="三位同学的真实校准案例" data-time="14:22–14:27">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>02 / 真实用户服务案例（已匿名脱敏）</div>
+      <h2 class="slide-title">不只是自己跑通：<em>三位真实服务同学的校准变化</em></h2>
+      <p class="slide-lead">过去一对一服务中，我分别帮三位不同卡点的同学，在「找方向」「盘能力」「调 AI 写作」上跑通了关键一步。</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="pill accent" style="margin-bottom:10px;">案例 A · 没方向 → 跑通找方向</span>
+          <h3>用 AI 做了复杂模型，反而越跑越选不出方向</h3>
+          <p style="margin-top:10px;"><strong>原来卡点：</strong>有多年复杂项目与 AI 探索积累，自己搭了多因子建模让 AI 推方向，结果输出越跑越晦涩，看不懂也拿不定主意。</p>
+          <p style="margin-top:12px; color:var(--text);"><strong>服务校准后：</strong>现场复现工作流、果断砍掉复杂建模，改用「AI 时代不变 → 变化 → 个人服务机会」的加减法思路，当场跑出<strong>首批 100 个候选方向池</strong>，明确了按兴趣收敛与下一步验证路径。</p>
+        </article>
+        <article class="card">
+          <span class="pill accent" style="margin-bottom:10px;">案例 B · 能力不确定 → 校准能力资产</span>
+          <h3>多年操盘经验混在平台里，不知自己独立能做什么</h3>
+          <p style="margin-top:10px;"><strong>原来卡点：</strong>近 30 年复杂 B 端咨询与项目操盘经验，但过去价值和团队、平台、人脉绑在一起，自己看自己不清楚，拿不准个人能独立承载什么业务。</p>
+          <p style="margin-top:12px; color:var(--text);"><strong>服务校准后：</strong>用外部视角逐项拆分“个人动作 vs 平台贡献”，校准出<strong>核心能力轴与客户颗粒度</strong>，生成 60 个可独立交付的候选任务，并明确了「个人知识导航」建设路径。</p>
+        </article>
+        <article class="card">
+          <span class="pill accent" style="margin-bottom:10px;">案例 C · AI 写作没反馈 → 校准 AI 写作姿势</span>
+          <h3>天天用 AI 写公众号，自己觉得不错却没阅读转化</h3>
+          <p style="margin-top:10px;"><strong>原来卡点：</strong>已有 ChatGPT Project 坚持日更，但自己和 AI 都认可的稿子发出去反馈平平；精细偏好每次都要重讲，缺少发布后的判断与复盘机制。</p>
+          <p style="margin-top:12px; color:var(--text);"><strong>服务校准后：</strong>把“文笔提示词”和“目标读者真实问题”拆开，不再泛话题硬写，改为从潜客具体问题倒推选题，建立<strong>「发布前判断 → 发布后复盘 → 标准回写 AI」</strong>的轻量写作闭环。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 05 -->
+  <section class="slide top-align" id="slide-5" data-title="经营能力图谱全景" data-time="14:27–14:32">
+    <div class="slide-inner wide">
+      <div class="pan-head-bar">
+        <div>
+          <div class="kicker" style="margin-bottom:4px;"><span class="dot"></span>02 / 同行底气 · 一张图看清可复用的经营底座</div>
+          <h2 class="slide-title" style="margin-bottom:0;">方法、AI 能力与现成产物，<em>站在已有积累上起步</em></h2>
+        </div>
+        <div class="pan-counts">
+          <div><b>36</b><span>方法主题</span></div>
+          <div><b>37</b><span>AI Skills</span></div>
+          <div><b>24</b><span>工具与样板</span></div>
+        </div>
+      </div>
+
+      <div class="pan-map">
+        <div class="pan-workbench">
+          <div class="pan-host"><span class="pan-ai-symbol" aria-hidden="true">✳</span><div><b>AI 工作台</b><p>背景 · 资料 · 任务 · 产物</p></div></div>
+          <div class="pan-partner"><small>AI PARTNER</small><b>经营共创 Partner</b><span>理解我的背景，协作判断与业务推进</span></div>
+          <div class="pan-partner"><small>AI PARTNER</small><b>客户关系 Partner</b><span>从吸引、信任到协作与关系维护</span></div>
+          <div class="pan-workflow">读取材料 <i>→</i> 调用 Skills<br>人来校准 <i>→</i> 产物归档</div>
+        </div>
+        <div class="pan-columns">
+          <article class="pan-domain">
+            <header class="pan-domain-head"><small>01<span>→</span></small><h3>定位与方向</h3><p>我凭什么做，先做什么？</p></header>
+            <section class="pan-layer pan-methods"><header><b>业务方法与 SOP</b><small>06</small></header><ul><li>人生红点与个人约束</li><li>个人能力资产盘点</li><li>个人商业定位设计</li><li>商业模式加减法</li><li>行业机会与商业预判</li><li>市场天花板测算</li></ul></section>
+            <section class="pan-layer pan-skills"><header><b>AI Skills</b><small>04</small></header><ul><li>行业机会预判</li><li>五步法商业画布</li><li>能力校准工作台</li><li>能力资产地图</li></ul></section>
+            <section class="pan-layer pan-products"><header><b>产品、工具与样板</b><small>04</small></header><ul><li>会前能力校准台</li><li>个人能力资产地图</li><li>商业定位与方向评审页</li><li>偏好与约束梳理表</li></ul></section>
+          </article>
+          <article class="pan-domain">
+            <header class="pan-domain-head"><small>02<span>→</span></small><h3>市场与用户</h3><p>谁需要我，真正缺什么？</p></header>
+            <section class="pan-layer pan-methods"><header><b>业务方法与 SOP</b><small>06</small></header><ul><li>OSCAR 调研与对标研究</li><li>真人访谈设计与证据回收</li><li>问卷产品化与定量反馈</li><li>需求拆解、推演、评估、测算</li><li>用户阶段 × 任务细分</li><li>目标用户选择与排除</li></ul></section>
+            <section class="pan-layer pan-skills"><header><b>AI Skills</b><small>07</small></header><ul><li>系统调研</li><li>需求实操分析</li><li>需求场景推演</li><li>访谈证据审计</li><li>安卓真机调研</li><li>小红书资料采集</li><li>微信记录提取</li></ul></section>
+            <section class="pan-layer pan-products"><header><b>产品、工具与样板</b><small>04</small></header><ul><li>一人公司探索路径校准器</li><li>真人访谈作战台</li><li>用户与需求工作台</li><li>对标对象与调研证据库</li></ul></section>
+          </article>
+          <article class="pan-domain">
+            <header class="pan-domain-head"><small>03<span>→</span></small><h3>产品与验证</h3><p>卖什么，怎样小步验证？</p></header>
+            <section class="pan-layer pan-methods"><header><b>业务方法与 SOP</b><small>06</small></header><ul><li>产品内核与最小解决方案</li><li>服务产品化与交付边界</li><li>定价、成本与单元模型</li><li>关键假设识别与排序</li><li>低成本商业验证计划</li><li>业务里程碑与证伪复盘</li></ul></section>
+            <section class="pan-layer pan-skills"><header><b>AI Skills</b><small>04</small></header><ul><li>产品内核提炼</li><li>关键假设教练</li><li>商业验证计划</li><li>业务里程碑</li></ul></section>
+            <section class="pan-layer pan-products"><header><b>产品、工具与样板</b><small>04</small></header><ul><li>能力资产与方向诊断服务</li><li>0～1 变现冲刺方案</li><li>商业模式假设评审页</li><li>14 天验证计划与假设台账</li></ul></section>
+          </article>
+          <article class="pan-domain">
+            <header class="pan-domain-head"><small>04<span>→</span></small><h3>内容与品牌</h3><p>如何持续被看见、被理解？</p></header>
+            <section class="pan-layer pan-methods"><header><b>业务方法与 SOP</b><small>06</small></header><ul><li>选题策略与对标拆解</li><li>标题表达与读者入口</li><li>作者访谈、正文与 APAG 框架</li><li>长分享转视频与切片</li><li>品牌视觉与多平台适配</li><li>内容数据反馈与持续复盘</li></ul></section>
+            <section class="pan-layer pan-skills"><header><b>AI Skills</b><small>09</small></header><ul><li>内容策略</li><li>爆款逆向拆解</li><li>对标选题研究</li><li>标题能力</li><li>正文写作</li><li>品牌设计</li><li>长分享视频制作</li><li>视频封面</li><li>小红书图文排版</li></ul></section>
+            <section class="pan-layer pan-products"><header><b>产品、工具与样板</b><small>04</small></header><ul><li>内容工作台与 AI 写作系统</li><li>标题库、选题库与文章库</li><li>长分享、切片与封面样板</li><li>品牌官网与视觉组件</li></ul></section>
+          </article>
+          <article class="pan-domain">
+            <header class="pan-domain-head"><small>05<span>→</span></small><h3>获客与成交</h3><p>怎样接触客户，促成行动？</p></header>
+            <section class="pan-layer pan-methods"><header><b>业务方法与 SOP</b><small>06</small></header><ul><li>潜客渠道寻找与筛选</li><li>价值讲香与有效差异化</li><li>销售页与产品发布材料</li><li>内容 CTA 与转化路径</li><li>朋友圈内容与私域运营</li><li>客户跟进、信任与关系经营</li></ul></section>
+            <section class="pan-layer pan-skills"><header><b>AI Skills</b><small>08</small></header><ul><li>价值讲香</li><li>差异化审计</li><li>销售页设计</li><li>转化率诊断</li><li>CTA 双三角</li><li>成交型朋友圈</li><li>公众号草稿发布</li><li>安卓内容发布</li></ul></section>
+            <section class="pan-layer pan-products"><header><b>产品、工具与样板</b><small>04</small></header><ul><li>潜在客户渠道库</li><li>官网产品页与案例页</li><li>CRM 客户跟进看板</li><li>公众号与多平台发布流程</li></ul></section>
+          </article>
+          <article class="pan-domain">
+            <header class="pan-domain-head"><small>06<span>→</span></small><h3>交付与进化</h3><p>如何交付，并让下一次更好？</p></header>
+            <section class="pan-layer pan-methods"><header><b>业务方法与 SOP</b><small>06</small></header><ul><li>会前、会中、会后服务流程</li><li>能力证据挖掘与真人校准</li><li>用户长期档案与交付记录</li><li>案例提炼与证据追溯</li><li>AI 双三角与四阶螺旋</li><li>复盘回流与能力版本迭代</li></ul></section>
+            <section class="pan-layer pan-skills"><header><b>AI Skills</b><small>05</small></header><ul><li>服务案例库管理</li><li>AI 双三角</li><li>AI 数据飞轮</li><li>内容系统复盘</li><li>课程方法论提炼</li></ul></section>
+            <section class="pan-layer pan-products"><header><b>产品、工具与样板</b><small>04</small></header><ul><li>18 个服务场景案例</li><li>会后能力地图与交付样板</li><li>用户长期档案与服务记录</li><li>双三角能力页面与复盘记录</li></ul></section>
+          </article>
+        </div>
+        <div class="pan-foundation">
+          <div><small>持续积累的底座</small><h3>长期知识库</h3></div>
+          <article><b>商业模式与判断</b><span>五步法画布 · 关键假设<br>行业预判 · 版本演变</span></article>
+          <article><b>市场与对标</b><span>对标对象 · 产品研究<br>渠道情报 · 调研证据</span></article>
+          <article><b>用户与服务案例</b><span>用户档案 · 需求分层<br>服务记录 · 场景案例</span></article>
+          <article><b>选题与内容</b><span>选题 · 标题 · 已发文章<br>朋友圈 · CTA · 视频样板</span></article>
+          <article><b>方法论与复盘</b><span>SOP · 判断标准 · Skills<br>双三角 · 反馈与迭代</span></article>
+        </div>
+        <div class="pan-loop"><span>真实业务实践</span><i>→</i><span>用户反馈与证据</span><i>→</i><span>更新方法、Skills 与产品</span><i>→</i><strong>下一次直接复用 ↻</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 06 -->
+  <section class="slide" id="slide-6" data-title="底层逻辑与飞书目录全景" data-time="14:32–14:38">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>03 / 底层逻辑 · 一人公司的完整操作系统</div>
+      <h2 class="slide-title">一人公司不是拍脑袋起号，是一条 <em>环环相扣的证据链</em></h2>
+      <p class="slide-lead">这是我过去几个月沉淀在飞书里的完整主干——左边这 10 章，决定了一家一人公司能不能真正跑出首单。</p>
+
+      <div class="split-60-40">
+        <div class="wiki-tree">
+          <div class="wiki-tree-head">
+            <span>📂 2026一堂航海x一人公司</span>
+            <span class="pill accent">互联网全公开</span>
+          </div>
+          <ul class="wiki-list">
+            <li><span>1. ⛴️ 总览（一页纸 · 工作里程碑与任务表）</span><small>全局节奏与准则</small></li>
+            <li class="core-chain"><span>2. ❤️ 人生红点 &nbsp;+&nbsp; 3. 🧿 个人能力定位</span><small>找方向底座</small></li>
+            <li class="core-chain"><span>4. 📚 商业模式加减法 &nbsp;+&nbsp; 5. 🗨️ 商业模式设计</span><small>候选与演进</small></li>
+            <li class="core-chain"><span>6. 👁️ 商业预判（行业 / 模式 SOP + 假设验证）</span><small>做预判底座</small></li>
+            <li class="core-chain"><span>7. 👷 用户需求（实操 1–4 + 6 项验证 + 访谈 Skill）</span><small>找需求底座</small></li>
+            <li><span>8. 🔩 解决方案 &nbsp;+&nbsp; 9. 💰 单元模型分析</span><small>产品与变现</small></li>
+            <li class="skip-trap"><span>10. ✍️ 内容输出（APAG 写作 / 短视频 / 选题）</span><small>⚠ 多数人跳步踩坑区</small></li>
+            <li class="core-chain"><span>11. 📊 关键假设库（Bitable 数据库）</span><small>贯穿全程：证伪驱动</small></li>
+          </ul>
+        </div>
+
+        <div style="display:grid; gap:14px;">
+          <div class="card">
+            <h3>每章统一的 6 类标准件</h3>
+            <p>没有空泛鸡汤，全部沉淀为可对照、可复用的资产：</p>
+            <div class="tag-grid">
+              <div class="tag-item"><b>a. 调研</b><span>对标、行业与渠道证据</span></div>
+              <div class="tag-item"><b>b. 假设验证</b><span>真实市场测试与证伪</span></div>
+              <div class="tag-item"><b>c. 方法论</b><span>一堂框架的实战落地</span></div>
+              <div class="tag-item"><b>d. KH 沉淀</b><span>真实踩坑后的经验认知</span></div>
+              <div class="tag-item"><b>e. SOP</b><span>可照着跑的标准工作流</span></div>
+              <div class="tag-item"><b>f. AI 工作流</b><span>绑定场景的 Skill 与工具</span></div>
+            </div>
+          </div>
+          <div class="card highlight">
+            <h4>核心工作准则：只有假设，没有绝对</h4>
+            <p>绝大多数人做不好一人公司，是因为跳过了第 2–7 章的证据积累，直接去写内容、做课程。下一页我直接点开 3 个真实实战切片带大家看。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 07 -->
+  <section class="slide" id="slide-7" data-title="飞书实战库 3 个核心切片演示" data-time="14:38–14:58">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>03 / 飞书实战库现场演示 · 三个核心切片</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h2 class="slide-title" style="margin-bottom:4px;">不看完美成品，看 <em>商业模式与需求怎么一轮轮长出来</em></h2>
+          <p class="slide-lead" style="margin-bottom:0;">下面直接切屏，依次打开这 3 个真实沉淀切片带大家看演变过程。</p>
+        </div>
+        <a class="cta-btn secondary small" href="https://scn56ft587i4.feishu.cn/wiki/FmfXwweNlieYJKkoReIc8OVhntg?fromScene=spaceOverview" target="_blank" rel="noopener">打开完整飞书实战知识库 ↗</a>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px;">
+        <article class="card highlight" style="display:flex; flex-direction:column; gap:10px;">
+          <span class="pill accent" style="align-self:flex-start;">切片 01 · 商业模式多次加减法</span>
+          <h3>从宽想法建池子，到多轮减法收敛</h3>
+          <p>看我是怎样把模糊想法先做加法打开可能性，再结合个人约束、市场信号与多轮减法，一步步收敛出真正可验证的方向。</p>
+          <div style="margin-top:auto; padding-top:8px;">
+            <a class="cta-btn small" href="https://scn56ft587i4.feishu.cn/wiki/OgmvwNQqWix2RQkoOh5cJS13nye?fromScene=spaceOverview" target="_blank" rel="noopener">切屏演示：商业模式多次加减法 ↗</a>
+          </div>
+        </article>
+
+        <article class="card highlight" style="display:flex; flex-direction:column; gap:10px;">
+          <span class="pill accent" style="align-self:flex-start;">切片 02 · 五步法不断细分与调整</span>
+          <h3>商业模式五步法，怎么跟着真实反馈演进</h3>
+          <p>展示我的五步法画布不是一次写死，而是在调研、对标和用户沟通中不断细分切口、推翻旧假设、持续迭代到跑通收款。</p>
+          <div style="margin-top:auto; padding-top:8px;">
+            <a class="cta-btn small" href="https://scn56ft587i4.feishu.cn/wiki/RQ4owWn5mi3nh6kB9Y3ctqernjh?fromScene=spaceOverview" target="_blank" rel="noopener">切屏演示：五步法细分与调整 ↗</a>
+          </div>
+        </article>
+
+        <article class="card highlight" style="display:flex; flex-direction:column; gap:10px;">
+          <span class="pill accent" style="align-self:flex-start;">切片 03 · 用户需求的推演</span>
+          <h3>从表面痛点，剥离推演到真实付费需求</h3>
+          <p>打开需求推演下的 <strong>3 个子目录文档</strong>，带大家看怎么结合真实用户原话、使用场景和替代方案，一步步推演出谁会买单。</p>
+          <div style="margin-top:auto; padding-top:8px;">
+            <a class="cta-btn small" href="https://scn56ft587i4.feishu.cn/wiki/XSJzwHdsVi2s1bkgNvuctkspnCb?fromScene=spaceOverview" target="_blank" rel="noopener">切屏演示：用户需求推演（3子目录）↗</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout" style="margin-top:16px;">
+        <strong>关于知识库的使用方式：</strong>这个知识库只是船员推进过程中用于<strong>参考和校准</strong>的实战底稿。我们这次的重点<strong>不是直接把知识库丢给你自己啃，而是带着大家一起跑</strong>——每个专题开题时，我都会结合这期船员的真实情况，重新输出更系统、完整的课程和实操指引。
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 08 (NEW: 10 AI Tasks Practice Showcase) -->
+  <section class="slide" id="slide-8" data-title="AI 实战演示：一堂十大 AI 任务落地" data-time="14:58–15:08">
+    <div class="slide-inner wide">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+        <div>
+          <div class="kicker" style="margin-bottom:6px;"><span class="dot"></span>03 / AI 实战演示 · 对照一堂十大 AI 任务</div>
+          <h2 class="slide-title" style="margin-bottom:0;">不是概念演示，是 <em>10 项 AI 能力在一人公司的真实落地</em></h2>
+        </div>
+        <a class="cta-btn secondary" href="https://yitanger.feishu.cn/wiki/DHecwDraFiXJG4k8PlccyekTn5f?from=from_copylink" target="_blank" rel="noopener">🧰 一堂官方十大任务包合集 ↗</a>
+      </div>
+
+      <div class="grid-5">
+        <article class="ai-task-card">
+          <div class="ai-task-top"><span class="ai-task-num">01 场景梳理</span><span class="ai-task-status">Top 3 聚焦</span></div>
+          <h4>AI 一人公司真实工作场景</h4>
+          <p>从内容、调研、访谈、产品到经营拆出 10–20 项任务，聚焦「访谈→判断」「素材→成稿」「假设→复盘」三大核心场景。</p>
+        </article>
+        <article class="ai-task-card live">
+          <div class="ai-task-top"><span class="ai-task-num">02 搓 Partner</span><span class="ai-task-status">可分享版</span></div>
+          <h4>经营共创 Partner</h4>
+          <p>沉淀完整提示词、使用指南与多轮示例，围绕业务优先级、关键假设与下一步行动进行人机共创决策。</p>
+        </article>
+        <article class="ai-task-card live">
+          <div class="ai-task-top"><span class="ai-task-num">03 封装 Skill</span><span class="ai-task-status">已封装测试</span></div>
+          <h4>公众号写作 Skill</h4>
+          <p>从真实返工提炼规则改版，把「标题阅读理由不足仍放行」固化为明确拦截机制，并完成四组隔离测试与安装包。</p>
+        </article>
+        <article class="ai-task-card live">
+          <div class="ai-task-top"><span class="ai-task-num">04 梳理双三角</span><span class="ai-task-status">现成案例</span></div>
+          <h4>AI 写作系统六格诊断</h4>
+          <p>复盘 71 篇历史文章与六格盘点，精准定位「有标准却未拦截」的流程缺口，形成可复用的双三角诊断画布。</p>
+        </article>
+        <article class="ai-task-card">
+          <div class="ai-task-top"><span class="ai-task-num">05 建知识库</span><span class="ai-task-status">库已运行</span></div>
+          <h4>Obsidian 方法论库</h4>
+          <p>演示 AI 如何读取背景资料、执行调研产出并写回知识库，用编号串起任务清单、原始证据与下一轮判断。</p>
+        </article>
+        <article class="ai-task-card">
+          <div class="ai-task-top"><span class="ai-task-num">06 Agent 助理</span><span class="ai-task-status">真实流程</span></div>
+          <h4>内容工作台任务协调助理</h4>
+          <p>基于任务索引与资产索引，先聚焦「协调」一件事：接手任务、查资料、整理进度并汇总待确认决策。</p>
+        </article>
+        <article class="ai-task-card">
+          <div class="ai-task-top"><span class="ai-task-num">07 Agent 分身</span><span class="ai-task-status">原料就绪</span></div>
+          <h4>经营决策数字分身</h4>
+          <p>从个人定位、商业模式加减法与客户共创的真实取舍提炼决策标准，用新业务命题检验分身判断依据。</p>
+        </article>
+        <article class="ai-task-card live">
+          <div class="ai-task-top"><span class="ai-task-num">08 VibeCoding</span><span class="ai-task-status">已上线</span></div>
+          <h4>路径校准器 & 闭环诊断</h4>
+          <p>用 VibeCoding 做出公网可用的自测诊断工具，帮一人公司创业者快速看清阶段与优先行动。</p>
+          <a class="ai-task-link" href="https://qiaoboose.com/calibrator.html" target="_blank" rel="noopener">体验路径校准器 ↗</a>
+        </article>
+        <article class="ai-task-card live">
+          <div class="ai-task-top"><span class="ai-task-num">09 AI 工作台</span><span class="ai-task-status">已开源</span></div>
+          <h4>AI Workbench 开源工作台</h4>
+          <p>串联「经营假设 → 派发任务 → 审阅结果 → 写回判断」真实工作流，并提供社区开源版可直接安装。</p>
+          <a class="ai-task-link" href="https://github.com/zainosl/ai-workbench-community" target="_blank" rel="noopener">查看开源仓库 ↗</a>
+        </article>
+        <article class="ai-task-card live">
+          <div class="ai-task-top"><span class="ai-task-num">10 个人网站</span><span class="ai-task-status">已上线</span></div>
+          <h4>乔不不斯品牌官网</h4>
+          <p>独立域名 + 持续自动部署，把个人介绍、服务产品、文章指南与免费工具收口到统一品牌阵地。</p>
+          <a class="ai-task-link" href="https://qiaoboose.com/" target="_blank" rel="noopener">访问乔不不斯官网 ↗</a>
+        </article>
+      </div>
+      <div class="callout" style="margin-top:16px;">
+        <strong>💡 给非技术同学吃颗定心丸：</strong>上面这 10 项是我跑了半年攒出来的能力上限，<strong>你完全不需要懂代码或自己搭工作台</strong>——下周日第一题只要会用普通 AI 对话框 ＋ 我打包好的提示词和模板，就能顺畅跟着跑通。
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 09 -->
+  <section class="slide top-align" id="slide-9" data-title="12 周主线：先讲为什么，再讲怎么做" data-time="15:08–15:15">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>04 / 12 周实战机制 · 先对齐为什么，再看怎么做</div>
+      <h2 class="slide-title">为什么按一条主线推进？<em>6 站串行走到首单与复盘</em></h2>
+
+      <div class="grid-2" style="margin-bottom:15px;">
+        <article class="card highlight">
+          <span class="pill accent" style="margin-bottom:8px;">为什么这样做 · 01</span>
+          <h3>为什么要「一条主线串行」，不并行开多组？</h3>
+          <p>第一，精力集中才能保证每轮备课、示范和卡点校准的交付质量；第二，大量实践证明<strong>自以为卡在产品或获客的人，回头查往往前序方向和需求证据没闭环</strong>。主组稳步串行推进，已有扎实市场证据的同学可按节奏提前动手。</p>
+        </article>
+        <article class="card highlight">
+          <span class="pill accent" style="margin-bottom:8px;">为什么这样做 · 02</span>
+          <h3>为什么要把「AI 线」嵌在业务主线里一起跑？</h3>
+          <p>脱离真实业务孤立学 AI，最后只会多一个吃灰收藏夹。把 AI 绑在每两周的具体业务任务上——<strong>首期先把「AI 调研」用熟</strong>（比候选、找反证、整理访谈原话），写作与其他 AI 能力随业务推进自然接入，跑完带走业务结果，也带走 AI 工作流。</p>
+        </article>
+      </div>
+
+      <div class="grid-6">
+        <article class="card topic-card highlight">
+          <span class="topic-week">W01 – W02 · 第一站</span>
+          <h3>01 找方向</h3>
+          <p><strong>为什么：</strong>避免在错误方向上白费半年。<br><strong>怎么做：</strong>用双三角与加减法建候选池、多轮收敛。</p>
+          <div class="topic-out"><b>完成物：</b>候选池 + 减法思路 + 1 个笃定验证方向</div>
+        </article>
+        <article class="card topic-card">
+          <span class="topic-week">W03 – W04 · 第二站</span>
+          <h3>02 做预判</h3>
+          <p><strong>为什么：</strong>提前识别硬伤，低成本证伪。<br><strong>怎么做：</strong>抓最关键未知，用 AI 查竞品、替代与反证。</p>
+          <div class="topic-out"><b>完成物：</b>优先假设 + 外部反证 + 继续/转向决定</div>
+        </article>
+        <article class="card topic-card">
+          <span class="topic-week">W05 – W06 · 第三站</span>
+          <h3>03 找需求</h3>
+          <p><strong>为什么：</strong>确认谁真痛、谁真愿意行动。<br><strong>怎么做：</strong>真人访谈追问历史行为 + AI 剥离原话。</p>
+          <div class="topic-out"><b>完成物：</b>1 页需求证据 + 至少 1 条真实投入信号</div>
+        </article>
+        <article class="card topic-card">
+          <span class="topic-week">W07 – W08 · 第四站</span>
+          <h3>04 做产品</h3>
+          <p><strong>为什么：</strong>把想法变成客户看得懂、能买单的方案。<br><strong>怎么做：</strong>定最小可售方案，用 AI 出样张并发出报价。</p>
+          <div class="topic-out"><b>完成物：</b>可兑现方案 + 至少 1 次真实报价反馈</div>
+        </article>
+        <article class="card topic-card">
+          <span class="topic-week">W09 – W10 · 第五站</span>
+          <h3>05 成交与交付</h3>
+          <p><strong>为什么：</strong>只有收款和交付才算真正跑通 0→1。<br><strong>怎么做：</strong>拆解异议促成首单，按约交付并收反馈。</p>
+          <div class="topic-out"><b>完成物：</b>实付首单记录 + 交付验收与客户反馈</div>
+        </article>
+        <article class="card topic-card">
+          <span class="topic-week">W11 – W12 · 第六站</span>
+          <h3>06 商业复盘</h3>
+          <p><strong>为什么：</strong>把一次成交变成可复制的模式。<br><strong>怎么做：</strong>复盘成败证据、复测雷达图、定下步策略。</p>
+          <div class="topic-out"><b>完成物：</b>有证据的商业复盘 + 下阶段经营决策</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 -->
+  <section class="slide" id="slide-10" data-title="单轮专题的里程碑与两周节奏" data-time="15:15–15:20">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>04 / 单轮运行机制 · 两周（14 天）四个清晰里程碑</div>
+      <h2 class="slide-title">一个专题怎么跑完？<em>14 天拆成 4 个可验收节点</em></h2>
+      <p class="slide-lead">六个专题全部复用同一套节奏，既有足够时间让你下班后实操，又有明确节点防止拖延烂尾。</p>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <article class="card milestone-card highlight">
+          <span class="ms-day">里程碑 1 · Day 1（周日）</span>
+          <h3>开题课与示范</h3>
+          <p>线上讲透本专题方法论、判断标准，并现场演示 AI 怎么用、证据怎么核验。</p>
+          <div class="ms-gate"><b>拿到：</b>本轮《任务卡》＋ 成果样例 ＋ AI 工具指引</div>
+        </article>
+        <article class="card milestone-card">
+          <span class="ms-day">里程碑 2 · Day 2–5（W1）</span>
+          <h3>实做并交第一版</h3>
+          <p>带自己的真实材料动手跑完第一版，完成本轮约定的市场动作（如调研/邀约/报价）。</p>
+          <div class="ms-gate"><b>交付：</b>周四/周五提交第一版产出与卡点记录</div>
+        </article>
+        <article class="card milestone-card">
+          <span class="ms-day">里程碑 3 · Day 6–10（W2 前段）</span>
+          <h3>卡点诊断与校准</h3>
+          <p>群内文字答疑 ＋ <strong>集中共性校准会</strong>（高影响关键个案短聊），区分没开始/缺证据/判断卡住。</p>
+          <div class="ms-gate"><b>动作：</b>针对性纠偏、补充关键市场证据</div>
+        </article>
+        <article class="card milestone-card highlight">
+          <span class="ms-day">里程碑 4 · Day 11–14（W2 周末）</span>
+          <h3>验收过关与沉淀</h3>
+          <p>核对本轮完成物与验收标准，沉淀脱敏优秀案例与反例供全群借鉴。</p>
+          <div class="ms-gate"><b>决策：</b>达标推进下一题 / 约定补测 / 及时转向</div>
+        </article>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:9px;">透明交代：这 12 周你能获得怎样的支持？</h3>
+        <div class="grid-3">
+          <div>
+            <h4>1. 主线课程与校准（钟蔚主理）</h4>
+            <p>负责 6 轮系统备课、周日开题示范、工具打包，以及每轮关键判断的共性与核心个案校准。</p>
+          </div>
+          <div>
+            <h4>2. 节奏与运营协同（核心共创伙伴）</h4>
+            <p>由刘苏等核心共创伙伴协助群内节奏提醒、进度汇总、材料入口与上船基线维护。</p>
+          </div>
+          <div>
+            <h4>3. 同路人互助共创（实战船员）</h4>
+            <p>不是保姆式打卡群——跑得快的船员分享破局方法，同阶段船员互相追问证据，一起往前推。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 -->
+  <section class="slide top-align" id="slide-11" data-title="第一题剧透：用双三角做找方向加减法" data-time="15:20–15:27">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>04 / 下周日（12 月 6 日）第一题剧透 · 找方向</div>
+      <h2 class="slide-title">用「人 × AI 双三角」，<em>把找方向做成一套加减法</em></h2>
+      <p class="slide-lead">找方向不是拍脑袋赌一个点子——核心思路是<strong>先做加法建够大的商业模式池子，再做多轮减法收敛</strong>；用双三角六个维度填满思路与执行动作。</p>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <article class="card" style="padding:16px 20px;">
+          <h4 style="color:var(--accent);">👤 人侧双三角 · 决定方向对不对</h4>
+          <ul class="tri-list">
+            <li><strong>审美：</strong>对照真实案例与踩坑，辨别哪些方向适合当前资源</li>
+            <li><strong>体系：</strong>用「商业模式加减法」框架系统打开候选、分层取舍</li>
+            <li><strong>创造力：</strong>结合人生红点、个人意愿与独特洞察，提出新组合</li>
+          </ul>
+        </article>
+        <article class="card" style="padding:16px 20px;">
+          <h4 style="color:var(--accent);">🤖 AI 侧双三角 · 把方法变成执行力</h4>
+          <ul class="tri-list">
+            <li><strong>场景：</strong>聚焦解决“结合我现在的背景与时间，先试哪个方向”</li>
+            <li><strong>数据：</strong>输入个人经历、能力资产、现实约束与市场公开资料</li>
+            <li><strong>基本功：</strong>用现成提示词与 Skill 批量生成候选、辅助对比分析</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <article class="card highlight" style="padding:18px 20px;">
+          <span class="pill accent" style="margin-bottom:8px;">第一步 · 做加法建池子</span>
+          <h3>先把商业模式池子铺够大</h3>
+          <p>综合<strong>人生红点、能力资源限制、自己想做的、灵感闪现、AI 脑爆</strong>等多种方式，把可能性充分打开——池子里有足够多的商业模式，你才真的有的选。</p>
+        </article>
+        <article class="card highlight" style="padding:18px 20px;">
+          <span class="pill accent" style="margin-bottom:8px;">第二步 · 做多轮减法</span>
+          <h3>先勾兴趣，再结合意愿做对比</h3>
+          <p>第一轮先把真正感兴趣的快速勾出来，再结合自身意愿、现实约束和 AI 辅助资料做多轮对比取舍，把不适合当前资源的选项一层层筛掉。</p>
+        </article>
+        <article class="card highlight" style="padding:18px 20px;">
+          <span class="pill accent" style="margin-bottom:8px;">第三步 · 高优进预判</span>
+          <h3>实在减不了？挑第一名去证伪</h3>
+          <p>如果最后剩下几个实在减不了，就选<strong>优先级最高的一个</strong>直接进入下一站「商业预判」；如果预判发现硬伤，果断证伪，回到池子里选别的方向继续。</p>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="border-color:var(--accent-border); background:var(--accent-soft); padding:14px 18px;">
+          <div style="font:700 13px var(--mono); color:var(--accent); margin-bottom:6px;">✅ 过关的 3 条硬标准</div>
+          <ul class="tri-list">
+            <li><strong>1. 有池子：</strong>基于自身资产生成的足够丰富的候选池</li>
+            <li><strong>2. 有减法思路：</strong>清楚每轮为什么留、为什么砍，可随时复用</li>
+            <li><strong>3. 有 1 个笃定方向：</strong>能接受未来投入 <strong>半年～1 年</strong> 去深耕验证</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:var(--gold-border); background:var(--gold-soft); padding:14px 18px;">
+          <div style="font:700 13px var(--mono); color:var(--gold); margin-bottom:6px;">🎯 过完这一关，解决谁的问题？</div>
+          <p style="color:var(--text); font-size:15px; line-height:1.68;">专门解决<strong>「不知道做什么、不知道该投入什么方向、想法很多却反复犹豫不敢投入」</strong>的同学——跑完这 2 周，告别原地内耗，带着有依据的方向往下走。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12 (NEW: Full Loop Closing & Post-Voyage Paid Continuation) -->
+  <section class="slide" id="slide-12" data-title="完整闭环与结营之后" data-time="15:27–15:33">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>04 / 从第一题到终局闭环 · 结营之后去哪儿</div>
+      <h2 class="slide-title">每个专题都这样扎实跑通，<em>直到首单变现与复盘</em></h2>
+      <p class="slide-lead">「找方向」只是第一站——后面 5 个专题全部沿用这套「双三角方法论 × 清晰验收标准」推进，直到你完成完整闭环。</p>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="margin-bottom:12px;">整趟航海的 0→1 终点闭环</h3>
+        <div class="grid-6">
+          <div style="padding:12px 14px; border-radius:8px; background:var(--inset); border:1px solid var(--line);">
+            <strong style="color:var(--accent); font-size:15.5px;">01 找方向</strong>
+            <p style="font-size:14px; margin-top:5px;">有池子、有减法、选出笃定投入半年～1 年的方向</p>
+          </div>
+          <div style="padding:12px 14px; border-radius:8px; background:var(--inset); border:1px solid var(--line);">
+            <strong style="color:var(--accent); font-size:15.5px;">02 做预判</strong>
+            <p style="font-size:14px; margin-top:5px;">用市场证据检验核心未知，决定推进或回头换方向</p>
+          </div>
+          <div style="padding:12px 14px; border-radius:8px; background:var(--inset); border:1px solid var(--line);">
+            <strong style="color:var(--accent); font-size:15.5px;">03 找需求</strong>
+            <p style="font-size:14px; margin-top:5px;">通过真人访谈锁定真实付费人群与核心任务</p>
+          </div>
+          <div style="padding:12px 14px; border-radius:8px; background:var(--inset); border:1px solid var(--line);">
+            <strong style="color:var(--accent); font-size:15.5px;">04 做产品</strong>
+            <p style="font-size:14px; margin-top:5px;">打磨最小可售方案，真正向潜客发出报价</p>
+          </div>
+          <div style="padding:12px 14px; border-radius:8px; background:var(--inset); border:1px solid var(--line);">
+            <strong style="color:var(--accent); font-size:15.5px;">05 成交与交付</strong>
+            <p style="font-size:14px; margin-top:5px;">拿下第一笔真实收款，完成首单交付与验收</p>
+          </div>
+          <div style="padding:12px 14px; border-radius:8px; background:var(--inset); border:1px solid var(--line);">
+            <strong style="color:var(--accent); font-size:15.5px;">06 商业复盘</strong>
+            <p style="font-size:14px; margin-top:5px;">复测五环雷达图，沉淀方法与下阶段增长决策</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card highlight">
+          <span class="pill accent" style="margin-bottom:8px;">当前阶段 · 这趟大航海期内</span>
+          <h3>全程免费开源共创，聚焦突破 0→1 首单</h3>
+          <p>在这三个月里，我的核心目标就是尽全力帮更多实战船员跑通商业闭环、拿到第一笔真实变现，同时一起打磨这套方法论。</p>
+        </article>
+        <article class="card" style="border-color:var(--gold-border); background:linear-gradient(155deg, var(--gold-soft), var(--surface) 60%);">
+          <span class="pill gold" style="margin-bottom:8px;">下一阶段 · 这艘船结营之后</span>
+          <h3>推出独立付费产品，继续提供「AI 提升业务与稳定经营」服务</h3>
+          <p>拿到首单后，你会面对产品迭代、稳定交付、持续获客与 AI 深化提效等更进一步的需求。<strong>届时我会面向有需要的船员，推出独立付费的进阶服务产品</strong>（形式不限于陪跑），继续帮你把业务做稳做深——完全按需自愿选择。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13 -->
+  <section class="slide" id="slide-13" data-title="双轨参与契约：实战船员 vs 观察员" data-time="15:33–15:38">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>04 / 双轨参与契约</div>
+      <h2 class="slide-title">下场实战，还是先当观察员？<em>按当下精力理性选择</em></h2>
+      <p class="slide-lead">本次实战船员不限名额，采用「行动自然筛选」——选适合自己当下状态的席位，零心理负担。</p>
+
+      <div class="grid-2">
+        <article class="card highlight">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="pill accent">角色 A · 实战船员（主推）</span>
+            <span style="font:600 12px var(--mono); color:var(--accent);">目标：跑通 0→1 首单</span>
+          </div>
+          <h3>带着真实业务下场，拿真实市场反馈</h3>
+          <h4 style="margin-top:12px; color:var(--accent);">你需要投入什么</h4>
+          <ul>
+            <li>提交《商业闭环诊断》生成的<strong>「上船卡」</strong>作为基线；</li>
+            <li><strong>每周至少投入 8～15 小时（因人而异）</strong>——拆开约工作日每晚 1 小时 ＋ 周末半天（AI 会帮你省掉一半整理工时）；<strong>先只承诺跑完未来 2 周第一题</strong>，跑顺了再接着往下走；</li>
+            <li>亲自向真实潜客发邀约、做访谈、发报价，如实反馈卡点。</li>
+          </ul>
+          <h4 style="margin-top:12px; color:var(--accent);">你能拿到什么</h4>
+          <ul>
+            <li>6 轮系统专题课、任务卡、成果样例与开源 Skills；</li>
+            <li>进度跟进、共性卡点校准与关键个案拆解支持；</li>
+            <li>争取在航海期内拿到首单变现，并留下个人专属 AI 工作流。</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="pill">角色 B · 观察员（欢迎先看）</span>
+            <span style="font:600 12px var(--mono); color:var(--muted);">目标：看懂 0→1 全貌</span>
+          </div>
+          <h3>暂时没精力实操，先看清真实打法</h3>
+          <h4 style="margin-top:12px;">你可以怎么参与</h4>
+          <ul>
+            <li><strong>不要求交作业</strong>，也不用硬跟完整周期节奏；</li>
+            <li>免费围观每轮开题方法示范，看懂一人公司每一步的真实做法；</li>
+            <li>阅读每轮沉淀出来的脱敏真实案例、反例与修改过程。</li>
+          </ul>
+          <h4 style="margin-top:12px;">随时转入实战的通道</h4>
+          <ul>
+            <li>完全欢迎先用免费诊断工具给自己做一次体检；</li>
+            <li>航海中途无论哪一轮，只要你看到心动、腾出精力了，<strong>随时补交一张上船卡并带一份自己的材料</strong>，就能切换为实战船员。</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout"><strong>弹性安全阀：</strong>报名实战船员后，如果中途工作或家庭突然特别忙、确实跟不上节奏，随时可以无压力切回观察员席——我们看重持续真实的推进，不搞形式主义打卡。</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14 (Embedded Boarding Card Instance — No Screen Switch Needed!) -->
+  <section class="slide top-align" id="slide-14" data-title="闭环诊断与上船卡实例剖析" data-time="15:38–15:46">
+    <div class="slide-inner wide">
+      <div class="kicker"><span class="dot"></span>05 / 上船第一步 · 商业闭环诊断与上船卡实例剖析</div>
+      <h2 class="slide-title">不用猜自己卡在哪，<em>一张「上船卡」看清 0→1 基线</em></h2>
+
+      <div class="split-52-48">
+        <!-- Pixel-faithful Sample Boarding Card -->
+        <div class="sample-boarding-card" aria-label="航海实战上船卡示例">
+          <div class="sbc-kicker">乔不不斯 · 航海实战（上船卡示例）</div>
+          <div class="sbc-title-row">
+            <h3>航海实战上船卡</h3>
+            <span class="sbc-stage">当前阶段 · 0→1</span>
+          </div>
+          <div class="sbc-meta">示例同学（职场转型知识服务） &nbsp;·&nbsp; 诊断日期 · 2026/11/29 &nbsp;·&nbsp; 三个月后同标准复测</div>
+
+          <div class="sbc-charts">
+            <div class="sbc-bars">
+              <div class="sbc-bar-row"><span>选方向</span><div class="sbc-segs"><i class="sbc-seg low"></i><i class="sbc-seg low"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i></div><span class="sbc-score low">2/5</span></div>
+              <div class="sbc-bar-row"><span>做预判</span><div class="sbc-segs"><i class="sbc-seg low"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i></div><span class="sbc-score low">1/5</span></div>
+              <div class="sbc-bar-row"><span>选用户</span><div class="sbc-segs"><i class="sbc-seg low"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i></div><span class="sbc-score low">1/5</span></div>
+              <div class="sbc-bar-row"><span>做产品</span><div class="sbc-segs"><i class="sbc-seg low"></i><i class="sbc-seg low"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i></div><span class="sbc-score low">2/5</span></div>
+              <div class="sbc-bar-row"><span>获客</span><div class="sbc-segs"><i class="sbc-seg low"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i><i class="sbc-seg"></i></div><span class="sbc-score low">1/5</span></div>
+              <div class="sbc-bar-row ai-row"><span>AI 提效</span><div class="sbc-segs"><i class="sbc-seg mid"></i><i class="sbc-seg mid"></i><i class="sbc-seg mid"></i><i class="sbc-seg"></i><i class="sbc-seg"></i></div><span class="sbc-score mid">3/5</span></div>
+            </div>
+            <!-- SVG Pentagon Radar matching report-graphics.js -->
+            <svg viewBox="0 0 260 220" width="100%" height="196" role="img" aria-label="五环诊断雷达图示例">
+              <g transform="translate(130,114)">
+                <!-- 5 concentric rings (step=15) -->
+                <polygon points="0,-15 14.3,-4.6 8.8,12.1 -8.8,12.1 -14.3,-4.6" fill="none" stroke="#39424b" stroke-width="0.9"/>
+                <polygon points="0,-30 28.5,-9.3 17.6,24.3 -17.6,24.3 -28.5,-9.3" fill="none" stroke="#39424b" stroke-width="0.9"/>
+                <polygon points="0,-45 42.8,-13.9 26.5,36.4 -26.5,36.4 -42.8,-13.9" fill="none" stroke="#39424b" stroke-width="0.9"/>
+                <polygon points="0,-60 57.1,-18.5 35.3,48.5 -35.3,48.5 -57.1,-18.5" fill="none" stroke="#39424b" stroke-width="0.9"/>
+                <polygon points="0,-75 71.3,-23.2 44.1,60.7 -44.1,60.7 -71.3,-23.2" fill="none" stroke="#39424b" stroke-width="1"/>
+                <!-- Axes -->
+                <line x1="0" y1="0" x2="0" y2="-75" stroke="#39424b" stroke-width="0.9"/>
+                <line x1="0" y1="0" x2="71.3" y2="-23.2" stroke="#39424b" stroke-width="0.9"/>
+                <line x1="0" y1="0" x2="44.1" y2="60.7" stroke="#39424b" stroke-width="0.9"/>
+                <line x1="0" y1="0" x2="-44.1" y2="60.7" stroke="#39424b" stroke-width="0.9"/>
+                <line x1="0" y1="0" x2="-71.3" y2="-23.2" stroke="#39424b" stroke-width="0.9"/>
+                <!-- Score polygon: 选方向 2, 做预判 1, 选用户 1, 做产品 2, 获客 1 -->
+                <polygon points="0,-30 14.3,-4.6 8.8,12.1 -17.6,24.3 -14.3,-4.6" fill="rgba(88,225,193,0.28)" stroke="#58e1c1" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="0" cy="-30" r="3.8" fill="#58e1c1"/>
+                <circle cx="14.3" cy="-4.6" r="2.8" fill="#58e1c1"/>
+                <circle cx="8.8" cy="12.1" r="2.8" fill="#58e1c1"/>
+                <circle cx="-17.6" cy="24.3" r="2.8" fill="#58e1c1"/>
+                <circle cx="-14.3" cy="-4.6" r="2.8" fill="#58e1c1"/>
+                <!-- Labels -->
+                <text x="0" y="-85" text-anchor="middle" fill="#58e1c1" font-size="11.5" font-weight="700">选方向 2/5</text>
+                <text x="82" y="-22" text-anchor="start" fill="#f7f8fa" font-size="11" font-weight="600">做预判</text>
+                <text x="82" y="-9" text-anchor="start" fill="#a9b0ba" font-size="10">1/5</text>
+                <text x="52" y="75" text-anchor="middle" fill="#f7f8fa" font-size="11" font-weight="600">选用户 1/5</text>
+                <text x="-52" y="75" text-anchor="middle" fill="#f7f8fa" font-size="11" font-weight="600">做产品 2/5</text>
+                <text x="-82" y="-22" text-anchor="end" fill="#f7f8fa" font-size="11" font-weight="600">获客</text>
+                <text x="-82" y="-9" text-anchor="end" fill="#a9b0ba" font-size="10">1/5</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="sbc-box accent-box">
+            <b>业务环优先行动 · 选方向与做预判</b>
+            <p>先写清服务谁、在什么场景交付什么结果，建立候选方向池并用市场证据做减法。</p>
+          </div>
+          <div class="sbc-box">
+            <b>航海任务 · 第一站「找方向」</b>
+            <p>带个人经历与能力素材进组，产出方向池、减法思路与 1 个笃定的首选验证方向。</p>
+          </div>
+          <div class="sbc-problem">
+            <b>最担心的问题：</b>「发了好几篇内容但一直没人咨询，不知道怎么获客变现？」
+          </div>
+        </div>
+
+        <!-- Right side: Live Dissection Points & Direct Entry -->
+        <div style="display:grid; gap:11px;">
+          <div class="card">
+            <h3 style="margin-bottom:8px;">怎么读懂一张上船卡？（现场剖析 4 步）</h3>
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div><h4>看阶段与日期基线</h4><p>确认自己处于 0→1 起盘期，3 个月后用同一套标准复测，两张雷达图直接对照成长。</p></div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div><h4>看「自以为卡点」与「雷达图真相」的反差</h4><p>像左图：他最担心「获客」，但五环雷达图暴露出「选方向 / 做预判 / 选用户」都没过线——盲目获客只会空转。</p></div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div><h4>明确下周日怎么跟船</h4><p>前序未过线（绝大多数人）→ 下周日从 W01「找方向」补牢地基；前序已拿高分与证据 → 带着上船卡按优先环提前推进。</p></div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">4</span>
+              <div><h4>交卡即完成实战建档</h4><p>把上船卡发群里（有压力可私发我），我能一眼看清你的起点和顾虑，后续校准直接切中要害。</p></div>
+            </div>
+          </div>
+
+          <div class="card highlight" style="display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 18px;">
+            <img class="qr-mini" src="data:image/png;base64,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" alt="扫码打开一人公司商业闭环诊断" data-lightbox="data:image/png;base64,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" title="手机直接扫码，点击可全屏放大">
+            <div style="flex:1; min-width:180px;">
+              <strong style="font-size:15.5px;">手机直接扫码 · 5 分钟出你的五环雷达图</strong>
+              <p style="font-size:13.5px; margin:3px 0 8px;">测完自动生成专属上船卡（点击二维码可全屏放大）</p>
+              <a class="cta-btn small" href="https://qiaoboose.com/business-loop-diagnosis/" target="_blank" rel="noopener">网页版直接打开诊断 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15 (NEW: Real 20-Sample Stats & 3 Typical Anonymized Cases) -->
+  <section class="slide" id="slide-15" data-title="今日 20 份真实诊断数据与典型剖析" data-time="15:43–15:49">
+    <div class="slide-inner wide">
+      <div class="kicker"><span class="dot"></span>05 / 刚刚出炉的真实体检样本（截至 11.29 中午 · N = 20 · 已匿名脱敏）</div>
+      <h2 class="slide-title">20 位同学测完之后，<em>最该优先解「获客」的人数是 0 个</em></h2>
+
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="kpi-card accent-kpi">
+          <span class="kpi-num">20 人</span>
+          <span class="kpi-label">100% 处于 0→1 阶段</span>
+          <span class="kpi-sub">截至今天中午已完成基线体检，同路人高度精准</span>
+        </div>
+        <div class="kpi-card accent-kpi">
+          <span class="kpi-num">70% / 30%</span>
+          <span class="kpi-label">找方向 14 人 · 做预判 6 人</span>
+          <span class="kpi-sub">100% 落在前两站，印证下周日从第一题起跑</span>
+        </div>
+        <div class="kpi-card warn-kpi">
+          <span class="kpi-num">0 人</span>
+          <span class="kpi-label">系统判为最优先解「获客」</span>
+          <span class="kpi-sub">大家嘴上最焦虑获客，真卡点全在前序闭环</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-num">1.6 分</span>
+          <span class="kpi-label">全群 AI 提效均分（满分 5）</span>
+          <span class="kpi-sub">绝大多数在 0–2 分，非技术小白完全不用慌</span>
+        </div>
+      </div>
+
+      <div class="avg-strip">
+        <span><strong>全群六项均分（0–5 分）：</strong></span>
+        <span>选方向 <b>1.65</b></span>
+        <span>做预判 <b class="low-val">0.80（过半为 0）</b></span>
+        <span>选用户 <b>1.00</b></span>
+        <span>做产品 <b>0.85</b></span>
+        <span>获客 <b class="low-val">0.40</b></span>
+        <span>AI 提效 <b class="hi-val">1.60</b></span>
+      </div>
+
+      <div class="grid-3">
+        <article class="png-case-card">
+          <div class="png-case-head">
+            <h4>案例 1｜AI 满分但人群跑偏</h4>
+            <span class="score-chip hi">AI 5/5 · 方向 1</span>
+          </div>
+          <div class="png-case-frame" data-png-card="0">
+            <img id="real-card-png-0" alt="匿名同学A 商业闭环诊断-上船卡 PNG">
+            <span class="png-zoom-hint">点击全屏放大 ↗</span>
+          </div>
+          <p class="png-case-takeaway"><strong>启示：</strong>会用 AI、甚至收过钱 ≠ 跑通 0→1，方向与人群没筛干净后面全是消耗。</p>
+        </article>
+
+        <article class="png-case-card">
+          <div class="png-case-head">
+            <h4>案例 2｜手握行业痛点怕技能</h4>
+            <span class="score-chip low">方向 1 · AI 1/5</span>
+          </div>
+          <div class="png-case-frame" data-png-card="1">
+            <img id="real-card-png-1" alt="匿名同学B 商业闭环诊断-上船卡 PNG">
+            <span class="png-zoom-hint">点击全屏放大 ↗</span>
+          </div>
+          <p class="png-case-takeaway"><strong>启示：</strong>别等学全拍视频和运营再起步，先用第一题把行业经验收敛成最小切口。</p>
+        </article>
+
+        <article class="png-case-card">
+          <div class="png-case-head">
+            <h4>案例 3｜已有零星订单缺预判</h4>
+            <span class="score-chip hi">产品 4 · 预判 0</span>
+          </div>
+          <div class="png-case-frame" data-png-card="2">
+            <img id="real-card-png-2" alt="匿名同学C 商业闭环诊断-上船卡 PNG">
+            <span class="png-zoom-hint">点击全屏放大 ↗</span>
+          </div>
+          <p class="png-case-takeaway"><strong>启示：</strong>产品 4 分却做预判 0 分，收入只能碰运气——补齐前两站才能稳定放大。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16 -->
+  <section class="slide" id="slide-16" data-title="参与前最关心的 5 个真实问题" data-time="15:49–15:54">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>06 / 参与前先了解 · 常见疑问解答</div>
+      <h2 class="slide-title">上船前，你可能最关心的 <em>5 个真实问题</em></h2>
+      <p class="slide-lead">把规则、投入和预期提前对齐清楚，上船之后就能把全部精力用在推进自己的业务上。</p>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>01 / 我现在完全没方向、也是 AI 新手，能当实战船员吗？</summary>
+          <div class="faq-body"><strong>完全可以，甚至你就是最适合的人群。</strong>下周日（12 月 6 日）第一题就是「找方向」，会直接给你加减法框架、案例样例和 AI 调研示范。不需要等想得完美才开始，带着你过去的真实经历来就行。</div>
+        </details>
+        <details class="faq-item" open>
+          <summary>02 / 我平时上班、带娃很忙，怕中途跟不上拖后腿怎么办？</summary>
+          <div class="faq-body">有两层缓冲：① 每个专题给足 <strong>2 周时间</strong>，周中忙还有第 2 周补测校准；② 采用自然筛选机制，如果某段时间实在忙不过来，<strong>随时可以零压力退回观察员席</strong>，完全不需要有心理负担。</div>
+        </details>
+        <details class="faq-item" open>
+          <summary>03 / 我已经有方向或产品了，卡在获客成交，跟着串行推进会不会浪费时间？</summary>
+          <div class="faq-body">先做一遍闭环诊断看五环雷达图。如果前面方向/预判/需求缺真实市场证据，花 2–4 周把地基补齐，反而能少走半年弯路；如果前序确实证据扎实，拿着上船卡进实战名册后，可以按自己的节奏提前推进。</div>
+        </details>
+        <details class="faq-item" open>
+          <summary>04 / 跟着跑完这一期，能保证我一定拿到首单变现吗？</summary>
+          <div class="faq-body"><strong>实话实说：不能保证。</strong>真实商业成交取决于你的业务条件、亲自投入和市场反馈，任何承诺“保底变现”的都是在忽悠。我能保证的是：把真方法、踩坑底稿和 AI 工作流全部开源，在你亲自行动拿回市场反馈后，陪你校准下一步。</div>
+        </details>
+        <details class="faq-item" open>
+          <summary>05 / 这次航海期间免费开源吗？后面会有付费服务吗？</summary>
+          <div class="faq-body">这次航海期间的方法、知识库、AI Skills 与群体共创<strong>全程免费开源</strong>，一起聚焦跑通 0→1 首单闭环。航海结营后，针对已经拿到首单、想继续解决「产品迭代、稳定交付、持续获客」的同学，会推出独立的付费续航产品，届时完全按需自愿选择。</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 17 -->
+  <section class="slide" id="slide-17" data-title="最终上船 CTA 与下周开船预告" data-time="15:54–16:00">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span>07 / 正式启航 · 立刻锁定你的实战船员席位</div>
+      <h2 class="slide-title">用一张「上船卡」，<em>正式开启你的一人公司实战</em></h2>
+      <p class="slide-lead">今天花 5 分钟完成闭环诊断、交出上船卡，和我们一起从 0 推到你的第一笔真实变现。</p>
+
+      <div class="split-52-48">
+        <div style="display:grid; gap:12px;">
+          <div class="card highlight">
+            <h3 style="margin-bottom:9px;">成为「实战船员」的 3 步启动动作</h3>
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div><h4>打开《一人公司商业闭环诊断》完成测评</h4><p>如实填写约 5–10 分钟，画出你的五环评分雷达图与阶段诊断报告。</p></div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div><h4>填写名字与最担心的问题，生成【上船卡 PNG】</h4><p>保存好这张基线卡，3 个月后结营时用同一套标准复测对比成长。</p></div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div><h4>把上船卡发到群里（有压力可直接私发我），备注「申请实战船员」</h4><p>不限名额、自然筛选；交出上船卡即完成最终报名与基线建档。</p></div>
+            </div>
+          </div>
+
+          <div class="callout" style="margin-top:0;">
+            <strong>📅 首批建档截止 &amp; 独享权益：</strong><br>
+            • <strong>截止时间：</strong><strong>本周五（12 月 4 日）22:00 截止首批建档</strong>，下周日（12 月 6 日）正式启动第一题「找方向」；<br>
+            • <strong>首批红利：</strong>本周交卡船员<strong>立刻领取《W01 找方向起手包》（方向卡模板 ＋ AI 调研起手提示词）</strong>，并<strong>优先排入第一轮校准会点名拆解</strong>。
+          </div>
+
+          <div class="url-box">
+            <span>https://qiaoboose.com/business-loop-diagnosis/</span>
+            <button class="ctl-btn active" type="button" id="copy-diag-url">复制链接</button>
+          </div>
+        </div>
+
+        <aside class="qr-dual">
+          <div class="qr-card">
+            <span class="pill accent">第 1 步 · 手机扫码开测</span>
+            <img src="data:image/png;base64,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" alt="商业闭环诊断二维码" data-lightbox="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYYAAAGGCAYAAAB/gCblAAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAABhqADAAQAAAABAAABhgAAAABnPAGhAAAVE0lEQVR4Ae3d0Y4juQ0F0O1g/v+XOxMgC2yhDfiWlzWUxLMvid20JB4WcFEPwnx9//7vL/8RIECAAIH/C/yHBAECBAgQ+KeAYPinhv9PgAABAn8JBg8BAQIECFwEBMOFwwcCBAgQEAyeAQIECBC4CAiGC4cPBAgQICAYPAMECBAgcBEQDBcOHwgQIEBAMHgGCBAgQOAiIBguHD4QIECAgGDwDBAgQIDARUAwXDh8IECAAAHB4BkgQIAAgYuAYLhw+ECAAAECgsEzQIAAAQIXAcFw4fCBAAECBASDZ4AAAQIELgKC4cLhAwECBAgIBs8AAQIECFwEBMOFwwcCBAgQEAyeAQIECBC4CAiGC4cPBAgQICAYPAMECBAgcBEQDBcOHwgQIEBAMHgGCBAgQOAiIBguHD4QIECAgGDwDBAgQIDARUAwXDh8IECAAAHB4BkgQIAAgYvAr8unP/jh6+vrD+62z1bf39+lh612Ts9XvW+Ksvr5uvqodknXS/vtel7S83XVVTunfXhjSKXUESBAYIiAYBgyaG0SIEAgFRAMqZQ6AgQIDBEQDEMGrU0CBAikAoIhlVJHgACBIQKCYcigtUmAAIFUQDCkUuoIECAwREAwDBm0NgkQIJAKCIZUSh0BAgSGCLTdfE59u27+pedL69zsTKX+XV2Xc/VzmvZRvW+63urn+3dP0fO/Tv2eP8nrHbwxvHbxLQECBMYKCIaxo9c4AQIEXgsIhtcuviVAgMBYAcEwdvQaJ0CAwGsBwfDaxbcECBAYKyAYxo5e4wQIEHgtIBheu/iWAAECYwUEw9jRa5wAAQKvBQTDaxffEiBAYKzA8jef08l03SRMb4qmfaR1ab/p+dL10vNV16V9VO+buqR11X2k+1a7rL5el0v1fLucvTF0yduXAAECiwoIhkUH41gECBDoEhAMXfL2JUCAwKICgmHRwTgWAQIEugQEQ5e8fQkQILCogGBYdDCORYAAgS4BwdAlb18CBAgsKiAYFh2MYxEgQKBLQDB0yduXAAECiwocc/N5Ud/jjpXeKK2+AZruWw2+eh/V56v2s96eAt4Y9pybUxMgQOAxAcHwGK2FCRAgsKeAYNhzbk5NgACBxwQEw2O0FiZAgMCeAoJhz7k5NQECBB4TEAyP0VqYAAECewoIhj3n5tQECBB4TEAwPEZrYQIECOwpIBj2nJtTEyBA4DEBN58fo11j4fTGcHqDNl2vuvvq81Wvl/ab7puuV12Xznf1Pqpdpq3njWHaxPVLgACBNwKC4Q2QPxMgQGCagGCYNnH9EiBA4I2AYHgD5M8ECBCYJiAYpk1cvwQIEHgjIBjeAPkzAQIEpgkIhmkT1y8BAgTeCAiGN0D+TIAAgWkCgmHaxPVLgACBNwLH3Hx2E/PNpN/8Ob3x+maZ239O962eb7pv2lDX+dJ9037T9VKXrrpT+ujy88bQJW9fAgQILCogGBYdjGMRIECgS0AwdMnblwABAosKCIZFB+NYBAgQ6BIQDF3y9iVAgMCiAoJh0cE4FgECBLoEBEOXvH0JECCwqIBgWHQwjkWAAIEuAcHQJW9fAgQILCqw/M3n9Mbmor7tx0pvgKbO1ns90mq/17us821Xv+m+60jteRJvDHvOzakJECDwmIBgeIzWwgQIENhTQDDsOTenJkCAwGMCguExWgsTIEBgTwHBsOfcnJoAAQKPCQiGx2gtTIAAgT0FBMOec3NqAgQIPCYgGB6jtTABAgT2FBAMe87NqQkQIPCYQNvN5/QG7WOdW/gicMo80pux1f12rZf2exn2gh+q/RZscasjeWPYalwOS4AAgecFBMPzxnYgQIDAVgKCYatxOSwBAgSeFxAMzxvbgQABAlsJCIatxuWwBAgQeF5AMDxvbAcCBAhsJSAYthqXwxIgQOB5AcHwvLEdCBAgsJWAYNhqXA5LgACB5wW+ft84/H5+m587pDc20+Ol6/08yVrfpP2mp6526Tpfum91v6lzer50veq61V26zlftvPpzkPbrjSGVUkeAAIEhAoJhyKC1SYAAgVRAMKRS6ggQIDBEQDAMGbQ2CRAgkAoIhlRKHQECBIYICIYhg9YmAQIEUgHBkEqpI0CAwBABwTBk0NokQIBAKiAYUil1BAgQGCLQ9m8+p75dNyLTG4zp+dL1VndJ+037qHZJ10v7qF4vdUnr0vOlddUuaR/VddX9Vp9vdWdvDNUTtx4BAgQ2FxAMmw/Q8QkQIFAtIBiqRa1HgACBzQUEw+YDdHwCBAhUCwiGalHrESBAYHMBwbD5AB2fAAEC1QKCoVrUegQIENhcQDBsPkDHJ0CAQLWAYKgWtR4BAgQ2F2i7+ZzeTEx905uE1eulfVSfL+0jPV+6Xlcfp5wvnUe1c7peer50Hmld9b7V/abrpXXV/abOaZ03hlRKHQECBIYICIYhg9YmAQIEUgHBkEqpI0CAwBABwTBk0NokQIBAKiAYUil1BAgQGCIgGIYMWpsECBBIBQRDKqWOAAECQwQEw5BBa5MAAQKpgGBIpdQRIEBgiMDX7xt43yf0Wn3jsHq9auP0fOm+qz8G1f12uXT1kfab1qXPS9pvul56vnTfdL2uumqXtA9vDKmUOgIECAwREAxDBq1NAgQIpAKCIZVSR4AAgSECgmHIoLVJgACBVEAwpFLqCBAgMERAMAwZtDYJECCQCgiGVEodAQIEhggIhiGD1iYBAgRSAcGQSqkjQIDAEIG2m8/VNxPTG4LV+1Y/J2kf6b7V/VafL+0jrUv7re4j3TftIz1fum/1emkfaZ3zvZZKXV7/+vNvvTF8bueXBAgQOFJAMBw5Vk0RIEDgcwHB8LmdXxIgQOBIAcFw5Fg1RYAAgc8FBMPndn5JgACBIwUEw5Fj1RQBAgQ+FxAMn9v5JQECBI4UEAxHjlVTBAgQ+FxAMHxu55cECBA4UuBXV1fVN/qqb4CmLvZ9LdU139en+flt9dy6+q3e96fU62+q962ex+tT//w23ffnL8/+xhvD2fPVHQECBG4LCIbbZH5AgACBswUEw9nz1R0BAgRuCwiG22R+QIAAgbMFBMPZ89UdAQIEbgsIhttkfkCAAIGzBQTD2fPVHQECBG4LCIbbZH5AgACBswUEw9nz1R0BAgRuC7TdfL590qIfVN90TG+Apvum66V1KVv1+dJ907rqftN9U5d0vbSuut+0j659U5dT6qqdq128MVSLWo8AAQKbCwiGzQfo+AQIEKgWEAzVotYjQIDA5gKCYfMBOj4BAgSqBQRDtaj1CBAgsLmAYNh8gI5PgACBagHBUC1qPQIECGwuIBg2H6DjEyBAoFpAMFSLWo8AAQKbC3z9voH33dFD9U3MdL2OXv+3ZzXzKf2mfXT5pfumfXQ9f/b9MwLp8/JnTvP5Lt4YPrfzSwIECBwpIBiOHKumCBAg8LmAYPjczi8JECBwpIBgOHKsmiJAgMDnAoLhczu/JECAwJECguHIsWqKAAECnwsIhs/t/JIAAQJHCgiGI8eqKQIECHwuIBg+t/NLAgQIHCmw/L/5XH2jNL2ZmO5bvV76lHXtm56vuq56HtV+XeulztV+6Xrp+ar90n3TuvR86XqpX/W+6fm8MaRS6ggQIDBEQDAMGbQ2CRAgkAoIhlRKHQECBIYICIYhg9YmAQIEUgHBkEqpI0CAwBABwTBk0NokQIBAKiAYUil1BAgQGCIgGIYMWpsECBBIBQRDKqWOAAECQwTabj6nN/rSG4LpvNL1qs+XrlfdR7peWpf2Ue2cni+tS8+Xrlddl54vnUd6vup90/XSurSP1CXdN61L90376KrzxtAlb18CBAgsKiAYFh2MYxEgQKBLQDB0yduXAAECiwoIhkUH41gECBDoEhAMXfL2JUCAwKICgmHRwTgWAQIEugQEQ5e8fQkQILCogGBYdDCORYAAgS4BwdAlb18CBAgsKtB287n6JmH1eum80puO6fnSfdO66vOlfaT7pn2k+6brpec7Zd9ql3S9tK56HuncVt839auu88ZQLWo9AgQIbC4gGDYfoOMTIECgWkAwVItajwABApsLCIbNB+j4BAgQqBYQDNWi1iNAgMDmAoJh8wE6PgECBKoFBEO1qPUIECCwuYBg2HyAjk+AAIFqAcFQLWo9AgQIbC7w9fvm3/fKPXTdYExZqs/XNYuuPlbft2se6fPXdb50bl3n69p39bmlLt4YUil1BAgQGCIgGIYMWpsECBBIBQRDKqWOAAECQwQEw5BBa5MAAQKpgGBIpdQRIEBgiIBgGDJobRIgQCAVEAyplDoCBAgMERAMQwatTQIECKQCgiGVUkeAAIEhAm3/5vPqvtU3O9P1qm9Odu2bzre633TftK7rfOnc0j7SurTftC7to3q9tN+0rut86b5pH2mdN4ZUSh0BAgSGCAiGIYPWJgECBFIBwZBKqSNAgMAQAcEwZNDaJECAQCogGFIpdQQIEBgiIBiGDFqbBAgQSAUEQyqljgABAkMEBMOQQWuTAAECqYBgSKXUESBAYIhA27/5nN6IrJ5DepMwPV+6XnUfXeer3nf19dK5VffRte8pfaR+aV21S/V6aR9pnTeGVEodAQIEhggIhiGD1iYBAgRSAcGQSqkjQIDAEAHBMGTQ2iRAgEAqIBhSKXUECBAYIiAYhgxamwQIEEgFBEMqpY4AAQJDBATDkEFrkwABAqmAYEil1BEgQGCIwPI3n1e/WXzKc1Lt3HWzM903nVu1S7pv2kfX+dI+quu6XNJ9035Xn5s3hnSS6ggQIDBEQDAMGbQ2CRAgkAoIhlRKHQECBIYICIYhg9YmAQIEUgHBkEqpI0CAwBABwTBk0NokQIBAKiAYUil1BAgQGCIgGIYMWpsECBBIBQRDKqWOAAECQwR+ndJnejMxvXGY1lX7pX2k+6Z9pPum66V16b5pv2lder50veq69Hyr+6XnS/tN66rnka6Xnq/aJT1fWueNIZVSR4AAgSECgmHIoLVJgACBVEAwpFLqCBAgMERAMAwZtDYJECCQCgiGVEodAQIEhggIhiGD1iYBAgRSAcGQSqkjQIDAEAHBMGTQ2iRAgEAqIBhSKXUECBAYIjDu33yuvnGYrlf9PKU3LKv3TddLXar7qN63er3Ur7ou7aN639XX63r+Upfq86X7emNIpdQRIEBgiIBgGDJobRIgQCAVEAyplDoCBAgMERAMQwatTQIECKQCgiGVUkeAAIEhAoJhyKC1SYAAgVRAMKRS6ggQIDBEQDAMGbQ2CRAgkAoIhlRKHQECBIYItN18HuL7WJvpTdaum5PVjVf3W71e2m+6b7peWlf9HKR9VO+b9lt9vtXXS13SOm8MqZQ6AgQIDBEQDEMGrU0CBAikAoIhlVJHgACBIQKCYcigtUmAAIFUQDCkUuoIECAwREAwDBm0NgkQIJAKCIZUSh0BAgSGCAiGIYPWJgECBFIBwZBKqSNAgMAQgV9dfaY3CbvO17VvelM0rUv76JrHKX2kfqv3m/aRPldpXbpvtV96vrTulD68MaQTV0eAAIEhAoJhyKC1SYAAgVRAMKRS6ggQIDBEQDAMGbQ2CRAgkAoIhlRKHQECBIYICIYhg9YmAQIEUgHBkEqpI0CAwBABwTBk0NokQIBAKiAYUil1BAgQGCLQdvM59V39pmPaR3ojsmu9dN9T5lHdR7pe9XOQzq1r3/R8qV+6Xlq3ukvaR3WdN4ZqUesRIEBgcwHBsPkAHZ8AAQLVAoKhWtR6BAgQ2FxAMGw+QMcnQIBAtYBgqBa1HgECBDYXEAybD9DxCRAgUC0gGKpFrUeAAIHNBQTD5gN0fAIECFQLCIZqUesRIEBgc4Hlbz6nvl03GLtubKYu1edLndN9q9dLXarr0j7SfVf3S/tN61KXrrrqeaQu6b7VLt4YqkWtR4AAgc0FBMPmA3R8AgQIVAsIhmpR6xEgQGBzAcGw+QAdnwABAtUCgqFa1HoECBDYXEAwbD5AxydAgEC1gGCoFrUeAQIENhcQDJsP0PEJECBQLSAYqkWtR4AAgc0Fjrn5vPkctjl+ehMzvdmZNl69Xrpv2m9al+5b3W/1emkfad3qftV9rD4PbwzpxNURIEBgiIBgGDJobRIgQCAVEAyplDoCBAgMERAMQwatTQIECKQCgiGVUkeAAIEhAoJhyKC1SYAAgVRAMKRS6ggQIDBEQDAMGbQ2CRAgkAoIhlRKHQECBIYIuPk8ZNDv2lz9Jmb1zdh3Hn//vcsl7bf6fOm+f/tU/W9XH+m+aV3ql9ZV+d5dxxvDXTH1BAgQOFxAMBw+YO0RIEDgroBguCumngABAocLCIbDB6w9AgQI3BUQDHfF1BMgQOBwAcFw+IC1R4AAgbsCguGumHoCBAgcLiAYDh+w9ggQIHBXQDDcFVNPgACBwwWOufm8+k3C6ueout90vfQGaHW/6b7VfaTrpf2mfaR16b5dddV9pPOo3rfLr2tfbwxd8vYlQIDAogKCYdHBOBYBAgS6BARDl7x9CRAgsKiAYFh0MI5FgACBLgHB0CVvXwIECCwqIBgWHYxjESBAoEtAMHTJ25cAAQKLCgiGRQfjWAQIEOgSEAxd8vYlQIDAogLL33x2g/H1k5O6pDdFX+/y89t0vfR8P3f4M99U95Gul3ZXvV66b/Xc0j7SfdO6dN/UJa1b/XxpH94YUil1BAgQGCIgGIYMWpsECBBIBQRDKqWOAAECQwQEw5BBa5MAAQKpgGBIpdQRIEBgiIBgGDJobRIgQCAVEAyplDoCBAgMERAMQwatTQIECKQCgiGVUkeAAIEhAl+/bwh+D+lVmwQIECAQCHhjCJCUECBAYJKAYJg0bb0SIEAgEBAMAZISAgQITBIQDJOmrVcCBAgEAoIhQFJCgACBSQKCYdK09UqAAIFAQDAESEoIECAwSUAwTJq2XgkQIBAICIYASQkBAgQmCQiGSdPWKwECBAIBwRAgKSFAgMAkAcEwadp6JUCAQCAgGAIkJQQIEJgkIBgmTVuvBAgQCAQEQ4CkhAABApMEBMOkaeuVAAECgYBgCJCUECBAYJKAYJg0bb0SIEAgEBAMAZISAgQITBIQDJOmrVcCBAgEAoIhQFJCgACBSQKCYdK09UqAAIFAQDAESEoIECAwSUAwTJq2XgkQIBAICIYASQkBAgQmCQiGSdPWKwECBAIBwRAgKSFAgMAkAcEwadp6JUCAQCAgGAIkJQQIEJgk8F8nChcqdfyhxAAAAABJRU5ErkJggg==" style="cursor:zoom-in;" title="点击放大">
+            <strong style="font-size:16px;">商业闭环诊断</strong>
+            <p style="font-size:13px; color:var(--muted);">5 分钟出雷达图<br>自动生成【上船卡 PNG】</p>
+            <a class="cta-btn small" href="https://qiaoboose.com/business-loop-diagnosis/" target="_blank" rel="noopener">网页直接打开 ↗</a>
+          </div>
+          <div class="qr-card">
+            <span class="pill">第 2 步 · 发群或私发我</span>
+            <img src="https://qiaoboose.com/latest-event/voyage-assets/wechat-qr.d047eece0dd4.webp" alt="钟蔚微信二维码 qiaoboose01" onerror="this.style.display='none'">
+            <strong style="font-size:16px;">钟蔚 · 乔不不斯</strong>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <code style="font:700 13px var(--mono); color:var(--accent);">qiaoboose01</code>
+              <button class="ctl-btn" type="button" id="copy-wechat" style="padding:4px 8px; font-size:12px;">复制</button>
+            </div>
+            <p style="font-size:12.5px; color:var(--muted);">发上船卡备注：<strong>申请实战船员</strong><br>周五 22:00 截止 · 12.6 起航</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Deck Controls -->
+<footer class="footbar">
+  <div class="foot-meta">
+    <span class="slide-counter" id="slide-counter">01 / 17</span>
+    <span class="slide-time-badge" id="slide-time">14:00 · 开场</span>
+    <span class="slide-caption" id="slide-caption">开场封面</span>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-btn" id="btn-prev" type="button">← 上一页</button>
+    <button class="nav-btn primary" id="btn-next" type="button">下一页 →</button>
+  </div>
+</footer>
+
+<!-- Overview Modal -->
+<div class="modal" id="overview-modal" role="dialog" aria-modal="true" aria-label="幻灯片目录">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h3 style="font-size:19px;">发布会目录速跳（共 17 页）</h3>
+        <p style="font-size:13px; color:var(--muted);">键盘快捷键：← / → 翻页 · G 目录 · M 演示/长页切换 · T 亮暗切换 · F 全屏</p>
+      </div>
+      <button class="ctl-btn" id="close-overview" type="button">关闭 (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+</div>
+
+<!-- Image Lightbox Modal -->
+<div class="modal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img class="lightbox-img" id="lightbox-img" alt="放大预览">
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const counterEl = document.getElementById('slide-counter');
+  const timeEl = document.getElementById('slide-time');
+  const captionEl = document.getElementById('slide-caption');
+  const progressEl = document.getElementById('progress-fill');
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  const overviewModal = document.getElementById('overview-modal');
+  const overviewGrid = document.getElementById('overview-grid');
+  const lightboxModal = document.getElementById('lightbox-modal');
+  const lightboxImg = document.getElementById('lightbox-img');
+
+  const pad = n => String(n).padStart(2, '0');
+
+  function goTo(index, updateHash = true) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => {
+      s.classList.toggle('is-active', i === current);
+      if (i === current) s.scrollTop = 0;
+    });
+    const active = slides[current];
+    counterEl.textContent = `${pad(current + 1)} / ${pad(total)}`;
+    timeEl.textContent = active.dataset.time || '';
+    captionEl.textContent = active.dataset.title || '';
+    progressEl.style.width = `${((current + 1) / total) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    Array.from(overviewGrid.children).forEach((item, i) => {
+      item.classList.toggle('current', i === current);
+    });
+    if (root.dataset.mode === 'scroll') {
+      active.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (updateHash) {
+      try { history.replaceState(null, '', '#slide-' + (current + 1)); } catch {}
+    }
+  }
+
+  slides.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ov-item';
+    btn.innerHTML = `<span>${pad(i + 1)} · ${s.dataset.time || ''}</span><strong>${s.dataset.title || ''}</strong>`;
+    btn.addEventListener('click', () => {
+      overviewModal.classList.remove('open');
+      goTo(i);
+    });
+    overviewGrid.appendChild(btn);
+  });
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+  document.getElementById('brand-home').addEventListener('click', e => { e.preventDefault(); goTo(0); });
+
+  const btnTheme = document.getElementById('btn-theme');
+  function applyTheme(theme) {
+    const isLight = theme === 'light';
+    root.dataset.theme = isLight ? 'light' : 'dark';
+    btnTheme.innerHTML = (isLight ? '暗色' : '亮色') + ' <kbd>T</kbd>';
+    try { localStorage.setItem('qiaoboosi-launch-theme', root.dataset.theme); } catch {}
+  }
+  try { applyTheme(localStorage.getItem('qiaoboosi-launch-theme') || 'dark'); } catch { applyTheme('dark'); }
+  btnTheme.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  const btnMode = document.getElementById('btn-mode');
+  function toggleMode() {
+    const nextMode = root.dataset.mode === 'deck' ? 'scroll' : 'deck';
+    root.dataset.mode = nextMode;
+    btnMode.innerHTML = (nextMode === 'deck' ? '长页模式' : '演示模式') + ' <kbd>M</kbd>';
+    btnMode.classList.toggle('active', nextMode === 'scroll');
+    if (nextMode === 'scroll') {
+      slides[current].scrollIntoView({ behavior: 'instant', block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+      goTo(current, false);
+    }
+  }
+  btnMode.addEventListener('click', toggleMode);
+  if (window.matchMedia('(max-width: 768px)').matches && !/^#slide-\d+$/.test(location.hash)) {
+    root.dataset.mode = 'scroll';
+    btnMode.innerHTML = '演示模式 <kbd>M</kbd>';
+    btnMode.classList.add('active');
+  }
+
+
+
+  document.getElementById('btn-overview').addEventListener('click', () => overviewModal.classList.toggle('open'));
+  document.getElementById('close-overview').addEventListener('click', () => overviewModal.classList.remove('open'));
+  overviewModal.addEventListener('click', e => { if (e.target === overviewModal) overviewModal.classList.remove('open'); });
+
+  document.getElementById('btn-full').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  function openLightbox(src) {
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxModal.classList.add('open');
+  }
+  document.querySelectorAll('[data-lightbox]').forEach(el => {
+    el.addEventListener('click', () => openLightbox(el.dataset.lightbox));
+  });
+  lightboxModal.addEventListener('click', () => lightboxModal.classList.remove('open'));
+
+  function wireCopy(btnId, text) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      } catch {
+        prompt('请手动复制：', text);
+      }
+    });
+  }
+  wireCopy('copy-diag-url', 'https://qiaoboose.com/business-loop-diagnosis/');
+  wireCopy('copy-wechat', 'qiaoboose01');
+
+  document.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === 'Escape') {
+      overviewModal.classList.remove('open');
+      lightboxModal.classList.remove('open');
+      return;
+    }
+    if (overviewModal.classList.contains('open') || lightboxModal.classList.contains('open')) return;
+    if (root.dataset.mode === 'deck') {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+        e.preventDefault(); goTo(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+        e.preventDefault(); goTo(current - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault(); goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault(); goTo(total - 1);
+      }
+    }
+    if (e.key === 'g' || e.key === 'G') { e.preventDefault(); overviewModal.classList.toggle('open'); }
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMode(); }
+    if (e.key === 't' || e.key === 'T') { e.preventDefault(); applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); }
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // Render pixel-faithful official 商业闭环诊断-上船卡 PNGs from today's 3 real anonymized records
+  const realCardSpecs = [
+    {
+      name: '匿名同学 A（训练营经验 · AI 满分）',
+      date: '2026/11/29',
+      stage: '0→1 · 仍在找方向',
+      ref: 'cl1_2c47dd56',
+      scores: [
+        { label: '选方向', score: 1, priority: true },
+        { label: '做预判', score: 0 },
+        { label: '选用户', score: 0 },
+        { label: '做产品', score: 0 },
+        { label: '获客', score: 0 },
+        { label: 'AI 提效', score: 5, isAi: true }
+      ],
+      business: [['选方向 · 最优先处理', '先比较候选，收敛一个值得验证的方向']],
+      boarding: [
+        ['航海上船任务专题', '找方向'],
+        ['完成首个专题后你能拿到', '选定一条值得进一步做市场预判、验证真实用户需求的方向，写清服务谁、在哪个场景解决什么问题。']
+      ],
+      problem: '之前做过一个心想事成训练营，有收入，但是感觉吸引的客户群体不对，都是妄想一招解决负债的那种，做不下去。'
+    },
+    {
+      name: '匿名同学 B（实体餐饮经验）',
+      date: '2026/11/29',
+      stage: '0→1 · 仍在找方向',
+      ref: 'cl1_d2f96972',
+      scores: [
+        { label: '选方向', score: 1, priority: true },
+        { label: '做预判', score: 1 },
+        { label: '选用户', score: 1 },
+        { label: '做产品', score: 0 },
+        { label: '获客', score: 0 },
+        { label: 'AI 提效', score: 1, isAi: true }
+      ],
+      business: [['选方向 · 最优先处理', '先比较候选，收敛一个值得验证的方向']],
+      boarding: [
+        ['航海上船任务专题', '找方向'],
+        ['完成首个专题后你能拿到', '从做过的事和长期关心的问题里列出候选，按意愿、能力与时间收敛出一个最小可验证的服务切口。']
+      ],
+      problem: '我是做餐饮的，我想做餐饮小店主的代运营这块，我有真实的工作经验，知道他们的痛点是什么，但我对运营知识、AI技能运用、拍摄视频才刚学，还在摸索阶段。'
+    },
+    {
+      name: '匿名同学 C（10+ 年内容创作者 · 已有零星订单）',
+      date: '2026/11/29',
+      stage: '0→1 · 已有试用或零星订单',
+      ref: 'cl1_a86d72dc',
+      scores: [
+        { label: '选方向', score: 2 },
+        { label: '做预判', score: 0 },
+        { label: '选用户', score: 2, priority: true },
+        { label: '做产品', score: 4 },
+        { label: '获客', score: 3 },
+        { label: 'AI 提效', score: 2, isAi: true }
+      ],
+      business: [
+        ['选用户 · 最优先处理', '先把大领域缩成一个细分用户场景'],
+        ['同时处理的业务环', '选方向 · 补齐前序商业预判与定位边界']
+      ],
+      boarding: [
+        ['航海上船任务专题', '找方向'],
+        ['下一步行动', '从大领域里挑一类能联系到的人，写下他们在什么情境下遇到什么问题、希望得到什么结果，再找真人核对。']
+      ],
+      problem: '已有 SOP、成功案例与零星付费订单，但用户群体停在大领域、获客靠零散碰运气，尚未做过系统商业预判。'
+    }
+  ];
+
+  function renderOfficialCardPng(spec) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    const font = (size, weight = 500) => `${weight} ${size}px "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif`;
+    const wrapLines = (value, maxW) => String(value).split(/\r?\n/).flatMap(p => {
+      const rows = []; let cur = '';
+      for (const ch of p) {
+        if (cur && ctx.measureText(cur + ch).width > maxW) { rows.push(cur); cur = ch; }
+        else cur += ch;
+      }
+      return [...rows, cur];
+    });
+    const width = 1080, inset = 58, contentW = width - 2 * inset;
+    const bg = '#0B0D0F', surf = '#13161A', raised = '#1C2026', border = '#39424B', ink = '#F7F8FA', muted = '#A9B0BA', accent = '#58E1C1';
+    const ops = [];
+    let y = 48;
+    const drawText = (val, size, weight, color, margin = 0, padX = 0) => {
+      ctx.font = font(size, weight);
+      for (const line of wrapLines(val, contentW - 2 * padX)) {
+        const top = y, f = ctx.font;
+        ops.push(() => { ctx.font = f; ctx.fillStyle = color; ctx.textBaseline = 'top'; ctx.fillText(line, inset + padX, top); });
+        y += Math.round(size * 1.42);
+      }
+      y += margin;
+    };
+    drawText('乔不不斯 · 航海实战', 26, 700, accent, 6);
+    drawText('商业闭环诊断-上船卡', 54, 800, ink, 14);
+    drawText(spec.name, 32, 700, ink, 4);
+    drawText('诊断日期 · ' + spec.date, 24, 500, muted, 6);
+    drawText('当前阶段 · ' + spec.stage, 30, 700, accent, 18);
+    drawText('上船前评分 · 三个月后用同样的标准再测一次', 27, 700, ink, 12);
+
+    const chartTop = y, barW = 450;
+    const radarAxes = spec.scores.filter(a => !a.isAi);
+    ops.push(() => {
+      ctx.save();
+      ctx.translate(inset + barW + 18, chartTop - 6);
+      const center = [245, 175], step = 22;
+      const pt = (i, r) => {
+        const ang = -Math.PI / 2 + i * Math.PI * 2 / radarAxes.length;
+        return [center[0] + Math.cos(ang) * r, center[1] + Math.sin(ang) * r];
+      };
+      const poly = pts => { ctx.beginPath(); pts.forEach(([x, yy], i) => i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy)); ctx.closePath(); };
+      ctx.lineWidth = 1.2; ctx.strokeStyle = border;
+      for (let ring = 1; ring <= 5; ring++) { poly(radarAxes.map((_, i) => pt(i, ring * step))); ctx.stroke(); }
+      radarAxes.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(...center); ctx.lineTo(...pt(i, 5 * step)); ctx.stroke(); });
+      poly(radarAxes.map((a, i) => pt(i, a.score * step)));
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+      radarAxes.forEach((a, i) => {
+        ctx.beginPath(); ctx.arc(...pt(i, a.score * step), a.priority ? 5.2 : 3.5, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
+        const [lx, ly] = pt(i, 146);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.font = font(21, 700); ctx.fillStyle = a.priority ? accent : ink; ctx.fillText(a.label, lx, ly - 1);
+        ctx.font = font(19, 500); ctx.fillStyle = muted; ctx.fillText(a.score + ' / 5', lx, ly + 23);
+      });
+      ctx.restore();
+    });
+
+    for (const a of spec.scores) {
+      if (a.isAi) y += 6;
+      const top = y;
+      ops.push(() => {
+        ctx.fillStyle = a.isAi ? raised : surf;
+        ctx.fillRect(inset, top, barW, 50);
+        ctx.textBaseline = 'middle'; ctx.font = font(22, 700); ctx.fillStyle = ink;
+        ctx.fillText(a.label, inset + 12, top + 25);
+        const segW = 38, sc = a.score <= 2 ? '#FFA1AC' : a.score < 5 ? '#F5CA75' : accent;
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = i < a.score ? sc : border;
+          ctx.fillRect(inset + 108 + i * (segW + 5), top + 19, segW, 12);
+        }
+        if (a.score === 0) { ctx.fillStyle = sc; ctx.fillRect(inset + 108, top + 19, 3, 12); }
+        ctx.textAlign = 'right'; ctx.fillStyle = sc; ctx.fillText(a.score + ' / 5', inset + barW - 12, top + 25); ctx.textAlign = 'left';
+      });
+      y += 55;
+    }
+    y = Math.max(y, chartTop + 340) + 18;
+
+    const addSection = (title, items, hi = false) => {
+      drawText(title, 32, 750, accent, 8);
+      for (const [k, v] of items) {
+        const top = y, idx = ops.length, pad = 20;
+        y += 12; drawText(k, 23, 700, hi ? accent : muted, 3, pad); drawText(v, 27, 500, ink, 0, pad); y += 12;
+        const h = y - top;
+        ops.splice(idx, 0, () => {
+          ctx.fillStyle = hi ? raised : surf;
+          ctx.beginPath(); ctx.roundRect(inset, top, contentW, h, 10); ctx.fill();
+        });
+        y += 8;
+      }
+      y += 10;
+    };
+    addSection('业务环行动', spec.business, true);
+    addSection('航海任务', spec.boarding, false);
+    if (spec.problem) {
+      drawText('用户真实情况与卡点补充', 24, 700, '#F5CA75', 5);
+      drawText(spec.problem, 27, 500, ink, 14);
+    }
+    drawText('诊断编号 · ' + spec.ref + '（已匿名脱敏）', 21, 500, muted, 0);
+
+    canvas.width = width;
+    canvas.height = y + 30;
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, width, canvas.height);
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, width, 8);
+    ops.forEach(fn => fn());
+    return canvas.toDataURL('image/png');
+  }
+
+  realCardSpecs.forEach((spec, idx) => {
+    const img = document.getElementById('real-card-png-' + idx);
+    if (!img) return;
+    const pngUrl = renderOfficialCardPng(spec);
+    if (pngUrl) {
+      img.src = pngUrl;
+      const frame = img.closest('.png-case-frame');
+      if (frame) frame.addEventListener('click', () => openLightbox(pngUrl));
+    }
+  });
+
+  const m = location.hash.match(/^#slide-(\d+)$/);
+  goTo(m ? parseInt(m[1], 10) - 1 : 0, false);
+})();
+</script>
+</body>
+</html>
