@@ -224,32 +224,28 @@
     } catch {
       dataUrl = '';
     }
+    if (dataUrl && dataUrl.startsWith('data:image/')) {
+      try {
+        const blob = dataUrlToBlob(dataUrl);
+        blob.dataUrl = dataUrl;
+        return Promise.resolve(blob);
+      } catch {}
+    }
     return new Promise((resolve,reject) => {
-      const finish = blob => {
-        if (blob) {
-          if (dataUrl) blob.dataUrl = dataUrl;
-          resolve(blob);
-          return;
-        }
-        if (dataUrl) {
-          try {
-            const fallback = dataUrlToBlob(dataUrl);
-            fallback.dataUrl = dataUrl;
-            resolve(fallback);
-            return;
-          } catch {}
-        }
-        reject(new Error('无法编码图片'));
-      };
       if (typeof canvas.toBlob === 'function') {
         try {
-          canvas.toBlob(finish,'image/png');
-        } catch {
-          finish(null);
-        }
-      } else {
-        finish(null);
+          canvas.toBlob(blob => {
+            if (!blob) {
+              reject(new Error('无法编码图片'));
+              return;
+            }
+            if (dataUrl) blob.dataUrl = dataUrl;
+            resolve(blob);
+          },'image/png');
+          return;
+        } catch {}
       }
+      reject(new Error('无法编码图片'));
     });
   }
 
