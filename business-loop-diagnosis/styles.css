@@ -524,7 +524,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans
   background: linear-gradient(var(--accent-dim),var(--accent-soft) 230px,var(--surface));
 }
 .voyage-output { border-top: 1px solid var(--border2); padding-top: 16px; margin-top: 16px; }
-.voyage-preview { display: block; width: min(100%,560px); height: auto; margin: 14px auto 0; border: 1px solid var(--border2); border-radius: 9px; }
+.voyage-save-tip { margin: 8px 0 0; }
+.voyage-preview { display: block; width: min(100%,560px); height: auto; margin: 14px auto 0; border: 1px solid var(--border2); border-radius: 9px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
 .voyage-intro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--accent-border); }
 .voyage-card h2 { margin: 0; font-size: clamp(25px,4vw,34px); }
 .voyage-intro .btn { gap: 8px; white-space: nowrap; }

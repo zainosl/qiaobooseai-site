@@ -467,10 +467,13 @@
       </form>
       <section class="voyage-output" aria-labelledby="voyage-preview-title" hidden>
         <h3 id="voyage-preview-title" tabindex="-1">确认上船卡</h3>
+        <p class="note voyage-save-tip">手机或微信内请直接长按下方图片「保存到相册」或「转发给朋友」；电脑端可点击下方按钮下载 PNG。</p>
         <img class="voyage-preview" alt="${html(voyageCardTitle)}预览">
         <div class="actions">
-          <a class="btn primary" id="voyage-png" download>确认并下载 PNG</a>
+          <a class="btn primary" id="voyage-png" download>保存 / 下载 PNG</a>
+          <button class="btn" type="button" data-action="copy-voyage">复制上船卡文字</button>
         </div>
+        <p id="voyage-action-status" class="note" role="status"></p>
       </section>
     </section>`;
   }
@@ -731,8 +734,10 @@
       ${reportAppendix(r)}
       <div class="actions report-actions" id="report-download">
         ${button('下载完整诊断报告','download','primary')}
+        ${button('复制完整诊断报告','copy-report')}
         ${button('重新开始','restart')}
       </div>
+      <p id="report-action-status" class="note" role="status"></p>
       ${state.receipt?.preview ? '<p class="note save-hint">本地试用 · 可下载本次结果。</p>' : ''}
     </article>`;
   }
@@ -763,8 +768,10 @@
       <div class="actions">
         ${['rejected','notConfigured'].includes(state.failure) ? '' : button(canDownload ? '重试保存' : '重新生成报告','retry','primary')}
         ${canDownload ? button('下载完整诊断报告','download') : ''}
+        ${canDownload ? button('复制完整诊断报告','copy-report') : ''}
         ${button('返回修改','edit',['rejected','notConfigured'].includes(state.failure) ? 'primary' : '')}
       </div>
+      ${canDownload ? '<p id="report-action-status" class="note" role="status"></p>' : ''}
     </section>`;
   }
 
@@ -960,8 +967,53 @@
     return lines.join('\n') + '\n';
   }
 
+  const isWeChat = () => /MicroMessenger/i.test(navigator.userAgent || '');
+  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;font-size:16px;opacity:0;';
+    document.body.append(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0,text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
+
+  function voyageSummaryText(values) {
+    const r = state.result;
+    const voyage = activeVoyage(r);
+    if (!r || !voyage) return '';
+    const details = voyageCardDetails(r,voyage);
+    const lines = [
+      '【' + voyageCardTitle + '】',
+      '名字：' + values.name,
+      ...(values.baselineDate ? ['诊断日期：' + values.baselineDate] : []),
+      '当前阶段：' + details.stage,
+      ...(r.map.length ? ['上船前评分：' + r.map.map(axis => (axis.key === 'ai' ? 'AI 提效' : axis.label) + ' ' + axis.score + '/5').join('｜')] : []),
+      ...details.business.map(([label,value]) => label + '：' + value),
+      ...details.boarding.map(([label,value]) => label + '：' + value),
+      ...details.ai.map(([label,value]) => 'AI 提效（' + label + '）：' + value),
+      ...(values.problem ? ['最担心或仍有疑问的问题：' + values.problem] : []),
+      '诊断编号：' + state.record.submission_id
+    ];
+    return lines.join('\n');
+  }
+
   function download() {
     if (!state.record) return;
+    const status = app.querySelector('#report-action-status');
     const url = URL.createObjectURL(new Blob([markdown(voyagePreview?.values)], {type:'text/markdown;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
@@ -969,7 +1021,58 @@
     document.body.append(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url),1000);
+    setTimeout(() => URL.revokeObjectURL(url),60000);
+    if (status) {
+      status.textContent = isWeChat()
+        ? '微信内可能限制直接下载文件，如未弹出保存，请点「复制完整诊断报告」直接粘贴保存。'
+        : '已开始下载完整诊断报告（Markdown 文件）。';
+    }
+  }
+
+  async function copyReport() {
+    if (!state.record) return;
+    const status = app.querySelector('#report-action-status');
+    const ok = await copyText(markdown(voyagePreview?.values));
+    if (status) {
+      status.textContent = ok
+        ? '已复制完整诊断报告，可直接粘贴到微信、备忘录或飞书文档。'
+        : '当前浏览器限制自动复制，请点「下载完整诊断报告」或长按页面文字复制。';
+    }
+  }
+
+  async function copyVoyageText() {
+    const status = app.querySelector('#voyage-action-status');
+    if (!voyagePreview?.values) return;
+    const ok = await copyText(voyageSummaryText(voyagePreview.values));
+    if (status) {
+      status.textContent = ok
+        ? '已复制上船卡文字，可直接粘贴发群或私发钟蔚。'
+        : '当前浏览器限制自动复制，请直接长按上方图片保存到相册。';
+    }
+  }
+
+  async function saveVoyagePng(event) {
+    if (!voyagePreview) return;
+    const status = app.querySelector('#voyage-action-status');
+    if (isWeChat()) {
+      event.preventDefault();
+      if (status) status.textContent = '微信内不支持直接下载图片，请直接长按上方上船卡图片「保存到相册」或「转发给朋友」。';
+      return;
+    }
+    if (isMobile() && voyagePreview.blob && typeof File === 'function' && navigator.share && navigator.canShare) {
+      try {
+        const file = new File([voyagePreview.blob],voyagePreview.filename,{type:'image/png'});
+        if (navigator.canShare({files:[file]})) {
+          event.preventDefault();
+          await navigator.share({files:[file],title:voyageCardTitle});
+          if (status) status.textContent = '已调起系统分享/保存面板。';
+          return;
+        }
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+      }
+    }
+    if (status) status.textContent = '已开始下载上船卡 PNG；手机端也可以直接长按上方图片保存到相册。';
   }
 
   function clearVoyagePreview() {
@@ -981,6 +1084,9 @@
   async function generateVoyage(form) {
     const voyage = activeVoyage(state.result);
     if (!voyage || form.dataset.generating) return;
+    if (document.activeElement && form.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     const input = new FormData(form);
     const values = Object.fromEntries(Array.from(input,([key,value]) => [key,string(value)]));
     const status = form.querySelector('#voyage-status');
@@ -1001,14 +1107,24 @@
     status.textContent = '正在生成上船卡预览…';
     try {
       const blob = await voyageImage(state.result,voyage,{...values,reference:state.record.submission_id});
-      if (!form.isConnected || [...input].some(([name,value]) => form.elements.namedItem(name).value !== value)) return;
+      if (!form.isConnected) return;
+      const curName = string(form.elements.namedItem('name')?.value);
+      const curProblem = string(form.elements.namedItem('problem')?.value);
+      if (curName !== values.name || curProblem !== (values.problem || '')) return;
       const imageLink = output.querySelector('#voyage-png');
-      voyagePreview = {values,url:URL.createObjectURL(blob)};
-      imageLink.href = voyagePreview.url;
-      imageLink.download = voyageCardTitle + '-' + state.record.submission_id + '.png';
-      output.querySelector('img').src = voyagePreview.url;
+      const filename = voyageCardTitle + '-' + state.record.submission_id + '.png';
+      const url = URL.createObjectURL(blob);
+      const imgSrc = blob.dataUrl || url;
+      voyagePreview = {values,url,blob,filename,dataUrl:blob.dataUrl || ''};
+      imageLink.href = url;
+      imageLink.download = filename;
+      output.querySelector('img').src = imgSrc;
+      const actionStatus = output.querySelector('#voyage-action-status');
+      if (actionStatus) actionStatus.textContent = '';
       output.hidden = false;
-      status.textContent = '预览已生成。请核对图片后再下载。';
+      status.textContent = isWeChat()
+        ? '预览已生成！请直接长按下方图片「保存到相册」或「转发给朋友」。'
+        : '预览已生成。手机端可长按图片保存，电脑端可点下方按钮下载。';
       output.querySelector('#voyage-preview-title').focus();
       void transport.updateBoardingCard({
         submission_id:state.record.submission_id,
@@ -1151,6 +1267,10 @@
       event.preventDefault();
       return;
     }
+    if (event.target.closest('#voyage-png')) {
+      void saveVoyagePng(event);
+      return;
+    }
     const trigger = event.target.closest('button[data-action]');
     if (!trigger || state.screen === 'loading') return;
     const action = trigger.dataset.action;
@@ -1170,6 +1290,8 @@
       }
       case 'retry': void saveReport(true); break;
       case 'download': download(); break;
+      case 'copy-report': void copyReport(); break;
+      case 'copy-voyage': void copyVoyageText(); break;
       case 'edit': render(state.screen === 'error' ? 'confirm' : 'issue'); break;
     }
   });

@@ -202,3 +202,30 @@ test('上船卡回写校验与按报告编号更新飞书记录',async () => {
     }
   }
 });
+
+test('无 roundRect 和 toBlob 的老手机/微信内核也能生成上船卡 dataUrl 与 Blob',async () => {
+  const result = report({...baseline,stagePayment:'unpaid'});
+  const ctx = {
+    font:'',fillStyle:'',strokeStyle:'',lineWidth:1,lineJoin:'round',globalAlpha:1,textAlign:'left',textBaseline:'top',
+    measureText:text => ({width:String(text).length * 20}),
+    save(){},restore(){},translate(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},arcTo(){},arc(){},
+    fill(){},stroke(){},fillRect(){},fillText(){}
+  };
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  scope.atob = b64 => Buffer.from(b64,'base64').toString('binary');
+  scope.Blob = Blob;
+  scope.document.createElement = tag => {
+    assert.equal(tag,'canvas');
+    return {
+      width:0,height:0,
+      getContext:() => ctx,
+      toDataURL:() => tinyPng
+    };
+  };
+  const blob = await api.voyageImage(result,result.voyage,{
+    name:'手机测试',baselineDate:'2026/11/30',problem:'测试微信端保存',reference:'cl1_dcf01d81-2f0b-4964-901d-64dbc17aa1c4'
+  });
+  assert.ok(blob instanceof Blob);
+  assert.ok(blob.size > 0);
+  assert.equal(blob.dataUrl,tinyPng);
+});

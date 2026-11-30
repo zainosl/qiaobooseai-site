@@ -69,7 +69,8 @@
       for (const char of paragraph) {
         if (current && ctx.measureText(current + char).width > width) {
           const opening = current.match(/[（【《「『]+$/u)?.[0];
-          const carry = opening || (/[、。，．！？；：）】》」』]/u.test(char) ? Array.from(current).at(-1) : '');
+          const chars = Array.from(current);
+          const carry = opening || (/[、。，．！？；：）】》」』]/u.test(char) ? chars[chars.length - 1] : '');
           if (carry && carry.length < current.length) {
             rows.push(current.slice(0,-carry.length).trimEnd());
             current = carry;
@@ -82,6 +83,26 @@
       }
       return [...rows,current];
     });
+  }
+
+  function roundRectPath(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const [header, base64] = String(dataUrl).split(',');
+    const mime = header.match(/data:([^;]+)/)?.[1] || 'image/png';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], {type:mime});
   }
 
   function voyageImage(result, voyage, values) {
@@ -175,8 +196,7 @@
         const height = y - top;
         paint.splice(paintIndex,0,() => {
           ctx.fillStyle = highlight ? raised : surface;
-          ctx.beginPath();
-          ctx.roundRect(inset,top,contentWidth,height,10);
+          roundRectPath(ctx,inset,top,contentWidth,height,10);
           ctx.fill();
         });
         y += 9;
@@ -198,8 +218,39 @@
     ctx.fillStyle = accent;
     ctx.fillRect(0,0,width,8);
     paint.forEach(draw => draw());
-    return new Promise((resolve,reject) => canvas.toBlob(blob =>
-      blob ? resolve(blob) : reject(new Error('无法编码图片')),'image/png'));
+    let dataUrl = '';
+    try {
+      dataUrl = canvas.toDataURL('image/png');
+    } catch {
+      dataUrl = '';
+    }
+    return new Promise((resolve,reject) => {
+      const finish = blob => {
+        if (blob) {
+          if (dataUrl) blob.dataUrl = dataUrl;
+          resolve(blob);
+          return;
+        }
+        if (dataUrl) {
+          try {
+            const fallback = dataUrlToBlob(dataUrl);
+            fallback.dataUrl = dataUrl;
+            resolve(fallback);
+            return;
+          } catch {}
+        }
+        reject(new Error('无法编码图片'));
+      };
+      if (typeof canvas.toBlob === 'function') {
+        try {
+          canvas.toBlob(finish,'image/png');
+        } catch {
+          finish(null);
+        }
+      } else {
+        finish(null);
+      }
+    });
   }
 
   Object.assign(api,{drawRadar,voyageImage});
