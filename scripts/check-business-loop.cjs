@@ -120,3 +120,85 @@ test('2400 份按界面实际分支作答的模拟答卷贯穿诊断、上船卡
   assert.deepEqual([...stages].sort(),['early','repeat','scale']);
   assert.deepEqual([...priorities].sort(),[...keys].sort());
 });
+
+test('上船卡回写校验与按报告编号更新飞书记录',async () => {
+  const {fieldSchema,boardingFieldNames} = require('../server/closed-loop/bitable-fields.js');
+  const handleSubmission = require('../server/closed-loop/api/submit-closed-loop.js');
+  const schemaNames = new Set(fieldSchema.map(([name]) => name));
+  for (const name of boardingFieldNames) assert.ok(schemaNames.has(name));
+  assert.equal(typeof api.transport.updateBoardingCard,'function');
+
+  const call = async body => {
+    let status = 0, out = '';
+    const req = {
+      method:'POST',
+      headers:{origin:'https://qiaoboose.com','content-type':'application/json'},
+      body
+    };
+    const res = {
+      setHeader() {},
+      writeHead(code) { status = code; return this; },
+      end(chunk) { out = chunk || ''; }
+    };
+    await handleSubmission(req,res);
+    return {status,json:out ? JSON.parse(out) : null};
+  };
+
+  // Invalid boarding card payloads rejected with 422
+  const bad = await call({action:'boarding_card',submission_id:'bad',name:'测试',problem:''});
+  assert.equal(bad.status,422);
+  const emptyName = await call({action:'boarding_card',submission_id:'cl1_dcf01d81-2f0b-4964-901d-64dbc17aa1c4',name:'   ',problem:'问题'});
+  assert.equal(emptyName.status,422);
+
+  // Mock Feishu API to verify ensureBoardingFields + records/search + PUT record update
+  const prevEnv = {
+    FEISHU_APP_ID:process.env.FEISHU_APP_ID,
+    FEISHU_APP_SECRET:process.env.FEISHU_APP_SECRET,
+    FEISHU_BITABLE_APP_TOKEN:process.env.FEISHU_BITABLE_APP_TOKEN
+  };
+  const prevFetch = global.fetch;
+  const calls = [];
+  process.env.FEISHU_APP_ID = 'cli_test';
+  process.env.FEISHU_APP_SECRET = 'sec_test';
+  process.env.FEISHU_BITABLE_APP_TOKEN = 'app_test';
+  global.fetch = async (url,opts) => {
+    calls.push({url,method:opts.method,body:opts.body ? JSON.parse(opts.body) : null});
+    if (url.endsWith('/auth/v3/tenant_access_token/internal')) {
+      return {json:async () => ({code:0,tenant_access_token:'t_mock'})};
+    }
+    if (url.includes('/fields?')) {
+      return {json:async () => ({code:0,data:{items:[{field_name:'报告编号'}]}} )};
+    }
+    if (url.endsWith('/fields')) {
+      return {json:async () => ({code:0,data:{field:{field_id:'fld_new'}}})};
+    }
+    if (url.endsWith('/records/search')) {
+      return {json:async () => ({code:0,data:{items:[{record_id:'recMock123456'}]}} )};
+    }
+    if (url.endsWith('/records/recMock123456') && opts.method === 'PUT') {
+      return {json:async () => ({code:0,data:{record:{record_id:'recMock123456'}}})};
+    }
+    throw new Error('Unexpected fetch: ' + opts.method + ' ' + url);
+  };
+  try {
+    const ok = await call({
+      action:'boarding_card',
+      submission_id:'cl1_dcf01d81-2f0b-4964-901d-64dbc17aa1c4',
+      name:'沐昕',
+      problem:'担心方向还没收敛'
+    });
+    assert.equal(ok.status,200);
+    assert.equal(ok.json.ok,true);
+    assert.equal(ok.json.record_id,'recMock123456');
+    const createdFields = calls.filter(c => c.url.endsWith('/fields') && c.method === 'POST').map(c => c.body.field_name);
+    assert.deepEqual(createdFields,['上船卡名字','最担心或仍有疑问的问题']);
+    const putCall = calls.find(c => c.method === 'PUT');
+    assert.deepEqual(putCall.body.fields,{'上船卡名字':'沐昕','最担心或仍有疑问的问题':'担心方向还没收敛'});
+  } finally {
+    global.fetch = prevFetch;
+    for (const [k,v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});

@@ -1010,6 +1010,12 @@
       output.hidden = false;
       status.textContent = '预览已生成。请核对图片后再下载。';
       output.querySelector('#voyage-preview-title').focus();
+      void transport.updateBoardingCard({
+        submission_id:state.record.submission_id,
+        record_id:state.receipt?.record_id || '',
+        name:values.name,
+        problem:values.problem || ''
+      }).catch(() => null);
     } catch {
       if (form.isConnected) status.textContent = '生成失败，请再试一次。';
     } finally {

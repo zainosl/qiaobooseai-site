@@ -112,5 +112,39 @@
     throw submissionError('unconfirmed');
   }
 
-  api.transport = {live,prepare,submit};
+  async function updateBoardingCard({submission_id,record_id,name,problem}) {
+    if (!submission_id || !name) return {ok:false,skipped:true};
+    if (!live) return {ok:true,submission_id,record_id:record_id || 'preview-' + submission_id,preview:true};
+    if (navigator.onLine === false || !submitUrl?.startsWith('https://')) return {ok:false,skipped:true};
+    const body = JSON.stringify({
+      action:'boarding_card',
+      submission_id,
+      record_id:record_id || '',
+      name,
+      problem:problem || ''
+    });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await delay(1000);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(),9000);
+      try {
+        const response = await fetch(submitUrl,{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body,signal:controller.signal
+        });
+        if ([400,404,409,413,422].includes(response.status)) return {ok:false,status:response.status};
+        if (response.ok) {
+          const receipt = await response.json();
+          if (receipt?.ok === true) return receipt;
+        }
+      } catch {
+        if (navigator.onLine === false) return {ok:false,offline:true};
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    return {ok:false};
+  }
+
+  api.transport = {live,prepare,submit,updateBoardingCard};
 })();
