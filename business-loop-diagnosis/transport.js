@@ -112,21 +112,22 @@
     throw submissionError('unconfirmed');
   }
 
-  async function updateBoardingCard({submission_id,record_id,name,problem}) {
+  async function updateBoardingCard({submission_id,record_id,name,problem,image_data_url}) {
     if (!submission_id || !name) return {ok:false,skipped:true};
-    if (!live) return {ok:true,submission_id,record_id:record_id || 'preview-' + submission_id,preview:true};
+    if (!live) return {ok:true,submission_id,record_id:record_id || 'preview-' + submission_id,image_saved:Boolean(image_data_url),preview:true};
     if (navigator.onLine === false || !submitUrl?.startsWith('https://')) return {ok:false,skipped:true};
     const body = JSON.stringify({
       action:'boarding_card',
       submission_id,
       record_id:record_id || '',
       name,
-      problem:problem || ''
+      problem:problem || '',
+      ...(image_data_url ? {image_data_url} : {})
     });
     for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt > 0) await delay(1000);
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(),9000);
+      const timeout = setTimeout(() => controller.abort(),22000);
       try {
         const response = await fetch(submitUrl,{
           method:'POST',headers:{'Content-Type':'application/json'},

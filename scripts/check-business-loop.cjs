@@ -149,8 +149,10 @@ test('上船卡回写校验与按报告编号更新飞书记录',async () => {
   assert.equal(bad.status,422);
   const emptyName = await call({action:'boarding_card',submission_id:'cl1_dcf01d81-2f0b-4964-901d-64dbc17aa1c4',name:'   ',problem:'问题'});
   assert.equal(emptyName.status,422);
+  const badImg = await call({action:'boarding_card',submission_id:'cl1_dcf01d81-2f0b-4964-901d-64dbc17aa1c4',name:'沐昕',problem:'',image_data_url:'data:image/png;base64,bm90LXBuZw=='});
+  assert.equal(badImg.status,422);
 
-  // Mock Feishu API to verify ensureBoardingFields + records/search + PUT record update
+  // Mock Feishu API to verify ensureBoardingFields + upload_all + records/search + PUT record update
   const prevEnv = {
     FEISHU_APP_ID:process.env.FEISHU_APP_ID,
     FEISHU_APP_SECRET:process.env.FEISHU_APP_SECRET,
@@ -162,7 +164,8 @@ test('上船卡回写校验与按报告编号更新飞书记录',async () => {
   process.env.FEISHU_APP_SECRET = 'sec_test';
   process.env.FEISHU_BITABLE_APP_TOKEN = 'app_test';
   global.fetch = async (url,opts) => {
-    calls.push({url,method:opts.method,body:opts.body ? JSON.parse(opts.body) : null});
+    const body = typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body || null;
+    calls.push({url,method:opts.method,body});
     if (url.endsWith('/auth/v3/tenant_access_token/internal')) {
       return {json:async () => ({code:0,tenant_access_token:'t_mock'})};
     }
@@ -172,6 +175,9 @@ test('上船卡回写校验与按报告编号更新飞书记录',async () => {
     if (url.endsWith('/fields')) {
       return {json:async () => ({code:0,data:{field:{field_id:'fld_new'}}})};
     }
+    if (url.endsWith('/drive/v1/medias/upload_all')) {
+      return {json:async () => ({code:0,data:{file_token:'ft_mock_png'}} )};
+    }
     if (url.endsWith('/records/search')) {
       return {json:async () => ({code:0,data:{items:[{record_id:'recMock123456'}]}} )};
     }
@@ -180,20 +186,28 @@ test('上船卡回写校验与按报告编号更新飞书记录',async () => {
     }
     throw new Error('Unexpected fetch: ' + opts.method + ' ' + url);
   };
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
   try {
     const ok = await call({
       action:'boarding_card',
       submission_id:'cl1_dcf01d81-2f0b-4964-901d-64dbc17aa1c4',
       name:'沐昕',
-      problem:'担心方向还没收敛'
+      problem:'担心方向还没收敛',
+      image_data_url:tinyPng
     });
     assert.equal(ok.status,200);
     assert.equal(ok.json.ok,true);
+    assert.equal(ok.json.image_saved,true);
     assert.equal(ok.json.record_id,'recMock123456');
     const createdFields = calls.filter(c => c.url.endsWith('/fields') && c.method === 'POST').map(c => c.body.field_name);
-    assert.deepEqual(createdFields,['上船卡名字','最担心或仍有疑问的问题']);
+    assert.deepEqual(createdFields,['上船卡图片','上船卡名字','最担心或仍有疑问的问题']);
+    assert.ok(calls.some(c => c.url.endsWith('/drive/v1/medias/upload_all') && c.body instanceof FormData));
     const putCall = calls.find(c => c.method === 'PUT');
-    assert.deepEqual(putCall.body.fields,{'上船卡名字':'沐昕','最担心或仍有疑问的问题':'担心方向还没收敛'});
+    assert.deepEqual(putCall.body.fields,{
+      '上船卡名字':'沐昕',
+      '最担心或仍有疑问的问题':'担心方向还没收敛',
+      '上船卡图片':[{file_token:'ft_mock_png'}]
+    });
   } finally {
     global.fetch = prevFetch;
     for (const [k,v] of Object.entries(prevEnv)) {

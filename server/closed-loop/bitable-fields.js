@@ -34,10 +34,15 @@ const resultColumns = [
   ['calibrated_stage','诊断阶段'],['priority_label','优先业务环'],['priority_problem','本轮任务'],
   ['next_action','下一步行动'],['voyage_topic','航海专题']
 ];
-const boardingFieldNames = ['上船卡名字','最担心或仍有疑问的问题'];
+const boardingFieldSchema = [
+  ['上船卡图片',17],
+  ['上船卡名字',1],
+  ['最担心或仍有疑问的问题',1]
+];
+const boardingFieldNames = boardingFieldSchema.map(([name]) => name);
 const fieldSchema = [
   ['报告编号',1],['提交时间',5],['来源',1],
-  ...boardingFieldNames.map(name => [name,1]),
+  ...boardingFieldSchema,
   ...questionColumns.map(([,name]) => [name,1]),
   ['其他补核回答',1],['其他选填资料',1],
   ...resultColumns.map(([,name]) => [name,1]),['同时处理的业务环',1],
@@ -88,4 +93,4 @@ function structuredFields(record) {
   return fields;
 }
 
-module.exports = {boardingFieldNames,fieldSchema,structuredFields};
+module.exports = {boardingFieldNames,boardingFieldSchema,fieldSchema,structuredFields};

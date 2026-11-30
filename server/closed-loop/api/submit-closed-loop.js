@@ -1,14 +1,17 @@
 'use strict';
 
-const {boardingFieldNames,structuredFields} = require('../bitable-fields.js');
+const {boardingFieldSchema,structuredFields} = require('../bitable-fields.js');
 
 const allowedOrigins = new Set(['https://qiaoboose.com','https://www.qiaoboose.com']);
 const feishuBase = 'https://open.feishu.cn/open-apis';
 const tableId = 'tblyMFvP8p0K8hIY';
 const fieldName = '文本';
-const maxBytes = 64 * 1024;
+const maxBytes = 2 * 1024 * 1024;
+const maxImageBytes = Math.floor(1.5 * 1024 * 1024);
 const submissionPattern = /^cl1_([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
 const recordIdPattern = /^rec[a-zA-Z0-9]{6,40}$/;
+const pngDataUrlPrefix = /^data:image\/png;base64,([A-Za-z0-9+/=\s]+)$/;
+const pngMagic = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 let boardingFieldsReady = false;
 
@@ -71,7 +74,7 @@ async function getFeishuContext(signal) {
     throw new Error('feishu_auth_' + (Number(access.code) || 'unavailable'));
   }
   const tablePath = '/bitable/v1/apps/' + encodeURIComponent(FEISHU_BITABLE_APP_TOKEN) + '/tables/' + tableId;
-  return {token:access.tenant_access_token,tablePath};
+  return {token:access.tenant_access_token,appToken:FEISHU_BITABLE_APP_TOKEN,tablePath};
 }
 
 async function ensureBoardingFields(tablePath,token,signal) {
@@ -81,16 +84,45 @@ async function ensureBoardingFields(tablePath,token,signal) {
     throw new Error('feishu_fields_' + (Number(listed.code) || 'unavailable'));
   }
   const existing = new Set(listed.data.items.map(item => item.field_name));
-  for (const name of boardingFieldNames) {
+  for (const [name,type] of boardingFieldSchema) {
     if (existing.has(name)) continue;
     const created = await feishuRequest(tablePath + '/fields',{
-      method:'POST',token,signal,body:{field_name:name,type:1}
+      method:'POST',token,signal,body:{field_name:name,type}
     });
     if (created.code !== 0) {
       throw new Error('feishu_field_create_' + (Number(created.code) || 'unavailable'));
     }
   }
   boardingFieldsReady = true;
+}
+
+function decodePngDataUrl(dataUrl) {
+  if (!dataUrl) return null;
+  if (typeof dataUrl !== 'string') return false;
+  const match = dataUrl.match(pngDataUrlPrefix);
+  if (!match) return false;
+  const buf = Buffer.from(match[1],'base64');
+  if (!buf.length || buf.length > maxImageBytes) return false;
+  if (buf.length < 8 || !buf.subarray(0,8).equals(pngMagic)) return false;
+  return buf;
+}
+
+async function uploadCardImage(appToken,token,pngBuffer,fileName,signal) {
+  const form = new FormData();
+  form.append('file_name',fileName);
+  form.append('parent_type','bitable_image');
+  form.append('parent_node',appToken);
+  form.append('size',String(pngBuffer.length));
+  form.append('file',new Blob([pngBuffer],{type:'image/png'}),fileName);
+  const response = await fetch(feishuBase + '/drive/v1/medias/upload_all',{
+    method:'POST',
+    headers:{Authorization:'Bearer ' + token},
+    body:form,
+    signal
+  });
+  const res = await response.json();
+  if (res.code === 0 && res.data?.file_token) return res.data.file_token;
+  throw new Error('feishu_upload_' + (Number(res.code) || 'unavailable'));
 }
 
 async function saveRecord(fields,clientToken) {
@@ -103,9 +135,9 @@ async function saveRecord(fields,clientToken) {
   throw new Error('feishu_write_' + (Number(creation.code) || 'unavailable'));
 }
 
-async function updateBoardingCard({submission_id,record_id,name,problem}) {
-  const signal = AbortSignal.timeout(9500);
-  const {token,tablePath} = await getFeishuContext(signal);
+async function updateBoardingCard({submission_id,record_id,name,problem,pngBuffer}) {
+  const signal = AbortSignal.timeout(20000);
+  const {token,appToken,tablePath} = await getFeishuContext(signal);
   await ensureBoardingFields(tablePath,token,signal);
   let targetId = '';
   const search = await feishuRequest(tablePath + '/records/search',{
@@ -134,10 +166,23 @@ async function updateBoardingCard({submission_id,record_id,name,problem}) {
   }
   if (!targetId) throw new Error('feishu_record_not_found');
   const fields = {'上船卡名字':name,'最担心或仍有疑问的问题':problem};
+  let imageSaved = false;
+  if (pngBuffer) {
+    try {
+      const fileName = '商业闭环诊断-上船卡-' + submission_id + '.png';
+      const fileToken = await uploadCardImage(appToken,token,pngBuffer,fileName,signal);
+      fields['上船卡图片'] = [{file_token:fileToken}];
+      imageSaved = true;
+    } catch (uploadError) {
+      console.warn('[closed-loop:boarding:upload]',submission_id,uploadError?.message || 'upload_failed');
+    }
+  }
   const updated = await feishuRequest(tablePath + '/records/' + encodeURIComponent(targetId),{
     method:'PUT',token,signal,body:{fields}
   });
-  if (updated.code === 0 && updated.data?.record?.record_id) return updated.data.record.record_id;
+  if (updated.code === 0 && updated.data?.record?.record_id) {
+    return {recordId:updated.data.record.record_id,imageSaved};
+  }
   throw new Error('feishu_update_' + (Number(updated.code) || 'unavailable'));
 }
 
@@ -168,17 +213,20 @@ module.exports = async function handleSubmission(req,res) {
     const name = typeof record.name === 'string' ? record.name.trim() : '';
     const problem = typeof record.problem === 'string' ? record.problem.trim() : '';
     const recordId = typeof record.record_id === 'string' ? record.record_id.trim() : '';
-    if (!submissionPattern.test(submissionId) || !name || name.length > 100 || problem.length > 2000) {
+    const pngBuffer = decodePngDataUrl(record.image_data_url);
+    if (!submissionPattern.test(submissionId) || !name || name.length > 100 || problem.length > 2000 || pngBuffer === false) {
       return send(res,422,{ok:false,error:'invalid_boarding_card'});
     }
     try {
-      const id = await updateBoardingCard({submission_id:submissionId,record_id:recordId,name,problem});
-      return send(res,200,{ok:true,submission_id:submissionId,record_id:id});
+      const {recordId:id,imageSaved} = await updateBoardingCard({
+        submission_id:submissionId,record_id:recordId,name,problem,pngBuffer
+      });
+      return send(res,200,{ok:true,submission_id:submissionId,record_id:id,image_saved:imageSaved});
     } catch (error) {
       if (error.message === 'feishu_record_not_found') {
         return send(res,404,{ok:false,error:'record_not_found'});
       }
-      const code = /^(missing_config|feishu_(?:auth|fields|field_create|update)_(?:\d+|unavailable))$/.test(error.message)
+      const code = /^(missing_config|feishu_(?:auth|fields|field_create|upload|update)_(?:\d+|unavailable))$/.test(error.message)
         ? error.message : 'feishu_unavailable';
       console.warn('[closed-loop:boarding]',submissionId,code);
       return send(res,502,{ok:false,error:'storage_unavailable'});

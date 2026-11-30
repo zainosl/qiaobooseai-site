@@ -1126,11 +1126,19 @@
         ? '预览已生成！请直接长按下方图片「保存到相册」或「转发给朋友」。'
         : '预览已生成。手机端可长按图片保存，电脑端可点下方按钮下载。';
       output.querySelector('#voyage-preview-title').focus();
+      const imageDataUrl = blob.dataUrl || await new Promise(resolve => {
+        if (typeof FileReader !== 'function') { resolve(''); return; }
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(blob);
+      });
       void transport.updateBoardingCard({
         submission_id:state.record.submission_id,
         record_id:state.receipt?.record_id || '',
         name:values.name,
-        problem:values.problem || ''
+        problem:values.problem || '',
+        image_data_url:imageDataUrl
       }).catch(() => null);
     } catch {
       if (form.isConnected) status.textContent = '生成失败，请再试一次。';

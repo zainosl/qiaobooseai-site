@@ -207,9 +207,9 @@ jobs:
               ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
               location = /api/submit-closed-loop {
-                  client_max_body_size 64k;
+                  client_max_body_size 2m;
                   proxy_pass http://127.0.0.1:8791;
-                  proxy_read_timeout 11s;
+                  proxy_read_timeout 25s;
                   proxy_http_version 1.1;
                   proxy_set_header Host $host;
               }
