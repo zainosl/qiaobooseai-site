@@ -696,6 +696,51 @@
     </section>`;
   }
 
+  const WECHAT_ID = 'qiaoboose01';
+  const axisCourseNames = {
+    direction:'找方向', forecast:'做预判', demand:'找需求',
+    product:'做产品', acquisition:'卖产品', ai:'AI 提效'
+  };
+
+  function recommendedCourseTopic(result, voyage) {
+    if (voyage?.name) return voyage.name;
+    if (result.topic?.name) return result.topic.name;
+    if (result.priorityAxis && axisCourseNames[result.priorityAxis]) return axisCourseNames[result.priorityAxis];
+    const first = priorityItems(result)[0];
+    if (first?.key && axisCourseNames[first.key]) return axisCourseNames[first.key];
+    return '一人公司商业闭环';
+  }
+
+  function renderWeChatCourseCard(result, voyage) {
+    const topicName = recommendedCourseTopic(result,voyage);
+    const priorityNames = priorityItems(result).map(item => item.label).filter(Boolean);
+    const focusText = priorityNames.length ? priorityNames.join('、') : topicName;
+    const remark = '诊断-' + topicName;
+    const scanHint = isWeChat() || isMobile()
+      ? '长按识别二维码添加 · 微信号 ' + WECHAT_ID
+      : '微信扫一扫添加 · 微信号 ' + WECHAT_ID;
+    return `<section class="card wechat-course-card" id="wechat-course" aria-labelledby="wechat-course-title">
+      <div class="wechat-course-copy">
+        <span class="wechat-course-eyebrow">微信领取 · 对应专题课</span>
+        <h2 id="wechat-course-title">添加微信，领取「${html(topicName)}」专题课</h2>
+        <p class="wechat-course-desc">你的诊断结果显示，本轮最值得优先推进的是 <strong>${html(focusText)}</strong>。添加乔不不斯微信并备注 <strong>「${html(remark)}」</strong>，我把这份诊断对应的专题课与实操要点直接发你。</p>
+        <div class="wechat-course-meta">
+          <div><span>微信号</span><strong>${WECHAT_ID}</strong></div>
+          <div><span>添加备注</span><strong>${html(remark)}</strong></div>
+        </div>
+        <div class="actions wechat-course-actions">
+          <button type="button" class="btn primary" data-action="copy-wechat-id">复制微信号 ${WECHAT_ID}</button>
+          <button type="button" class="btn" data-action="copy-wechat-remark" data-remark="${html(remark)}">复制备注「${html(remark)}」</button>
+        </div>
+        <p id="wechat-action-status" class="note" role="status"></p>
+      </div>
+      <figure class="wechat-course-qr">
+        <img src="./wechat-qiaoboose01.jpg" width="600" height="860" alt="乔不不斯微信二维码，微信号 qiaoboose01" loading="lazy">
+        <figcaption>${html(scanHint)}</figcaption>
+      </figure>
+    </section>`;
+  }
+
   function report() {
     const r = state.result;
     const a = state.snapshot;
@@ -720,6 +765,7 @@
         <a href="#report-execution-title">执行步骤</a>
         ${r.ai ? '<a href="#report-ai-title">AI 提效</a>' : ''}
         ${voyage ? '<a href="#voyage-form">上船卡</a>' : ''}
+        <a href="#wechat-course">领专题课</a>
         ${r.map.length || r.evidence?.length ? '<a href="#report-appendix">分数依据附录</a>' : ''}
         <a href="#report-download">下载报告</a>
       </nav>
@@ -731,6 +777,7 @@
         ${r.ai ? reportAi(r) : ''}
       </section>
       ${voyage ? renderCard(voyage) : ''}
+      ${renderWeChatCourseCard(r,voyage)}
       ${reportAppendix(r)}
       <div class="actions report-actions" id="report-download">
         ${button('下载完整诊断报告','download','primary')}
@@ -1040,6 +1087,16 @@
     }
   }
 
+  async function copyWeChatField(text, label) {
+    const status = app.querySelector('#wechat-action-status');
+    const ok = await copyText(text);
+    if (status) {
+      status.textContent = ok
+        ? `已复制${label}「${text}」，打开微信添加好友即可直接粘贴。`
+        : `当前浏览器限制自动复制，请直接手动输入${label}：${text}，或长按右侧二维码添加。`;
+    }
+  }
+
   async function copyVoyageText() {
     const status = app.querySelector('#voyage-action-status');
     if (!voyagePreview?.values) return;
@@ -1300,6 +1357,8 @@
       case 'download': download(); break;
       case 'copy-report': void copyReport(); break;
       case 'copy-voyage': void copyVoyageText(); break;
+      case 'copy-wechat-id': void copyWeChatField(WECHAT_ID,'微信号'); break;
+      case 'copy-wechat-remark': void copyWeChatField(trigger.dataset.remark || '诊断专题课','添加备注'); break;
       case 'edit': render(state.screen === 'error' ? 'confirm' : 'issue'); break;
     }
   });

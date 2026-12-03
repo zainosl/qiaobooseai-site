@@ -547,6 +547,83 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans
   .voyage-tasks .summary-rows > div { grid-template-columns: minmax(0,1fr); }
 }
 .voyage-card .field-title { display: block; margin-top: 12px; }
+.wechat-course-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 270px);
+  align-items: center;
+  gap: clamp(20px, 3.2vw, 38px);
+  border-color: var(--accent-border);
+  border-top: 3px solid var(--accent);
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface) 58%);
+  scroll-margin-top: 22px;
+}
+.wechat-course-copy { min-width: 0; }
+.wechat-course-eyebrow {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 740;
+  margin-bottom: 10px;
+}
+.wechat-course-card h2 { font-size: clamp(22px, 3.2vw, 30px); margin: 0; line-height: 1.28; }
+.wechat-course-desc { color: var(--muted); font-size: .98rem; line-height: 1.72; margin-top: 12px; }
+.wechat-course-desc strong { color: var(--text); font-weight: 720; }
+.wechat-course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 16px;
+}
+.wechat-course-meta > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border2);
+}
+.wechat-course-meta span { color: var(--muted); font-size: .84rem; }
+.wechat-course-meta strong { color: var(--accent); font-family: var(--font-mono); font-size: .96rem; font-weight: 760; }
+.wechat-course-actions { margin-top: 18px; gap: 10px; }
+.wechat-course-qr {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border2);
+  box-shadow: var(--shadow-soft);
+}
+.wechat-course-qr img {
+  display: block;
+  width: min(100%, 230px);
+  height: auto;
+  border-radius: 8px;
+}
+.wechat-course-qr figcaption {
+  color: #374151;
+  font-size: .82rem;
+  font-weight: 650;
+  text-align: center;
+  line-height: 1.45;
+}
+@media (max-width: 740px) {
+  .wechat-course-card { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .wechat-course-qr { max-width: 260px; margin-inline: auto; width: 100%; }
+}
+@media (max-width: 530px) {
+  .wechat-course-actions { flex-direction: column; align-items: stretch; }
+  .wechat-course-actions .btn { width: 100%; min-height: 48px; }
+  .wechat-course-meta > div { width: 100%; justify-content: space-between; }
+}
 .evidence-more { margin-top: 8px; color: var(--muted); }
 .report-actions { margin-top: 1px; }
 .operation p { margin-top: 10px; }
