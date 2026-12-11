@@ -113,7 +113,7 @@
             </section>
             <div class="entry-actions">
               ${startButton()}
-              <p>免费诊断 · 约 3–5 分钟出完整报告</p>
+              <p>免费诊断 · 约 3–5 分钟出完整报告 · <a href="/diagnosis-report-2026/" style="color:#164638;font-weight:600;text-decoration:underline;white-space:nowrap;">看 104 份真实样本数据报告 ↗</a></p>
             </div>
           </div>
           <aside class="entry-person" aria-labelledby="entry-person-name">
@@ -136,6 +136,23 @@
           </aside>
         </section>
       </div>
+      <section class="entry-proof-band" aria-labelledby="proof-title">
+        <div class="entry-wrap">
+          <div class="entry-proof-head">
+            <div>
+              <span class="entry-proof-kicker">REAL SAMPLE INSIGHTS · 基于 104 份真实自测答卷（2026.11–12）</span>
+              <h2 id="proof-title">为什么先花 3 分钟做体检，比埋头学 AI 或起号更重要？</h2>
+            </div>
+            <a class="entry-proof-cta" href="/diagnosis-report-2026/">阅读完整 104 份数据报告 ↗</a>
+          </div>
+          <div class="entry-proof-grid">
+            <div class="entry-proof-card"><strong>98.1%</strong><span>仍停留在 0→1 阶段</span><small>稳定交付仅 3.8%，稳定获客仅 2.9%</small></div>
+            <div class="entry-proof-card alert"><strong>70.2%</strong><span>首要卡在前两步</span><small>选方向 43.3% + 做预判 26.9%</small></div>
+            <div class="entry-proof-card alert"><strong>100%</strong><span>AI 满分玩家仍在 0→1</span><small>16 位 AI 提效 5 分者，一半获客为 0 分</small></div>
+            <div class="entry-proof-card"><strong>77.8%</strong><span>是 5 年+ 资深老兵</span><small>填写年限者（n=45）中 15 年+ 占 33.3%</small></div>
+          </div>
+        </div>
+      </section>
       <section class="entry-problems entry-wrap" aria-labelledby="problems-title">
         <div class="entry-section-head">
           <h2 id="problems-title">你是不是也卡在这里？</h2>

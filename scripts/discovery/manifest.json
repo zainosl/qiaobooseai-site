@@ -28,31 +28,14 @@
   },
   "pages": [
     "/",
+    "/business-loop-diagnosis/",
+    "/diagnosis-report-2026/",
     "/direction-trial.html",
     "/opc-camp.html",
-    "/products.html",
-    "/business-loop-diagnosis/",
-    "/diagnosis.html",
-    "/closed-loop-diagnosis.html",
-    "/first-order-sprint.html",
-    "/consultation.html",
-    "/calibrator.html",
     "/potential-customer-channels.html",
     "/capability-diagnosis-case.html",
-    "/articles.html",
-    "/latest-event/",
-    "/latest-event/voyage.html",
-    "/resources/",
-    "/guides/",
-    "/guides/career-to-business/",
-    "/guides/validate-demand/",
-    "/guides/first-customers/",
-    "/guides/ai-workflow/",
-    "/guides/choose-support/",
     "/guides/small-service-template/",
-    "/guides/about/",
-    "/guides/case-evidence/",
-    "/guides/start/",
+    "/read/ai-native-solo-business-35-45/",
     "/read/wx-5446e00ed4e3/",
     "/read/wx-eaaf59b4a851/",
     "/read/wx-2f1e5caac5d9/",
@@ -81,16 +64,8 @@
     "/read/"
   ],
   "generated": [
-    "/guides/",
-    "/guides/career-to-business/",
-    "/guides/validate-demand/",
-    "/guides/first-customers/",
-    "/guides/ai-workflow/",
-    "/guides/choose-support/",
     "/guides/small-service-template/",
-    "/guides/about/",
-    "/guides/case-evidence/",
-    "/guides/start/",
+    "/read/ai-native-solo-business-35-45/",
     "/read/wx-5446e00ed4e3/",
     "/read/wx-eaaf59b4a851/",
     "/read/wx-2f1e5caac5d9/",
@@ -144,5 +119,79 @@
     "pub-5dd4fb5a",
     "pub-c2ed3a6b",
     "pub-4790139b"
+  ],
+  "redirects": [
+    [
+      "/guides/",
+      "/read/"
+    ],
+    [
+      "/guides/about/",
+      "/"
+    ],
+    [
+      "/guides/start/",
+      "/business-loop-diagnosis/"
+    ],
+    [
+      "/guides/choose-support/",
+      "/opc-camp.html"
+    ],
+    [
+      "/guides/case-evidence/",
+      "/capability-diagnosis-case.html"
+    ],
+    [
+      "/guides/career-to-business/",
+      "/direction-trial.html"
+    ],
+    [
+      "/guides/validate-demand/",
+      "/read/wx-124d85554f3c/"
+    ],
+    [
+      "/guides/first-customers/",
+      "/read/pub-116db63b/"
+    ],
+    [
+      "/guides/ai-workflow/",
+      "/read/pub-fa073c3d/"
+    ],
+    [
+      "/articles.html",
+      "/read/"
+    ],
+    [
+      "/calibrator.html",
+      "/business-loop-diagnosis/"
+    ],
+    [
+      "/closed-loop-diagnosis.html",
+      "/business-loop-diagnosis/"
+    ],
+    [
+      "/diagnosis.html",
+      "/direction-trial.html"
+    ],
+    [
+      "/products.html",
+      "/opc-camp.html"
+    ],
+    [
+      "/first-order-sprint.html",
+      "/opc-camp.html"
+    ],
+    [
+      "/consultation.html",
+      "/opc-camp.html"
+    ],
+    [
+      "/latest-event/",
+      "/opc-camp.html"
+    ],
+    [
+      "/resources/",
+      "/business-loop-diagnosis/"
+    ]
   ]
 }

@@ -145,6 +145,9 @@ jobs:
               ~*Qiaoboose-SEO-Check verification;
               ~*OAI-SearchBot claimed-oai-search;
               ~*ChatGPT-User claimed-chatgpt-user;
+              ~*ClaudeBot claimed-claudebot;
+              ~*Claude-SearchBot claimed-claudebot;
+              ~*anthropic-ai claimed-claudebot;
               ~*Googlebot claimed-googlebot;
               ~*bingbot claimed-bingbot;
               ~*Baiduspider claimed-baidu;
@@ -155,9 +158,11 @@ jobs:
           map $uri $discovery_loggable {
               default 0;
               / 1;
-              ~^/(guides|read)/ 1;
+              /llms.txt 1;
+              /llms-full.txt 1;
+              /rss.xml 1;
+              ~^/(guides|read|business-loop-diagnosis|diagnosis-report-2026)/ 1;
               ~^/[^/]+\.html$ 1;
-              ~^/(resources|latest-event)/ 1;
               /crm.html 0;
               /todo.html 0;
           }
@@ -193,13 +198,31 @@ jobs:
 
           server {
               listen 80;
-              server_name qiaoboose.com www.qiaoboose.com intake.qiaoboose.com;
+              server_name qiaoboose.com www.qiaoboose.com;
+              return 301 https://qiaoboose.com$request_uri;
+          }
+
+          server {
+              listen 80;
+              server_name intake.qiaoboose.com;
               return 301 https://$host$request_uri;
           }
 
           server {
               listen 443 ssl;
-              server_name qiaoboose.com www.qiaoboose.com;
+              server_name www.qiaoboose.com;
+
+              ssl_certificate /etc/letsencrypt/live/qiaoboose.com/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/qiaoboose.com/privkey.pem;
+              include /etc/letsencrypt/options-ssl-nginx.conf;
+              ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+              return 301 https://qiaoboose.com$request_uri;
+          }
+
+          server {
+              listen 443 ssl;
+              server_name qiaoboose.com;
 
               ssl_certificate /etc/letsencrypt/live/qiaoboose.com/fullchain.pem;
               ssl_certificate_key /etc/letsencrypt/live/qiaoboose.com/privkey.pem;
@@ -234,24 +257,21 @@ jobs:
 
               root /var/www/qiaoboose-site;
               index index.html;
+              error_page 404 /404.html;
               access_log /var/log/nginx/qiaoboose-discovery.log discovery if=$discovery_loggable;
 
-              location = /robots.txt { try_files $uri =404; default_type text/plain; }
-              location = /sitemap.xml { try_files $uri =404; default_type application/xml; }
-              location = /article.html {
-                  if ($legacy_article_path != "") { return 301 $legacy_article_path; }
-                  try_files $uri =404;
-                  add_header X-Robots-Tag "noindex, follow" always;
-              }
-              location = /crm.html { try_files $uri =404; add_header X-Robots-Tag "noindex, nofollow" always; }
-              location = /todo.html { try_files $uri =404; add_header X-Robots-Tag "noindex, nofollow" always; }
-              location ^~ /scripts/ { return 404; }
-              location ^~ /output/ { return 404; }
-              location ^~ /components/ { return 404; }
+              location = /robots.txt { try_files $uri =404; types {} default_type "text/plain; charset=utf-8"; }
+              location = /llms.txt { try_files $uri =404; types {} default_type "text/plain; charset=utf-8"; }
+              location = /llms-full.txt { try_files $uri =404; types {} default_type "text/plain; charset=utf-8"; }
+              location = /sitemap.xml { try_files $uri =404; types {} default_type "application/xml; charset=utf-8"; }
+              location = /rss.xml { try_files $uri =404; types {} default_type "application/rss+xml; charset=utf-8"; }
+              location = /404.html { internal; }
 
-
-              # The roadshow document stays fresh; content-hashed images are reusable.
-              location = /latest-event/voyage.html {
+              # Canonical homepage redirect (guard against internal redirect from / -> /index.html)
+              location = /index.html {
+                  if ($request_uri ~* "^/index\.html(\?.*)?$") {
+                      return 301 https://qiaoboose.com/$is_args$args;
+                  }
                   try_files $uri =404;
                   gzip on;
                   gzip_vary on;
@@ -259,6 +279,40 @@ jobs:
                   gzip_comp_level 5;
                   add_header Cache-Control "no-cache" always;
               }
+
+              # Legacy article query redirect
+              location = /article.html {
+                  if ($legacy_article_path != "") { return 301 https://qiaoboose.com$legacy_article_path; }
+                  return 301 https://qiaoboose.com/read/;
+              }
+
+              # Retired V3 legacy pages -> 301 to single-track V4 canonical pages
+              location = /articles.html { return 301 https://qiaoboose.com/read/; }
+              location = /calibrator.html { return 301 https://qiaoboose.com/business-loop-diagnosis/; }
+              location = /closed-loop-diagnosis.html { return 301 https://qiaoboose.com/business-loop-diagnosis/; }
+              location = /diagnosis.html { return 301 https://qiaoboose.com/direction-trial.html; }
+              location = /products.html { return 301 https://qiaoboose.com/opc-camp.html; }
+              location = /first-order-sprint.html { return 301 https://qiaoboose.com/opc-camp.html; }
+              location = /consultation.html { return 301 https://qiaoboose.com/opc-camp.html; }
+              location ~ ^/latest-event/?(index\.html|voyage\.html|voyage-launch\.html)?$ { return 301 https://qiaoboose.com/opc-camp.html; }
+              location ~ ^/resources/?(index\.html)?$ { return 301 https://qiaoboose.com/business-loop-diagnosis/; }
+
+              # Retired shadow /guides/ pages -> 301 to owner-authored canonical pages
+              location ~ ^/guides/?(index\.html)?$ { return 301 https://qiaoboose.com/read/; }
+              location ~ ^/guides/about/?(index\.html)?$ { return 301 https://qiaoboose.com/; }
+              location ~ ^/guides/start/?(index\.html)?$ { return 301 https://qiaoboose.com/business-loop-diagnosis/; }
+              location ~ ^/guides/choose-support/?(index\.html)?$ { return 301 https://qiaoboose.com/opc-camp.html; }
+              location ~ ^/guides/case-evidence/?(index\.html)?$ { return 301 https://qiaoboose.com/capability-diagnosis-case.html; }
+              location ~ ^/guides/career-to-business/?(index\.html)?$ { return 301 https://qiaoboose.com/direction-trial.html; }
+              location ~ ^/guides/validate-demand/?(index\.html)?$ { return 301 https://qiaoboose.com/read/wx-124d85554f3c/; }
+              location ~ ^/guides/first-customers/?(index\.html)?$ { return 301 https://qiaoboose.com/read/pub-116db63b/; }
+              location ~ ^/guides/ai-workflow/?(index\.html)?$ { return 301 https://qiaoboose.com/read/pub-fa073c3d/; }
+
+              location = /crm.html { try_files $uri =404; add_header X-Robots-Tag "noindex, nofollow" always; }
+              location = /todo.html { try_files $uri =404; add_header X-Robots-Tag "noindex, nofollow" always; }
+              location ^~ /scripts/ { return 404; }
+              location ^~ /output/ { return 404; }
+              location ^~ /components/ { return 404; }
 
               location ^~ /latest-event/voyage-assets/ {
                   try_files $uri =404;
@@ -270,6 +324,11 @@ jobs:
                   add_header Cache-Control "public, max-age=31536000, immutable";
               }
 
+              location ^~ /assets/v4/ {
+                  try_files $uri =404;
+                  add_header Cache-Control "public, max-age=604800";
+              }
+
               # Revalidate mutable documents; compress public text assets in transit.
               # API proxies above keep their own behavior.
               location / {
@@ -278,7 +337,7 @@ jobs:
                   gzip_vary on;
                   gzip_min_length 1024;
                   gzip_comp_level 5;
-                  gzip_types text/css application/javascript application/json image/svg+xml;
+                  gzip_types text/css application/javascript application/json image/svg+xml application/xml application/rss+xml text/plain;
                   add_header Cache-Control "no-cache" always;
               }
 
