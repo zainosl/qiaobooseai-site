@@ -35,11 +35,74 @@ def blocks(items):
     # Original assets are relative to the root article.html, not the new reading directory.
     return re.sub(r'(href|src)=["\']([^"\']+)["\']',lambda m:m[1]+'="'+E(urljoin(SITE+'/',html.unescape(m[2])),quote=True)+'"' if not m[2].startswith('#') else m[0], '\n'.join(out))
 
+def v4_header(active='guides'):
+    return f'''<header class="site-header" id="siteHeader">
+  <div class="nav-pill">
+    <a href="/" class="brand" aria-label="乔不不斯官网首页">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">乔不不斯</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-sub">AI Native 一人公司</span>
+    </a>
+    <nav class="nav-menu" aria-label="主导航">
+      <a class="nav-item" href="/">首页</a>
+      <a class="nav-item" href="/business-loop-diagnosis/">商业闭环诊断</a>
+      <a class="nav-item" href="/direction-trial.html">帮你选方向</a>
+      <a class="nav-item" href="/opc-camp.html">0～1孵化变现实战营</a>
+      <a class="nav-item current" href="/guides/" aria-current="page">实操指南</a>
+    </nav>
+  </div>
+</header>'''
+
+V4_FOOTER = '''<footer class="site-footer">
+  <div class="container">
+    <div class="footer-hero">
+      <div class="footer-manifesto">把你 5–15 年的专业积累，沉淀为属于自己的长期资产。</div>
+      <a class="footer-big-cta" href="/business-loop-diagnosis/">
+        <span>开始 3 分钟免费商业闭环诊断</span>
+        <span class="f-arr">↗</span>
+      </a>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <div class="footer-col-title">ABOUT · 乔不不斯</div>
+        <p style="font-size:13.5px;color:var(--ink-2);max-width:340px;line-height:1.72;">
+          专注 AI Native 一人公司 0→1 独立变现。不贩卖焦虑，不画暴富大饼，用清晰的商业判断与稳定不返工的个人 AI 工作台，陪有专业积累的人稳步跑通陌生人首单。
+        </p>
+      </div>
+      <div>
+        <div class="footer-col-title">INDEX · 页面索引</div>
+        <ul class="footer-links">
+          <li><a href="/">首页概览</a></li>
+          <li><a href="/business-loop-diagnosis/">免费商业闭环诊断</a></li>
+          <li><a href="/direction-trial.html">帮你选方向（¥39.9 第 1 站）</a></li>
+          <li><a href="/opc-camp.html">0～1 孵化变现实战营（¥2,980）</a></li>
+          <li><a href="/guides/">起步指南</a> · <a href="/read/">全部文章</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">CONNECT · 直接联系</div>
+        <p style="font-size:13px;color:var(--ink-2);margin-bottom:10px;">
+          添加微信请备注「商业诊断 / 帮你选方向 / 实战营」，附上一句你的专业背景与眼下卡点。
+        </p>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <code style="font-family:var(--mono);font-size:13px;font-weight:700;background:#FFFFFF;border:1px solid var(--border-strong);padding:4px 10px;border-radius:7px;">qiaoboose01</code>
+          <button class="btn-ghost" type="button" style="padding:4px 10px;font-size:12px;" onclick="copyText('qiaoboose01','已复制微信号 qiaoboose01')">复制微信号</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 乔不不斯 · AI Native 一人公司（qiaoboose.com）</span>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow">粤ICP备2026086998号</a>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>'''
+
 def page(path,title,summary,body,kind='Article',date=DATE,extra=None):
     url=SITE+path
-    header=(ROOT/'components/site-header.html').read_text().replace('{{base}}','/')
-    if '/guides/' in path:header=header.replace('data-section="guides"','data-section="guides" aria-current="page"')
-    elif '/read/' in path:header=header.replace('data-section="articles"','data-section="articles" aria-current="page"')
+    header=v4_header('guides')
+    crumb_parent = '<a href="/read/">深度文章目录</a>' if path.startswith('/read/') and path != '/read/' else '<a href="/guides/">实操指南</a>'
     obj={'@type':kind,'@id':url+'#page','url':url,'name':title,'description':summary,'inLanguage':'zh-CN'}
     if kind=='Article':obj.update(headline=title,author={'@id':person['@id']},mainEntityOfPage=url)
     if date and path.startswith('/guides/'):obj.update(datePublished=date,dateModified=date)
@@ -51,19 +114,19 @@ def page(path,title,summary,body,kind='Article',date=DATE,extra=None):
 <link rel="icon" href="/campaign-icon.svg"><title>{E(title)} · 乔不不斯</title><meta name="description" content="{E(summary,quote=True)}">
 <meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{E(title,quote=True)}"><meta property="og:description" content="{E(summary,quote=True)}"><meta property="og:url" content="{url}"><meta property="og:type" content="{'article' if kind=='Article' else 'website'}"><meta property="og:locale" content="zh_CN">
-<link rel="stylesheet" href="/guides/tokens.css"><link rel="stylesheet" href="/guides/reading.css"><link rel="stylesheet" href="/site-header.css?v=20261111c"><script src="/theme-controller.js?v=20261111c"></script>
-<script type="application/ld+json">{data}</script></head><body class="q-has-header"><a class="skip" href="#main">跳到正文</a>{header}
-<main id="main" class="reading-wrap"><nav class="crumbs" aria-label="面包屑"><a href="/">首页</a> / <a href="/guides/">个人事业起步指南</a></nav>
-<div class="eyebrow">QIAOBOOSE / SOLO BUSINESS</div><h1>{E(title)}</h1><p class="lead">{E(summary)}</p>
+<link rel="stylesheet" href="/v4-editorial.css?v=20261211"><link rel="stylesheet" href="/guides/reading.css?v=20261211">
+<script type="application/ld+json">{data}</script></head><body><a class="skip" href="#main">跳到正文</a>{header}
+<main id="main" class="reading-wrap"><nav class="crumbs" aria-label="面包屑"><a href="/">首页</a> / {crumb_parent}</nav>
+<div class="eyebrow">QIAOBOOSE · 实操指南与复盘</div><h1 class="reading-h1">{E(title)}</h1><p class="reading-lead">{E(summary)}</p>
 <div class="reading-meta">作者：<a href="/guides/about/">乔不不斯</a>{' · 日期：'+E(date) if date else ''}</div>
 {body}
-<footer class="reading-footer"><nav><a href="/guides/">起步指南</a><a href="/read/">完整文章目录</a><a href="/guides/about/">关于乔不不斯</a><a href="/guides/case-evidence/">公开案例说明</a><a href="/guides/start/">带着具体问题联系我</a><a href="/products.html">产品与服务</a></nav><p>AI Native 一人公司 · 乔不不斯 · <a href="https://beian.miit.gov.cn/" rel="nofollow">粤ICP备2026086998号</a></p></footer></main>
-<script src="/site-header.js?v=20261111c"></script></body></html>'''
+</main>{V4_FOOTER}
+<script src="/v4-editorial.js?v=20261211" defer></script></body></html>'''
     file=ROOT/path.lstrip('/')/'index.html';file.parent.mkdir(parents=True,exist_ok=True);file.write_text(document)
     generated.append(path)
 
 def layout(body,sidebar=''):
-    return '<div class="reading-layout"><article class="reading-body">'+body+'</article><aside class="reading-side" aria-label="继续阅读">'+(sidebar or '<b>找到适合的下一步</b><a href="/business-loop-diagnosis/">免费做商业闭环诊断</a><a href="/guides/">按问题阅读指南</a><a href="/guides/case-evidence/">查看公开交付样张</a><a href="/guides/choose-support/">了解服务如何选择</a>')+'</aside></div>'
+    return '<div class="reading-layout"><article class="reading-body">'+body+'</article><aside class="reading-side" aria-label="继续阅读">'+(sidebar or '<b>找到适合你的下一步</b><a class="side-cta" href="/business-loop-diagnosis/">免费做 3 分钟商业闭环诊断 →</a><a href="/direction-trial.html">¥39.9 帮你选方向（第 1 站）</a><a href="/opc-camp.html">0～1 孵化变现实战营</a><hr><a href="/guides/">按问题查看起步指南</a><a href="/read/">浏览全部 25 篇深度文章</a>')+'</aside></div>'
 
 cards=''.join(f'<section class="guide-card"><span class="guide-number">0{i+1} / 起步问题</span><h2><a href="/guides/{g["slug"]}/">{E(g["title"])}</a></h2><p>{E(g["summary"])}</p></section>' for i,g in enumerate(guides))
 guides_intro = '''<section id="what-is-a-one-person-business">
@@ -120,7 +183,7 @@ for m in meta:
     source_hashes[str(src.relative_to(ROOT))]=hashlib.sha256(src.read_bytes()).hexdigest()
     summary=re.sub('<[^>]+>','',html.unescape(content.get('dek',''))).replace('*','').strip() or m['title']
     body=blocks(content['blocks'])
-    body+='<section class="next-step"><h2>把阅读接到自己的下一步</h2><p><a href="/business-loop-diagnosis/">免费做商业闭环诊断</a> · <a href="/guides/">按当前问题查看起步指南</a> · <a href="/resources/">领取起步资料</a></p></section>'
+    body+='<section class="next-step"><h2>把阅读接到自己的下一步</h2><p>不确定自己眼下最该先补商业闭环里的哪一环？先花 3 分钟免登录自测，或直接体验实战营第 1 站。</p><div class="next-step-actions"><a class="btn-main" style="padding:9px 18px;font-size:13.5px;" href="/business-loop-diagnosis/">免费做 3 分钟商业闭环诊断 →</a><a class="btn-ghost" href="/direction-trial.html">¥39.9 帮你选方向</a><a class="btn-ghost" href="/opc-camp.html">了解 0～1 孵化变现实战营</a></div></section>'
     page('/read/'+m['id']+'/',m['title'],summary,layout(body),date=m.get('date'))
 page('/read/','乔不不斯文章目录：一人公司、商业验证与 AI 实战','完整阅读乔不不斯关于个人事业、一人公司、商业验证、获客增长与 AI 协作的公开文章。','<p>想把读到的方法用在自己的业务上？先<a href="/business-loop-diagnosis/">免费做商业闭环诊断</a>。</p><ul class="archive-list">'+''.join(f'<li><small>{E(m["date"])} · {E(m["cat"])}</small><a href="/read/{m["id"]}/">{E(m["title"])}</a></li>' for m in meta)+'</ul>',kind='CollectionPage',date=None)
 

@@ -1,41 +1,89 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="带着一个问题来，判断一人公司经营阶段、当前卡点和下一步。">
+  <meta name="description" content="带着一个问题来，3 分钟免登录判断一人公司经营阶段、当前卡点和下一步。">
   <meta name="closed-loop-work-topics-open" content="">
   <meta name="closed-loop-submit-url" content="https://qiaoboose.com/api/submit-closed-loop">
   <link rel="canonical" href="https://qiaoboose.com/business-loop-diagnosis/">
   <title>一人公司商业闭环诊断 · 乔不不斯</title>
-  <link rel="stylesheet" href="./styles.css?v=20261130b">
+  <link rel="stylesheet" href="/v4-editorial.css?v=20261211">
+  <link rel="stylesheet" href="./styles.css?v=20261211">
+  <link rel="stylesheet" href="./v4-override.css?v=20261211">
   <script src="./questions.js" defer></script>
   <script src="./rules.js" defer></script>
   <script src="./report-details.js" defer></script>
   <script src="./report-graphics.js?v=20261130c" defer></script>
   <script src="./transport.js?v=20261130d" defer></script>
   <script src="./app.js?v=20261130d" defer></script>
-<link rel="stylesheet" href="../site-header.css?v=20261111c">
-<script src="../theme-controller.js?v=20261111c"></script></head>
-<body class="q-has-header"><header id="q-site-header" aria-label="网站顶栏">
-  <div class="q-header-inner">
-    <a class="q-brand" href="../index.html" aria-label="乔不不斯官网首页"><span class="q-mark">乔</span><span class="q-brand-name"><span class="q-brand-descriptor">AI Native 一人公司<span class="q-brand-separator"> · </span></span><b>乔不不斯</b></span></a>
-    <nav id="q-navigation" aria-label="官网导航">
-      <a data-section="home" href="../">首页</a>
-      <a data-section="products" aria-current="page" href="../business-loop-diagnosis/">商业闭环诊断</a>
-      <a data-section="trial" href="../direction-trial.html">帮你选方向</a>
-      <a data-section="camp" href="../opc-camp.html">0～1孵化变现实战营</a>
-      <a data-section="guides" href="../guides/">实操指南</a>
+</head>
+<body>
+<header class="site-header" id="siteHeader">
+  <div class="nav-pill">
+    <a href="/" class="brand" aria-label="乔不不斯官网首页">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">乔不不斯</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-sub">AI Native 一人公司</span>
+    </a>
+    <nav class="nav-menu" aria-label="主导航">
+      <a class="nav-item" href="/">首页</a>
+      <a class="nav-item current" href="/business-loop-diagnosis/" aria-current="page">商业闭环诊断</a>
+      <a class="nav-item" href="/direction-trial.html">帮你选方向</a>
+      <a class="nav-item" href="/opc-camp.html">0～1孵化变现实战营</a>
+      <a class="nav-item" href="/guides/">实操指南</a>
     </nav>
-    <div class="q-actions">
-      <button class="q-theme" type="button" data-theme-toggle aria-label="切换阅读主题"><svg class="q-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="q-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6Z"/></svg></button>
-      <button class="q-menu" type="button" aria-expanded="false" aria-controls="q-navigation" aria-label="展开官网菜单"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="app" class="shell"></main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-hero">
+      <div class="footer-manifesto">把你 5–15 年的专业积累，沉淀为属于自己的长期资产。</div>
+      <a class="footer-big-cta" href="/direction-trial.html">
+        <span>卡在找方向？看看 ¥39.9 帮你选方向第 1 站</span>
+        <span class="f-arr">↗</span>
+      </a>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <div class="footer-col-title">ABOUT · 乔不不斯</div>
+        <p style="font-size:13.5px;color:var(--ink-2);max-width:340px;line-height:1.72;">
+          专注 AI Native 一人公司 0→1 独立变现。不贩卖焦虑，不画暴富大饼，用清晰的商业判断与稳定不返工的个人 AI 工作台，陪有专业积累的人稳步跑通陌生人首单。
+        </p>
+      </div>
+      <div>
+        <div class="footer-col-title">INDEX · 页面索引</div>
+        <ul class="footer-links">
+          <li><a href="/">首页概览</a></li>
+          <li><a href="/business-loop-diagnosis/">免费商业闭环诊断</a></li>
+          <li><a href="/direction-trial.html">帮你选方向（¥39.9 第 1 站）</a></li>
+          <li><a href="/opc-camp.html">0～1 孵化变现实战营（¥2,980）</a></li>
+          <li><a href="/guides/">起步指南</a> · <a href="/read/">全部文章</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">CONNECT · 直接联系</div>
+        <p style="font-size:13px;color:var(--ink-2);margin-bottom:10px;">
+          做完诊断有具体卡点，可直接加微信备注「商业诊断」，发我你的报告截图。
+        </p>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <code style="font-family:var(--mono);font-size:13px;font-weight:700;background:#FFFFFF;border:1px solid var(--border-strong);padding:4px 10px;border-radius:7px;">qiaoboose01</code>
+          <button class="btn-ghost" type="button" style="padding:4px 10px;font-size:12px;" onclick="copyText('qiaoboose01','已复制微信号 qiaoboose01')">复制微信号</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span id="footer-note">© 2026 乔不不斯 · AI Native 一人公司（qiaoboose.com）</span>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow">粤ICP备2026086998号</a>
     </div>
   </div>
-  <div class="top-progress" aria-hidden="true"></div>
-</header>
-  <main id="app" class="shell"></main>
-  <footer><div class="shell"><span id="footer-note">一人公司商业闭环诊断</span> · <a href="/products.html">产品与服务</a> · <a href="https://beian.miit.gov.cn/" rel="nofollow">粤ICP备2026086998号</a></div></footer>
-  <noscript><p class="shell">请开启浏览器的 JavaScript 后重新打开诊断。</p></noscript>
-<script src="../site-header.js?v=20261211"></script></body>
+</footer>
+<div class="toast" id="toast"></div>
+<noscript><p class="shell">请开启浏览器的 JavaScript 后重新打开诊断。</p></noscript>
+<script src="/v4-editorial.js?v=20261211" defer></script>
+</body>
 </html>
