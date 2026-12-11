@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .serif { font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#161614" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- Warm Archival Paper Canvas -->
+  <rect x="0" y="0" width="960" height="560" fill="#FBFBF8" />
+  <rect x="16" y="16" width="928" height="528" rx="14" fill="#FFFFFF" stroke="#E6E4DC" stroke-width="1.2" />
+
+  <!-- Top Editorial Header -->
+  <text x="480" y="50" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#184E3F">CORE FRAMEWORK · 第一站《找方向》底层三要素模型</text>
+  <text x="480" y="80" text-anchor="middle" class="serif" font-size="22" font-weight="700" fill="#161614">选方向的本质：找到「我想做 × 我能做 × 市场要」的三者交汇点</text>
+
+  <!-- Three Overlapping Venn Circles -->
+  <!-- Circle 1: Top - 我想做 -->
+  <circle cx="480" cy="222" r="126" fill="rgba(217, 119, 6, 0.10)" stroke="#B45309" stroke-width="2" />
+  <!-- Circle 2: Bottom Left - 我能做 -->
+  <circle cx="388" cy="356" r="126" fill="rgba(24, 78, 63, 0.11)" stroke="#184E3F" stroke-width="2" />
+  <!-- Circle 3: Bottom Right - 市场要 -->
+  <circle cx="572" cy="356" r="126" fill="rgba(37, 99, 235, 0.09)" stroke="#1D4ED8" stroke-width="2" />
+
+  <!-- Circle 1 Text (Top Safe Zone) -->
+  <text x="480" y="148" text-anchor="middle" class="serif" font-size="20" font-weight="700" fill="#92400E">我想做</text>
+  <text x="480" y="170" text-anchor="middle" class="sans" font-size="12.5" font-weight="500" fill="#78350F">人生目标 · 商业上下限 · 硬红线</text>
+  <rect x="427" y="180" width="106" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9" />
+  <text x="480" y="195" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#92400E">对应行动指南 1</text>
+
+  <!-- Circle 2 Text (Bottom-Left Safe Zone) -->
+  <text x="348" y="362" text-anchor="middle" class="serif" font-size="20" font-weight="700" fill="#113B2F">我能做</text>
+  <text x="348" y="384" text-anchor="middle" class="sans" font-size="12" font-weight="500" fill="#184E3F">剥离旧平台的通用能力资产</text>
+  <rect x="295" y="395" width="106" height="22" rx="11" fill="#EEF5F2" stroke="#184E3F" stroke-width="0.9" />
+  <text x="348" y="410" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#184E3F">对应行动指南 2</text>
+
+  <!-- Circle 3 Text (Bottom-Right Safe Zone) -->
+  <text x="612" y="362" text-anchor="middle" class="serif" font-size="20" font-weight="700" fill="#1E3A8A">市场要</text>
+  <text x="612" y="384" text-anchor="middle" class="sans" font-size="12" font-weight="500" fill="#1E40AF">真实付费 · 定价底线 · 垂类切口</text>
+  <rect x="559" y="395" width="106" height="22" rx="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="0.9" />
+  <text x="612" y="410" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1D4ED8">对应行动指南 3</text>
+
+  <!-- Center Triple Intersection Highlight -->
+  <g filter="url(#cardShadow)">
+    <rect x="408" y="274" width="144" height="62" rx="31" fill="#184E3F" />
+    <text x="480" y="301" text-anchor="middle" class="serif" font-size="15.5" font-weight="700" fill="#FFFFFF">1 号笃定方向</text>
+    <text x="480" y="322" text-anchor="middle" class="sans" font-size="11.5" font-weight="500" fill="#D1FAE5">交出《一页方向卡》</text>
+  </g>
+
+  <!-- Pairwise Risk Callout 1: Missing 市场要 (Left) -->
+  <circle cx="386" cy="260" r="4.5" fill="#9F1239" />
+  <polyline points="382,260 250,260 224,254" fill="none" stroke="#9F1239" stroke-width="1.3" stroke-dasharray="4 3" />
+  <rect x="38" y="216" width="186" height="78" rx="9" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.1" />
+  <text x="52" y="239" class="sans" font-size="12.5" font-weight="700" fill="#9F1239">缺「市场要」· 靶心过虚</text>
+  <text x="52" y="259" class="sans" font-size="11.5" fill="#44433E">有兴趣也有资历，但没验付费，</text>
+  <text x="52" y="277" class="sans" font-size="11.5" fill="#44433E">做完工具与套餐却无人买单。</text>
+
+  <!-- Pairwise Risk Callout 2: Missing 我能做 (Right) -->
+  <circle cx="574" cy="260" r="4.5" fill="#9F1239" />
+  <polyline points="578,260 710,260 736,254" fill="none" stroke="#9F1239" stroke-width="1.3" stroke-dasharray="4 3" />
+  <rect x="736" y="216" width="186" height="78" rx="9" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.1" />
+  <text x="750" y="239" class="sans" font-size="12.5" font-weight="700" fill="#9F1239">缺「我能做」· 能力错位</text>
+  <text x="750" y="259" class="sans" font-size="11.5" fill="#44433E">只追大趋势或照抄头部爆款，</text>
+  <text x="750" y="277" class="sans" font-size="11.5" fill="#44433E">没拆出独特底牌，卷不过大机构。</text>
+
+  <!-- Pairwise Risk Callout 3: Missing 我想做 (Bottom) -->
+  <circle cx="480" cy="414" r="4.5" fill="#9F1239" />
+  <line x1="480" y1="418" x2="480" y2="494" stroke="#9F1239" stroke-width="1.3" stroke-dasharray="4 3" />
+  <rect x="278" y="494" width="404" height="36" rx="18" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.1" />
+  <text x="480" y="517" text-anchor="middle" class="sans" font-size="12" fill="#44433E">
+    <tspan font-weight="700" fill="#9F1239">缺「我想做」· 意愿失真：</tspan>
+    <tspan>哪怕短期赚到钱，也易招来错配客群，很快痛苦停更</tspan>
+  </text>
+</svg>
