@@ -4,6 +4,7 @@ from pathlib import Path
 import collections
 import json
 import os
+import re
 import shutil
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -25,19 +26,28 @@ TOKEN = os.environ.get("CRM_API_TOKEN", "")
 WECHAT_INTENT_EVENTS = {"open_wechat_modal", "copy_wechat_id", "diag_copy_wechat_id", "diag_copy_wechat_remark"}
 
 
+ISO_TS_RE = re.compile(
+    r"^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$"
+)
+
+
 def parse_iso_ts(raw):
     if not raw or not isinstance(raw, str):
         return None
-    val = raw.strip()
-    if val.endswith("Z"):
-        val = val[:-1] + "+00:00"
+    m = ISO_TS_RE.match(raw.strip())
+    if not m:
+        return None
+    year, month, day, hour, minute, second = [int(x) for x in m.groups()[:6]]
+    tz_raw = m.group(7)
+    tz = timezone.utc
+    if tz_raw and tz_raw != "Z":
+        sign = 1 if tz_raw[0] == "+" else -1
+        clean = tz_raw[1:].replace(":", "")
+        tz = timezone(timedelta(minutes=sign * (int(clean[:2]) * 60 + int(clean[2:4]))))
     try:
-        dt = datetime.fromisoformat(val)
+        return datetime(year, month, day, hour, minute, second, tzinfo=tz)
     except ValueError:
         return None
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt
 
 
 def safe_exists(path):
