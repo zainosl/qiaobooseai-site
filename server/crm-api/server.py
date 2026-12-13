@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import collections
 import json
 import os
 import shutil
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from socketserver import ThreadingMixIn
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 
 class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
@@ -18,7 +19,155 @@ DATA_DIR = Path(os.environ.get("CRM_DATA_DIR", "/var/lib/qiaoboose-crm"))
 DATA_FILE = DATA_DIR / "customers.json"
 TODO_FILE = DATA_DIR / "todo.json"
 BACKUP_DIR = DATA_DIR / "backups"
+DISCOVERY_LOG = Path(os.environ.get("DISCOVERY_LOG_PATH", "/var/log/nginx/qiaoboose-discovery.log"))
+EVENTS_LOG = Path(os.environ.get("EVENTS_LOG_PATH", "/var/log/nginx/qiaoboose-events.log"))
 TOKEN = os.environ.get("CRM_API_TOKEN", "")
+WECHAT_INTENT_EVENTS = {"open_wechat_modal", "copy_wechat_id", "diag_copy_wechat_id", "diag_copy_wechat_remark"}
+
+
+def parse_iso_ts(raw):
+    if not raw or not isinstance(raw, str):
+        return None
+    try:
+        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def read_seo_metrics():
+    now = datetime.now(timezone.utc)
+    cut7 = now - timedelta(days=7)
+    cut30 = now - timedelta(days=30)
+    cut14 = now - timedelta(days=14)
+
+    def make_bucket():
+        return {
+            "pageViews": 0,
+            "sources": collections.Counter(),
+            "topPages": collections.Counter(),
+            "crawlers": collections.Counter(),
+            "events": collections.Counter(),
+            "wechatIntents": 0,
+            "wechatIntentBySource": collections.Counter(),
+            "wechatIntentByLanding": collections.Counter(),
+            "diagStartsBySource": collections.Counter(),
+        }
+
+    buckets = {"last7d": make_bucket(), "last30d": make_bucket(), "all": make_bucket()}
+    daily = {}
+
+    def target_buckets(ts):
+        out = [buckets["all"]]
+        if ts is not None:
+            if ts >= cut30:
+                out.append(buckets["last30d"])
+            if ts >= cut7:
+                out.append(buckets["last7d"])
+        return out
+
+    def day_slot(ts):
+        if ts is None or ts < cut14:
+            return None
+        key = ts.astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+        if key not in daily:
+            daily[key] = {"pageViews": 0, "wechatIntents": 0, "diagStarts": 0, "crawlerHits": 0}
+        return daily[key]
+
+    if DISCOVERY_LOG.exists():
+        try:
+            with DISCOVERY_LOG.open("r", encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    try:
+                        rec = json.loads(line)
+                    except (ValueError, TypeError):
+                        continue
+                    bot = rec.get("bot", "browser-or-other")
+                    if bot == "verification":
+                        continue
+                    ts = parse_iso_ts(rec.get("time"))
+                    slot = day_slot(ts)
+                    if bot != "browser-or-other":
+                        for b in target_buckets(ts):
+                            b["crawlers"][bot] += 1
+                        if slot is not None:
+                            slot["crawlerHits"] += 1
+                        continue
+                    if str(rec.get("status", "")) != "200":
+                        continue
+                    path = rec.get("path", "") or "/"
+                    if path.endswith("/index.html"):
+                        path = path[:-10]
+                    if not (path.endswith("/") or path.endswith(".html")):
+                        continue
+                    src = rec.get("source", "direct-or-other") or "direct-or-other"
+                    for b in target_buckets(ts):
+                        b["pageViews"] += 1
+                        b["sources"][src] += 1
+                        b["topPages"][path] += 1
+                    if slot is not None:
+                        slot["pageViews"] += 1
+        except OSError:
+            pass
+
+    if EVENTS_LOG.exists():
+        try:
+            with EVENTS_LOG.open("r", encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    try:
+                        rec = json.loads(line)
+                    except (ValueError, TypeError):
+                        continue
+                    bot = rec.get("bot", "browser-or-other")
+                    if bot != "browser-or-other":
+                        continue
+                    ev = unquote(str(rec.get("event", "")).strip())
+                    if not ev or ev == "verify_ping":
+                        continue
+                    src = unquote(str(rec.get("source", "direct")).strip()) or "direct"
+                    land = unquote(str(rec.get("landing", "/")).strip()) or "/"
+                    ts = parse_iso_ts(rec.get("time"))
+                    slot = day_slot(ts)
+                    for b in target_buckets(ts):
+                        b["events"][ev] += 1
+                        if ev in WECHAT_INTENT_EVENTS:
+                            b["wechatIntents"] += 1
+                            b["wechatIntentBySource"][src] += 1
+                            b["wechatIntentByLanding"][land] += 1
+                        elif ev == "diag_start":
+                            b["diagStartsBySource"][src] += 1
+                    if slot is not None:
+                        if ev in WECHAT_INTENT_EVENTS:
+                            slot["wechatIntents"] += 1
+                        elif ev == "diag_start":
+                            slot["diagStarts"] += 1
+        except OSError:
+            pass
+
+    def serialize(b):
+        return {
+            "pageViews": b["pageViews"],
+            "wechatIntents": b["wechatIntents"],
+            "sources": dict(b["sources"].most_common(25)),
+            "topPages": dict(b["topPages"].most_common(25)),
+            "crawlers": dict(b["crawlers"].most_common(20)),
+            "events": dict(b["events"].most_common(20)),
+            "wechatIntentBySource": dict(b["wechatIntentBySource"].most_common(20)),
+            "wechatIntentByLanding": dict(b["wechatIntentByLanding"].most_common(20)),
+            "diagStartsBySource": dict(b["diagStartsBySource"].most_common(20)),
+        }
+
+    return {
+        "ok": True,
+        "generatedAt": utc_now(),
+        "logsPresent": {
+            "discovery": DISCOVERY_LOG.exists(),
+            "events": EVENTS_LOG.exists(),
+        },
+        "last7d": serialize(buckets["last7d"]),
+        "last30d": serialize(buckets["last30d"]),
+        "all": serialize(buckets["all"]),
+        "daily14d": {k: daily[k] for k in sorted(daily.keys())},
+    }
 
 
 def utc_now():
@@ -132,6 +281,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self.authorized():
                 return self.error_response(401, "unauthorized")
             return self.json_response(read_todo_payload())
+        if path == "/seo-metrics":
+            if not self.authorized():
+                return self.error_response(401, "unauthorized")
+            return self.json_response(read_seo_metrics())
         if path != "/customers":
             return self.error_response(404, "not found")
         if not self.authorized():

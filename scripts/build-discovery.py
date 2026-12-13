@@ -287,7 +287,7 @@ def page(path, title, summary, body, kind='Article', date=TODAY, modified=None, 
 <div class="reading-meta">作者：<a href="/">乔不不斯</a>{' · 发布日期：' + E(date) if date else ''}</div>
 {body}
 </main>{V4_FOOTER}
-<script src="/v4-editorial.js?v=20261211" defer></script></body></html>'''
+<script src="/v4-editorial.js?v=20261213" defer></script></body></html>'''
     file = ROOT / path.lstrip('/') / 'index.html'
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(document, encoding='utf-8')

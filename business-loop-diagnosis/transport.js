@@ -15,14 +15,25 @@
 
   function metadata() {
     const params = new URLSearchParams(location.search);
+    const attr = window.QiaobooseAttr?.get?.() || null;
+    const explicitSource = params.get('source') || params.get('utm_source') || '';
+    const attrSource = attr?.source && attr.source !== 'direct' ? attr.source : '';
+    const attrLanding = attr?.landing_path || '';
+    const combinedSource = explicitSource
+      || (attrSource ? (attrLanding ? `${attrSource} | ${attrLanding}` : attrSource) : '')
+      || (attrLanding && attrLanding !== '/business-loop-diagnosis/' ? `direct | ${attrLanding}` : '')
+      || 'closed-loop-v1';
     let parentUrl = '';
     if (window.parent !== window) {
       try { parentUrl = window.parent.location.href; } catch {}
     }
     return {
       debug_id:id('cld_'), timestamp:new Date().toISOString(),
-      source:params.get('source') || params.get('utm_source') || 'closed-loop-v1',
-      utm_source:params.get('utm_source') || '', utm_campaign:params.get('utm_campaign') || '',
+      source:combinedSource,
+      utm_source:params.get('utm_source') || attr?.utm_source || attrSource || '',
+      utm_campaign:params.get('utm_campaign') || attr?.utm_campaign || attrLanding || '',
+      first_landing_path:attrLanding,
+      first_referrer_host:attr?.referrer_host || '',
       page_url:location.href, parent_page_url:parentUrl, referrer:document.referrer,
       user_agent:navigator.userAgent, browser_language:navigator.language,
       screen_size:screen.width + 'x' + screen.height,

@@ -74,6 +74,9 @@ for path in ['/crm.html', '/todo.html']:
     status, _, headers, _ = get(path)
     assert status == 200 and 'noindex' in headers.get('X-Robots-Tag', ''), ('tool indexing guard', path)
 
+ev_status, _, _, _ = get('/api/track-event?e=verify_ping&src=verification')
+assert ev_status == 204, ('event tracking beacon', ev_status)
+
 downloads = ['/guides/small-service-template/worksheet.txt']
 for path in downloads:
     status, _, headers, data = get(path)

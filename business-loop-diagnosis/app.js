@@ -472,7 +472,7 @@
         <a class="btn primary" href="#voyage-form">开始制作上船卡 <span aria-hidden="true">↓</span></a>
       </header>
       <p>请先把卡保存好，开船时会收取上船卡。三个月后用同样的标准再测一次，对照五环业务与 AI 提效的进展。</p>
-      <a class="voyage-link" href="https://qiaoboose.com/latest-event/voyage.html" target="_blank" rel="noopener">查看航海详细介绍 <span aria-hidden="true">↗</span></a>
+      <a class="voyage-link" href="https://qiaoboose.com/opc-camp.html" target="_blank" rel="noopener">查看实战营详细介绍 <span aria-hidden="true">↗</span></a>
       ${voyageBaseline(r,voyage)}
       <form id="voyage-form">
         <label class="field-title" for="card-name">你的名字 <small>必填</small></label>
@@ -732,7 +732,8 @@
     const topicName = recommendedCourseTopic(result,voyage);
     const priorityNames = priorityItems(result).map(item => item.label).filter(Boolean);
     const focusText = priorityNames.length ? priorityNames.join('、') : topicName;
-    const remark = '诊断-' + topicName;
+    const baseRemark = '诊断-' + topicName;
+    const remark = window.QiaobooseAttr?.formatRemark ? window.QiaobooseAttr.formatRemark(baseRemark) : baseRemark;
     const scanHint = isWeChat() || isMobile()
       ? '长按识别二维码添加 · 微信号 ' + WECHAT_ID
       : '微信扫一扫添加 · 微信号 ' + WECHAT_ID;
@@ -1363,7 +1364,10 @@
       return;
     }
     switch (action) {
-      case 'start': render('issue'); break;
+      case 'start':
+        window.QiaobooseAttr?.track?.('diag_start', 'entry');
+        render('issue');
+        break;
       case 'restart': reset(); render('issue'); break;
       case 'back': {
         const steps = surveySteps(state.answers);
@@ -1374,8 +1378,14 @@
       case 'download': download(); break;
       case 'copy-report': void copyReport(); break;
       case 'copy-voyage': void copyVoyageText(); break;
-      case 'copy-wechat-id': void copyWeChatField(WECHAT_ID,'微信号'); break;
-      case 'copy-wechat-remark': void copyWeChatField(trigger.dataset.remark || '诊断专题课','添加备注'); break;
+      case 'copy-wechat-id':
+        window.QiaobooseAttr?.track?.('diag_copy_wechat_id', state.result?.priorityAxis || 'report');
+        void copyWeChatField(WECHAT_ID,'微信号');
+        break;
+      case 'copy-wechat-remark':
+        window.QiaobooseAttr?.track?.('diag_copy_wechat_remark', trigger.dataset.remark || '诊断专题课');
+        void copyWeChatField(trigger.dataset.remark || '诊断专题课','添加备注');
+        break;
       case 'edit': render(state.screen === 'error' ? 'confirm' : 'issue'); break;
     }
   });

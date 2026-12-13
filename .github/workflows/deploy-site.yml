@@ -129,10 +129,16 @@ jobs:
               ~*^https?://(www\.)?chatgpt\.com/ ai-chatgpt;
               ~*^https?://chat\.openai\.com/ ai-chatgpt;
               ~*^https?://(www\.)?perplexity\.ai/ ai-perplexity;
+              ~*^https?://(www\.)?claude\.ai/ ai-claude;
               ~*^https?://gemini\.google\.com/ ai-gemini;
               ~*^https?://(www\.)?doubao\.com/ ai-doubao;
-              ~*^https?://chat\.deepseek\.com/ ai-deepseek;
+              ~*^https?://(www\.)?chat\.deepseek\.com/ ai-deepseek;
               ~*^https?://(www\.)?kimi\.(com|moonshot\.cn)/ ai-kimi;
+              ~*^https?://yuanbao\.tencent\.com/ ai-yuanbao;
+              ~*^https?://(www\.|zhuanlan\.)?zhihu\.com/ offsite-zhihu;
+              ~*^https?://(www\.)?sspai\.com/ offsite-sspai;
+              ~*^https?://(www\.)?juejin\.cn/ offsite-juejin;
+              ~*^https?://(www\.)?github\.com/ offsite-github;
               ~*^https?://(www\.)?qiaoboose\.com/(guides|read)/ site-guides;
           }
           map $arg_utm_source $discovery_source {
@@ -167,6 +173,7 @@ jobs:
               /todo.html 0;
           }
           log_format discovery escape=json "{\"time\":\"$time_iso8601\",\"path\":\"$uri\",\"status\":\"$status\",\"source\":\"$discovery_source\",\"bot\":\"$discovery_bot\"}";
+          log_format discovery_event escape=json "{\"time\":\"$time_iso8601\",\"event\":\"$arg_e\",\"source\":\"$arg_src\",\"landing\":\"$arg_land\",\"page\":\"$arg_page\",\"detail\":\"$arg_detail\",\"bot\":\"$discovery_bot\"}";
           map $arg_id $legacy_article_path {
               default "";
               "wx-5446e00ed4e3" "/read/wx-5446e00ed4e3/";
@@ -235,6 +242,12 @@ jobs:
                   proxy_read_timeout 25s;
                   proxy_http_version 1.1;
                   proxy_set_header Host $host;
+              }
+
+              location = /api/track-event {
+                  access_log /var/log/nginx/qiaoboose-events.log discovery_event;
+                  add_header Cache-Control "no-store" always;
+                  return 204;
               }
 
               location /crm-api/ {
