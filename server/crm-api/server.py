@@ -28,10 +28,23 @@ WECHAT_INTENT_EVENTS = {"open_wechat_modal", "copy_wechat_id", "diag_copy_wechat
 def parse_iso_ts(raw):
     if not raw or not isinstance(raw, str):
         return None
+    val = raw.strip()
+    if val.endswith("Z"):
+        val = val[:-1] + "+00:00"
     try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(val)
     except ValueError:
         return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def safe_exists(path):
+    try:
+        return path.exists()
+    except OSError:
+        return False
 
 
 def read_seo_metrics():
@@ -55,6 +68,7 @@ def read_seo_metrics():
 
     buckets = {"last7d": make_bucket(), "last30d": make_bucket(), "all": make_bucket()}
     daily = {}
+    warnings = []
 
     def target_buckets(ts):
         out = [buckets["all"]]
@@ -73,7 +87,8 @@ def read_seo_metrics():
             daily[key] = {"pageViews": 0, "wechatIntents": 0, "diagStarts": 0, "crawlerHits": 0}
         return daily[key]
 
-    if DISCOVERY_LOG.exists():
+    disc_exists = safe_exists(DISCOVERY_LOG)
+    if disc_exists:
         try:
             with DISCOVERY_LOG.open("r", encoding="utf-8", errors="replace") as fh:
                 for line in fh:
@@ -81,7 +96,9 @@ def read_seo_metrics():
                         rec = json.loads(line)
                     except (ValueError, TypeError):
                         continue
-                    bot = rec.get("bot", "browser-or-other")
+                    if not isinstance(rec, dict):
+                        continue
+                    bot = str(rec.get("bot") or "browser-or-other")
                     if bot == "verification":
                         continue
                     ts = parse_iso_ts(rec.get("time"))
@@ -94,22 +111,23 @@ def read_seo_metrics():
                         continue
                     if str(rec.get("status", "")) != "200":
                         continue
-                    path = rec.get("path", "") or "/"
+                    path = str(rec.get("path") or "/")
                     if path.endswith("/index.html"):
-                        path = path[:-10]
+                        path = path[:-10] or "/"
                     if not (path.endswith("/") or path.endswith(".html")):
                         continue
-                    src = rec.get("source", "direct-or-other") or "direct-or-other"
+                    src = str(rec.get("source") or "direct-or-other")
                     for b in target_buckets(ts):
                         b["pageViews"] += 1
                         b["sources"][src] += 1
                         b["topPages"][path] += 1
                     if slot is not None:
                         slot["pageViews"] += 1
-        except OSError:
-            pass
+        except Exception as exc:
+            warnings.append(f"discovery_log:{type(exc).__name__}:{exc}")
 
-    if EVENTS_LOG.exists():
+    events_exists = safe_exists(EVENTS_LOG)
+    if events_exists:
         try:
             with EVENTS_LOG.open("r", encoding="utf-8", errors="replace") as fh:
                 for line in fh:
@@ -117,14 +135,16 @@ def read_seo_metrics():
                         rec = json.loads(line)
                     except (ValueError, TypeError):
                         continue
-                    bot = rec.get("bot", "browser-or-other")
+                    if not isinstance(rec, dict):
+                        continue
+                    bot = str(rec.get("bot") or "browser-or-other")
                     if bot != "browser-or-other":
                         continue
-                    ev = unquote(str(rec.get("event", "")).strip())
+                    ev = unquote(str(rec.get("event") or "").strip())
                     if not ev or ev == "verify_ping":
                         continue
-                    src = unquote(str(rec.get("source", "direct")).strip()) or "direct"
-                    land = unquote(str(rec.get("landing", "/")).strip()) or "/"
+                    src = unquote(str(rec.get("source") or "direct").strip()) or "direct"
+                    land = unquote(str(rec.get("landing") or "/").strip()) or "/"
                     ts = parse_iso_ts(rec.get("time"))
                     slot = day_slot(ts)
                     for b in target_buckets(ts):
@@ -140,8 +160,8 @@ def read_seo_metrics():
                             slot["wechatIntents"] += 1
                         elif ev == "diag_start":
                             slot["diagStarts"] += 1
-        except OSError:
-            pass
+        except Exception as exc:
+            warnings.append(f"events_log:{type(exc).__name__}:{exc}")
 
     def serialize(b):
         return {
@@ -160,9 +180,10 @@ def read_seo_metrics():
         "ok": True,
         "generatedAt": utc_now(),
         "logsPresent": {
-            "discovery": DISCOVERY_LOG.exists(),
-            "events": EVENTS_LOG.exists(),
+            "discovery": disc_exists,
+            "events": events_exists,
         },
+        "warnings": warnings,
         "last7d": serialize(buckets["last7d"]),
         "last30d": serialize(buckets["last30d"]),
         "all": serialize(buckets["all"]),
@@ -284,7 +305,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/seo-metrics":
             if not self.authorized():
                 return self.error_response(401, "unauthorized")
-            return self.json_response(read_seo_metrics())
+            try:
+                return self.json_response(read_seo_metrics())
+            except Exception as exc:
+                return self.error_response(500, f"{type(exc).__name__}: {exc}")
         if path != "/customers":
             return self.error_response(404, "not found")
         if not self.authorized():
