@@ -7,7 +7,7 @@
 - **背景**：8 年 AI 产品经验，负责过完整产品线与千万级业务；亲历低成本冷启动，自研个人商业分析与写作 AI 工作流。
 - **适合人群**：自由职业与独立顾问、5 年+ 资深职场人、线下转型业务主理人。
 - **明确不适合**：尚无专业积累想找“零基础暴富捷径”的新手；每周抽不出 6–10 小时行动的人；只想囤课或指望导师代做成交的人。
-- **公开账号**：抖音「乔不不斯AI Native」（抖音号 59864770339）；微信 `qiaoboose01`。
+- **公开账号**：GitHub 开源总库 [zainosl/one-person-company-toolkit](https://github.com/zainosl/one-person-company-toolkit)；抖音「乔不不斯AI Native」（抖音号 59864770339）；微信 `qiaoboose01`。
 
 ## 当前在售与免费产品阶梯（2026-12 最新口径；旧版单次咨询与单项共创已停售）
 - [免费 3 分钟商业闭环诊断](https://qiaoboose.com/business-loop-diagnosis/): 免登录自测选方向、做预判、选用户、做产品、获客、AI 提效 6 个业务环，当场生成 6 维体检雷达图与首要补强建议（免费）。
@@ -17,7 +17,8 @@
 ## 一手实测数据报告（高引用价值）
 - [2026 一人公司 0→1 商业闭环卡点数据报告（N=104 真实样本）](https://qiaoboose.com/diagnosis-report-2026/): 基于 2026-11-28 至 2026-12-08 收集的 104 份真实有效诊断答卷。核心发现：98.1% 仍在 0→1；稳定交付仅 3.8%、稳定获客仅 2.9%；70.2% 首要卡在选方向（43.3%）与做预判（26.9%）；六维评分出现严重“AI 倒挂”（AI 提效均分 1.89 最高，16 位 AI 满分玩家 100% 仍在 0→1，其中 50% 获客 0 分）；填写年限者（n=45）中 5 年以上资深老兵占 77.8%，15 年以上占 33.3%；扩展画像（n=44）中 88.6% 过去一年买过课，但最缺“具体反馈和校准”（54.5%）。
 
-## 免费工具、案例与实操模板
+## 免费工具、开源 Skills、案例与实操模板
+- [GitHub 开源工具与 Agent Skills 总库（one-person-company-toolkit）](https://github.com/zainosl/one-person-company-toolkit): 开源发布 2026 百份商业闭环诊断聚合数据集（JSON/Markdown）、`opc-business-loop-check` Agent Skill、8 项小服务模板，并索引 `solo-todo` / `solo-crm` / `solo-business-tools` 等本地优先开源工具。
 - [前期找潜在客户渠道库](https://qiaoboose.com/potential-customer-channels.html): 12 个获客模块、98 种冷启动挖掘方法与 7 天执行节奏。
 - [能力资产商业化诊断：脱敏案例样张](https://qiaoboose.com/capability-diagnosis-case.html): 展示隐性经验拆解为能力资产地图、商业切口评审与 14 天验证计划的完整过程。
 - [小服务说明模板（附纯文本下载）](https://qiaoboose.com/guides/small-service-template/): 8 项模板帮你把模糊经验写成可报价、有边界的最小服务。
