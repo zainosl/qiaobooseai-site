@@ -171,6 +171,7 @@ jobs:
               ~^/[^/]+\.html$ 1;
               /crm.html 0;
               /todo.html 0;
+              ~^/opc/ 0;
           }
           log_format discovery escape=json "{\"time\":\"$time_iso8601\",\"path\":\"$uri\",\"status\":\"$status\",\"source\":\"$discovery_source\",\"bot\":\"$discovery_bot\"}";
           log_format discovery_event escape=json "{\"time\":\"$time_iso8601\",\"event\":\"$arg_e\",\"source\":\"$arg_src\",\"landing\":\"$arg_land\",\"page\":\"$arg_page\",\"detail\":\"$arg_detail\",\"bot\":\"$discovery_bot\"}";
@@ -266,6 +267,31 @@ jobs:
                   proxy_set_header X-Real-IP $remote_addr;
                   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
                   proxy_set_header X-Forwarded-Proto $scheme;
+              }
+
+              location ^~ /opc-api/ {
+                  client_max_body_size 15m;
+                  proxy_pass http://127.0.0.1:8792;
+                  proxy_http_version 1.1;
+                  proxy_read_timeout 480s;
+                  proxy_send_timeout 120s;
+                  proxy_buffering off;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+              }
+
+              location ~ ^/opc/r/r_[a-f0-9]+/?$ {
+                  try_files /opc/index.html =404;
+                  add_header X-Robots-Tag "noindex, nofollow" always;
+                  add_header Cache-Control "no-cache" always;
+              }
+
+              location ^~ /opc/ {
+                  try_files $uri $uri/ /opc/index.html;
+                  add_header X-Robots-Tag "noindex, nofollow" always;
+                  add_header Cache-Control "no-cache" always;
               }
 
               root /var/www/qiaoboose-site;
@@ -390,6 +416,55 @@ jobs:
             nginx -t
             nginx -s reload
           '
+
+      - name: Deploy OPC Station 2 AI Tools API
+        env:
+          ALIYUN_HOST: ${{ secrets.ALIYUN_HOST }}
+          ALIYUN_USER: ${{ secrets.ALIYUN_USER }}
+          OPC_TOOLS_ENV: ${{ secrets.OPC_TOOLS_ENV }}
+        run: |
+          set -eu
+          dest="$ALIYUN_USER@$ALIYUN_HOST"
+          archive="/tmp/qiaoboose-opc-tools-${GITHUB_RUN_ID}.tar.gz"
+          tar -czf "$archive" --exclude='.env' -C server/opc-tools .
+          scp -i ~/.ssh/aliyun_deploy_key "$archive" "$dest:$archive"
+          if [ -n "${OPC_TOOLS_ENV:-}" ]; then
+            printf '%s\n' "$OPC_TOOLS_ENV" | ssh -i ~/.ssh/aliyun_deploy_key "$dest" '
+              set -e
+              umask 077
+              file=$(mktemp /etc/.qiaoboose-opc-tools.XXXXXX)
+              trap "rm -f \"$file\"" EXIT
+              cat > "$file"
+              mv "$file" /etc/qiaoboose-opc-tools.env
+            '
+          else
+            ssh -i ~/.ssh/aliyun_deploy_key "$dest" '
+              set -e
+              if [ ! -f /etc/qiaoboose-opc-tools.env ]; then
+                umask 077
+                printf "OPC_ACCESS_CODE=opc2026\nOPC_DEFAULT_QUOTA=1\n" > /etc/qiaoboose-opc-tools.env
+              fi
+            '
+          fi
+          ssh -i ~/.ssh/aliyun_deploy_key "$dest" "bash -s -- $archive" <<'REMOTE'
+          set -eu
+          mkdir -p /opt/qiaoboose-opc-tools /var/lib/qiaoboose-opc-tools
+          cd /opt/qiaoboose-opc-tools
+          tar -xzf "$1"
+          rm -f "$1"
+          python3 -m py_compile config.py db.py feishu_client.py report_parser.py docx_builder.py dify_runner.py server.py
+          install -m 0644 qiaoboose-opc-tools.service /etc/systemd/system/qiaoboose-opc-tools.service
+          systemctl daemon-reload
+          systemctl enable qiaoboose-opc-tools.service
+          systemctl restart qiaoboose-opc-tools.service
+          for attempt in 1 2 3 4 5; do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:8792/opc-api/health)" || true
+            if test "$status" = 200; then exit 0; fi
+            sleep 1
+          done
+          systemctl status --no-pager qiaoboose-opc-tools.service
+          exit 1
+          REMOTE
 
       - name: Deploy static site
         env:

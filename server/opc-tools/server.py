@@ -1,0 +1,694 @@
+#!/usr/bin/env python3
+"""HTTP API server for Qiaoboose OPC Station 2 AI Tools (port 127.0.0.1:8792)."""
+
+import base64
+import csv
+import hashlib
+import hmac
+import io
+import json
+import mimetypes
+import os
+import re
+import time
+import urllib.parse
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from socketserver import ThreadingMixIn
+from typing import Any, Dict, Optional, Tuple
+
+import config
+import db
+import dify_runner
+import docx_builder
+import feishu_client
+
+COOKIE_NAME = "qb_opc_session"
+SESSION_TTL_SECONDS = 14 * 24 * 3600
+MAX_JSON_BODY = 12 * 1024 * 1024  # 12 MB (for docx export with Mermaid PNGs)
+STATIC_OPC_DIR = Path(__file__).resolve().parents[2] / "opc"
+SERVE_STATIC_LOCAL = os.environ.get("OPC_SERVE_STATIC", "0") in ("1", "true", "TRUE")
+
+
+class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def _b64url_enc(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def _b64url_dec(s: str) -> bytes:
+    pad = "=" * (-len(s) % 4)
+    return base64.urlsafe_b64decode(s + pad)
+
+
+def sign_session(nickname: str, is_admin: bool) -> str:
+    payload = {
+        "n": nickname,
+        "a": 1 if is_admin else 0,
+        "exp": int(time.time()) + SESSION_TTL_SECONDS,
+    }
+    body = _b64url_enc(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    sig = hmac.new(config.SESSION_SECRET.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest()
+    return f"{body}.{_b64url_enc(sig)}"
+
+
+def verify_session(token: str) -> Optional[Dict[str, Any]]:
+    if not token or "." not in token:
+        return None
+    parts = token.split(".", 1)
+    if len(parts) != 2:
+        return None
+    body, sig_b64 = parts
+    expected = _b64url_enc(
+        hmac.new(config.SESSION_SECRET.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest()
+    )
+    if not hmac.compare_digest(sig_b64, expected):
+        return None
+    try:
+        data = json.loads(_b64url_dec(body).decode("utf-8"))
+    except Exception:
+        return None
+    if int(data.get("exp") or 0) < int(time.time()):
+        return None
+    nick = str(data.get("n") or "").strip()
+    if not nick:
+        return None
+    return {"nickname": nick, "is_admin": bool(data.get("a"))}
+
+
+def _sanitize_job_public(job: Dict[str, Any], include_report: bool = False) -> Dict[str, Any]:
+    """Return job object with zero cost/billing fields for student/public permalink views."""
+    try:
+        summary = json.loads(job.get("summary_json") or "{}")
+    except Exception:
+        summary = {}
+    try:
+        nodes = json.loads(job.get("nodes_json") or "[]")
+    except Exception:
+        nodes = []
+    out: Dict[str, Any] = {
+        "job_id": job["job_id"],
+        "nickname": job["nickname"],
+        "tool_key": job["tool_key"],
+        "tool_title": config.TOOLS_SPEC.get(job["tool_key"], {}).get("title", job["tool_key"]),
+        "tool_short_name": config.TOOLS_SPEC.get(job["tool_key"], {}).get("short_name", job["tool_key"]),
+        "status": job["status"],
+        "progress_stage": job.get("progress_stage", ""),
+        "progress_pct": int(job.get("progress_pct") or 0),
+        "nodes": nodes,
+        "summary": summary,
+        "has_handoff": bool(job.get("handoff_pack")),
+        "elapsed_seconds": round(float(job.get("elapsed_seconds") or 0.0), 1),
+        "error_message": job.get("error_message", ""),
+        "feishu_synced": bool(job.get("feishu_synced")),
+        "created_at": job.get("created_at", ""),
+        "finished_at": job.get("finished_at", ""),
+        "permalink": f"{config.PUBLIC_BASE_URL}/r/{job['job_id']}",
+    }
+    if include_report:
+        out["report_md"] = job.get("report_md", "")
+        out["handoff_pack"] = job.get("handoff_pack", "")
+    return out
+
+
+class OpcToolsHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        ts = db.bj_now()
+        print(f"[{ts}] {self.address_string()} {fmt % args}", flush=True)
+
+    def _cors_headers(self) -> Dict[str, str]:
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and origin in config.ALLOWED_ORIGINS:
+            return {
+                "Access-Control-Allow-Origin": origin,
+                "Access-Control-Allow-Credentials": "true",
+                "Access-Control-Allow-Headers": "Content-Type, X-Admin-Secret",
+                "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+            }
+        return {}
+
+    def _send_json(self, status: int, payload: Any, extra_headers: Optional[Dict[str, str]] = None) -> None:
+        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(raw)))
+        for k, v in self._cors_headers().items():
+            self.send_header(k, v)
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _send_bytes(
+        self,
+        status: int,
+        data: bytes,
+        content_type: str,
+        filename: Optional[str] = None,
+    ) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        if filename:
+            quoted = urllib.parse.quote(filename)
+            self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quoted}")
+        for k, v in self._cors_headers().items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _read_json_body(self) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return None, "invalid_content_length"
+        if length < 0 or length > MAX_JSON_BODY:
+            return None, "body_too_large"
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+        except Exception:
+            return None, "invalid_json"
+        if not isinstance(parsed, dict):
+            return None, "json_object_required"
+        return parsed, None
+
+    def _get_session(self) -> Optional[Dict[str, Any]]:
+        cookie_hdr = self.headers.get("Cookie") or ""
+        if cookie_hdr:
+            c = SimpleCookie()
+            try:
+                c.load(cookie_hdr)
+                if COOKIE_NAME in c:
+                    sess = verify_session(c[COOKIE_NAME].value)
+                    if sess:
+                        return sess
+            except Exception:
+                pass
+        return None
+
+    def _require_admin(self) -> Optional[Dict[str, Any]]:
+        sess = self._get_session()
+        if sess and sess.get("is_admin"):
+            return sess
+        hdr_secret = (self.headers.get("X-Admin-Secret") or "").strip()
+        if config.ADMIN_SECRET and hdr_secret and hmac.compare_digest(hdr_secret, config.ADMIN_SECRET):
+            return {"nickname": "乔不不斯", "is_admin": True}
+        self._send_json(403, {"ok": False, "error": "仅限讲师/老板管理账号访问"})
+        return None
+
+    def _make_set_cookie(self, token: str, clear: bool = False) -> str:
+        is_https = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https" or config.PUBLIC_BASE_URL.startswith("https://")
+        # In local HTTP dev on 127.0.0.1, omit Secure so browser accepts cookie
+        host = (self.headers.get("Host") or "").lower()
+        if host.startswith("127.0.0.1") or host.startswith("localhost"):
+            is_https = False
+        max_age = 0 if clear else SESSION_TTL_SECONDS
+        parts = [
+            f"{COOKIE_NAME}={'' if clear else token}",
+            "Path=/",
+            "HttpOnly",
+            "SameSite=Lax",
+            f"Max-Age={max_age}",
+        ]
+        if is_https:
+            parts.append("Secure")
+        return "; ".join(parts)
+
+    def _try_serve_local_static(self, path: str) -> bool:
+        if not SERVE_STATIC_LOCAL:
+            return False
+        if path in ("/", "/opc", "/opc/") or re.fullmatch(r"/opc/r/r_[a-f0-9]+/?", path):
+            idx = STATIC_OPC_DIR / "index.html"
+            if idx.is_file():
+                self._send_bytes(200, idx.read_bytes(), "text/html; charset=utf-8")
+                return True
+        if path.startswith("/opc/"):
+            rel = path[len("/opc/"):].lstrip("/")
+            if ".." not in rel:
+                target = STATIC_OPC_DIR / rel
+                if target.is_file():
+                    ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+                    if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
+                        ctype += "; charset=utf-8"
+                    self._send_bytes(200, target.read_bytes(), ctype)
+                    return True
+        return False
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(204)
+        for k, v in self._cors_headers().items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        qs = urllib.parse.parse_qs(parsed.query)
+
+        if path == "/opc-api/health":
+            self._send_json(200, {
+                "ok": True,
+                "service": "qiaoboose-opc-tools",
+                "roster_count": len(db.list_roster()),
+                "mock_mode": config.DIFY_MOCK_MODE,
+                "time_bj": db.bj_now(),
+            })
+            return
+
+        if path == "/opc-api/config":
+            self._send_json(200, {
+                "ok": True,
+                "default_quota": config.DEFAULT_QUOTA_PER_TOOL,
+                "tools": [config.TOOLS_SPEC["tool1"], config.TOOLS_SPEC["tool2"], config.TOOLS_SPEC["tool3"]],
+                "unlock_rule_text": "每人每工具默认限 1 次；工具 2 和工具 3 需在提交工具 1 作业并由助教解锁后开放。",
+                "mock_mode": config.DIFY_MOCK_MODE,
+            })
+            return
+
+        if path == "/opc-api/me":
+            sess = self._get_session()
+            if not sess:
+                self._send_json(200, {"ok": True, "authenticated": False})
+                return
+            force = qs.get("refresh", ["0"])[0] in ("1", "true")
+            feishu_client.sync_roster_from_feishu(force=force)
+            ent = db.compute_entitlements(sess["nickname"], is_admin=sess["is_admin"])
+            self._send_json(200, {
+                "ok": True,
+                "authenticated": True,
+                "is_admin": sess["is_admin"],
+                "entitlements": ent,
+            })
+            return
+
+        if path == "/opc-api/jobs":
+            sess = self._get_session()
+            if not sess:
+                self._send_json(401, {"ok": False, "error": "请先登录"})
+                return
+            rows = db.list_jobs_for_user(sess["nickname"])
+            jobs_out = [_sanitize_job_public(r, include_report=False) for r in rows]
+            # Find latest handoff packs from succeeded tool1 and tool2
+            latest_handoffs: Dict[str, Dict[str, str]] = {}
+            for r in rows:
+                if r["status"] == "succeeded" and r.get("handoff_pack"):
+                    tk = r["tool_key"]
+                    if tk not in latest_handoffs:
+                        latest_handoffs[tk] = {
+                            "job_id": r["job_id"],
+                            "created_at": r["created_at"],
+                            "handoff_pack": r["handoff_pack"],
+                        }
+            self._send_json(200, {"ok": True, "jobs": jobs_out, "latest_handoffs": latest_handoffs})
+            return
+
+        # Job detail / permalink view
+        m_job = re.fullmatch(r"/opc-api/(?:jobs|reports)/(r_[a-f0-9]+)", path)
+        if m_job:
+            job_id = m_job.group(1)
+            job = db.get_job(job_id)
+            if not job:
+                self._send_json(404, {"ok": False, "error": "未找到该报告记录"})
+                return
+            # Report permalinks are shareable via unguessable job_id (used in Feishu Bitable);
+            # never leak cost/admin fields here.
+            self._send_json(200, {"ok": True, "job": _sanitize_job_public(job, include_report=True)})
+            return
+
+        # Direct Markdown download
+        m_md = re.fullmatch(r"/opc-api/reports/(r_[a-f0-9]+)/markdown", path)
+        if m_md:
+            job = db.get_job(m_md.group(1))
+            if not job or not job.get("report_md"):
+                self._send_json(404, {"ok": False, "error": "报告尚未生成或不存在"})
+                return
+            fname = f"{job['nickname']}_{config.TOOLS_SPEC[job['tool_key']]['short_name']}_{job['job_id']}.md"
+            self._send_bytes(200, job["report_md"].encode("utf-8"), "text/markdown; charset=utf-8", filename=fname)
+            return
+
+        # Direct Word (.docx) download (without browser Mermaid PNGs)
+        m_docx = re.fullmatch(r"/opc-api/reports/(r_[a-f0-9]+)/docx", path)
+        if m_docx:
+            self._handle_docx_export(m_docx.group(1), mermaid_pngs=[])
+            return
+
+        # ---- Owner / Admin-only Endpoints (strictly 403 for students) ----
+        if path == "/opc-api/admin/overview":
+            if not self._require_admin():
+                return
+            force = qs.get("refresh", ["0"])[0] in ("1", "true")
+            roster_count, roster_err = feishu_client.sync_roster_from_feishu(force=force)
+            analytics = db.get_cost_analytics()
+            recent_jobs = db.list_recent_jobs_all(limit=100)
+            roster_rows = db.list_roster()
+
+            # Enrich each roster student with live entitlements & spend
+            spend_map = {u["nickname"]: u for u in analytics["by_user"]}
+            students = []
+            for rr in roster_rows:
+                nick = rr["nickname"]
+                ent = db.compute_entitlements(nick, is_admin=False)
+                ov = db.get_override(nick)
+                sp = spend_map.get(nick, {})
+                students.append({
+                    "nickname": nick,
+                    "batch_label": rr.get("batch_label", ""),
+                    "w01_status": rr.get("w01_status", ""),
+                    "w02_status": rr.get("w02_status", ""),
+                    "feishu_unlock_raw": rr.get("feishu_unlock_raw", ""),
+                    "t2_t3_unlocked": ent["t2_t3_unlocked"],
+                    "unlock_reason": ent["unlock_reason"],
+                    "unlimited": ent["unlimited"],
+                    "tools": ent["tools"],
+                    "override": ov,
+                    "total_runs": sp.get("runs", 0),
+                    "total_cny": sp.get("total_cny", 0.0),
+                })
+
+            # Format recent jobs with cost fields (admin only!)
+            rate = config.USD_CNY_RATE
+            jobs_admin = []
+            for j in recent_jobs:
+                usd = float(j.get("total_price_usd") or 0.0)
+                tk = j["tool_key"]
+                el = float(j.get("elapsed_seconds") or 0.0)
+                tok = int(j.get("total_tokens") or 0)
+                search_cny = config.SEARCH_API_COST_CNY.get(tk, 0.0) if (j["status"] == "succeeded" or el > 5.0 or tok > 0) else 0.0
+                total_cny = round(usd * rate + search_cny, 2)
+                try:
+                    summ = json.loads(j.get("summary_json") or "{}")
+                except Exception:
+                    summ = {}
+                jobs_admin.append({
+                    "job_id": j["job_id"],
+                    "nickname": j["nickname"],
+                    "tool_key": tk,
+                    "tool_short_name": config.TOOLS_SPEC.get(tk, {}).get("short_name", tk),
+                    "status": j["status"],
+                    "light": summ.get("light", ""),
+                    "elapsed_seconds": round(el, 1),
+                    "total_tokens": tok,
+                    "llm_cost_usd": round(usd, 4),
+                    "total_cost_cny": total_cny,
+                    "feishu_synced": bool(j.get("feishu_synced")),
+                    "feishu_sync_error": j.get("feishu_sync_error", ""),
+                    "error_message": j.get("error_message", ""),
+                    "created_at": j.get("created_at", ""),
+                    "permalink": f"{config.PUBLIC_BASE_URL}/r/{j['job_id']}",
+                })
+
+            self._send_json(200, {
+                "ok": True,
+                "roster_count": roster_count,
+                "roster_error": roster_err or "",
+                "analytics": analytics,
+                "students": students,
+                "recent_jobs": jobs_admin,
+                "config_summary": {
+                    "dify_api_base": config.DIFY_API_BASE,
+                    "mock_mode": config.DIFY_MOCK_MODE,
+                    "default_quota": config.DEFAULT_QUOTA_PER_TOOL,
+                    "usd_cny_rate": config.USD_CNY_RATE,
+                    "search_cost_cny": config.SEARCH_API_COST_CNY,
+                    "feishu_configured": feishu_client.is_configured(),
+                },
+            })
+            return
+
+        if path == "/opc-api/admin/export-costs.csv":
+            if not self._require_admin():
+                return
+            rows = db.list_recent_jobs_all(limit=2000)
+            buf = io.StringIO()
+            writer = csv.writer(buf)
+            writer.writerow([
+                "运行ID", "船员昵称", "工具", "状态", "运行时间", "耗时(秒)",
+                "Token消耗", "LLM费用(USD)", "LLM费用(CNY)", "采数估算(CNY)", "合计费用(CNY)",
+                "飞书已同步", "报告链接",
+            ])
+            rate = config.USD_CNY_RATE
+            for j in rows:
+                tk = j["tool_key"]
+                usd = float(j.get("total_price_usd") or 0.0)
+                el = float(j.get("elapsed_seconds") or 0.0)
+                tok = int(j.get("total_tokens") or 0)
+                llm_cny = round(usd * rate, 2)
+                s_cny = config.SEARCH_API_COST_CNY.get(tk, 0.0) if (j["status"] == "succeeded" or el > 5.0 or tok > 0) else 0.0
+                writer.writerow([
+                    j["job_id"], j["nickname"], config.TOOLS_SPEC.get(tk, {}).get("short_name", tk),
+                    j["status"], j["created_at"], round(el, 1), tok, round(usd, 4),
+                    llm_cny, s_cny, round(llm_cny + s_cny, 2),
+                    "是" if j.get("feishu_synced") else "否",
+                    f"{config.PUBLIC_BASE_URL}/r/{j['job_id']}",
+                ])
+            csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
+            self._send_bytes(200, csv_bytes, "text/csv; charset=utf-8", filename=f"opc_tools_costs_{db.bj_now()[:10]}.csv")
+            return
+
+        if path == "/opc-api/admin/test-connectivity":
+            if not self._require_admin():
+                return
+            self._send_json(200, {
+                "ok": True,
+                "dify": dify_runner.test_dify_connectivity(),
+                "feishu": feishu_client.test_feishu_connectivity(),
+            })
+            return
+
+        if self._try_serve_local_static(path):
+            return
+
+        self._send_json(404, {"ok": False, "error": "not_found"})
+
+    def do_POST(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/opc-api/auth/logout":
+            self._send_json(200, {"ok": True}, extra_headers={"Set-Cookie": self._make_set_cookie("", clear=True)})
+            return
+
+        body, err = self._read_json_body()
+        if err or body is None:
+            self._send_json(400, {"ok": False, "error": err or "invalid_body"})
+            return
+
+        if path == "/opc-api/auth/login":
+            mode = str(body.get("mode") or "student").strip()
+            nickname = str(body.get("nickname") or "").strip()
+
+            if mode == "admin":
+                secret = str(body.get("admin_secret") or "").strip()
+                if not config.ADMIN_SECRET:
+                    self._send_json(503, {"ok": False, "error": "服务器尚未配置讲师管理密钥 OPC_ADMIN_SECRET"})
+                    return
+                if not hmac.compare_digest(secret, config.ADMIN_SECRET):
+                    self._send_json(403, {"ok": False, "error": "讲师/老板管理口令不正确"})
+                    return
+                admin_nick = nickname or "乔不不斯"
+                feishu_client.sync_roster_from_feishu(force=False)
+                token = sign_session(admin_nick, is_admin=True)
+                ent = db.compute_entitlements(admin_nick, is_admin=True)
+                self._send_json(
+                    200,
+                    {"ok": True, "is_admin": True, "entitlements": ent},
+                    extra_headers={"Set-Cookie": self._make_set_cookie(token)},
+                )
+                return
+
+            # Student login: verify access code + Feishu roster whitelist
+            code = str(body.get("access_code") or "").strip()
+            if not nickname:
+                self._send_json(400, {"ok": False, "error": "请输入你在实战群里的微信名（群昵称）"})
+                return
+            if not code or not hmac.compare_digest(code, config.ACCESS_CODE):
+                self._send_json(403, {"ok": False, "error": "营期通行口令不正确，请查看实战群公告"})
+                return
+
+            feishu_client.sync_roster_from_feishu(force=False)
+            member = db.find_roster_member(nickname)
+            if not member and db.roster_cache_age() > 20:
+                feishu_client.sync_roster_from_feishu(force=True)
+                member = db.find_roster_member(nickname)
+
+            if not member:
+                self._send_json(
+                    403,
+                    {
+                        "ok": False,
+                        "error": f"未在《实战船员跟踪总表》中找到「{nickname}」。请核对是否与群昵称完全一致（不含多余空格），或联系助教把你加入总表。",
+                    },
+                )
+                return
+
+            canonical_nick = member["nickname"]
+            token = sign_session(canonical_nick, is_admin=False)
+            ent = db.compute_entitlements(canonical_nick, is_admin=False)
+            self._send_json(
+                200,
+                {"ok": True, "is_admin": False, "entitlements": ent},
+                extra_headers={"Set-Cookie": self._make_set_cookie(token)},
+            )
+            return
+
+        if path == "/opc-api/jobs":
+            sess = self._get_session()
+            if not sess:
+                self._send_json(401, {"ok": False, "error": "请先登录后再运行工具"})
+                return
+            tool_key = str(body.get("tool_key") or "").strip()
+            if tool_key not in config.TOOLS_SPEC:
+                self._send_json(400, {"ok": False, "error": "无效的工具编号"})
+                return
+            spec = config.TOOLS_SPEC[tool_key]
+            p_field = spec["primary_field"]
+            s_field = spec["secondary_field"]
+            raw_inputs = body.get("inputs") if isinstance(body.get("inputs"), dict) else body
+            p_val = str(raw_inputs.get(p_field["name"]) or "").strip()
+            s_val = str(raw_inputs.get(s_field["name"]) or "").strip()
+
+            if not p_val:
+                self._send_json(400, {"ok": False, "error": f"请先填写：{p_field['label']}"})
+                return
+            if len(p_val) > p_field["max_length"]:
+                self._send_json(400, {"ok": False, "error": f"主输入内容超出 {p_field['max_length']} 字上限，请精简后再提交"})
+                return
+            if len(s_val) > s_field["max_length"]:
+                s_val = s_val[: s_field["max_length"]]
+
+            # Refresh Feishu roster before gating Tool 2/3 so newly unlocked students work immediately
+            if spec["requires_unlock"] and not sess["is_admin"]:
+                feishu_client.sync_roster_from_feishu(force=True)
+
+            inputs = {p_field["name"]: p_val, s_field["name"]: s_val}
+            job, err_msg = db.create_job_atomic(
+                sess["nickname"], tool_key, inputs, is_admin=sess["is_admin"]
+            )
+            if err_msg or not job:
+                self._send_json(403, {"ok": False, "error": err_msg or "无法创建任务"})
+                return
+
+            dify_runner.enqueue_job(job["job_id"])
+            ent = db.compute_entitlements(sess["nickname"], is_admin=sess["is_admin"])
+            self._send_json(200, {
+                "ok": True,
+                "job": _sanitize_job_public(job, include_report=False),
+                "entitlements": ent,
+            })
+            return
+
+        # Word (.docx) export with browser-rendered Mermaid PNGs
+        m_docx = re.fullmatch(r"/opc-api/reports/(r_[a-f0-9]+)/docx", path)
+        if m_docx:
+            pngs = body.get("mermaid_pngs") if isinstance(body.get("mermaid_pngs"), list) else []
+            self._handle_docx_export(m_docx.group(1), mermaid_pngs=[str(x) for x in pngs[:8]])
+            return
+
+        # ---- Admin POST endpoints ----
+        if path == "/opc-api/admin/override":
+            if not self._require_admin():
+                return
+            nick = str(body.get("nickname") or "").strip()
+            if not nick:
+                self._send_json(400, {"ok": False, "error": "缺少船员昵称"})
+                return
+            action = str(body.get("action") or "").strip()
+            cur = db.get_override(nick)
+            feishu_warn = None
+
+            if action == "unlock_t2_t3":
+                ov = db.upsert_override(nick, unlock_t2_t3=1, note="助教确认已交工具1作业，解锁工具2+3")
+                feishu_warn = feishu_client.push_unlock_to_master(nick, True)
+            elif action == "lock_t2_t3":
+                ov = db.upsert_override(nick, unlock_t2_t3=0, note="恢复锁定工具2+3")
+                feishu_warn = feishu_client.push_unlock_to_master(nick, False)
+            elif action in ("add_tool1", "add_tool2", "add_tool3"):
+                field = "extra_" + action.replace("add_", "")
+                ov = db.upsert_override(nick, **{field: int(cur.get(field, 0)) + 1})
+            elif action == "toggle_unlimited":
+                ov = db.upsert_override(nick, unlimited=0 if cur.get("unlimited") else 1)
+            else:
+                ov = db.upsert_override(
+                    nick,
+                    unlock_t2_t3=body.get("unlock_t2_t3"),
+                    extra_tool1=body.get("extra_tool1"),
+                    extra_tool2=body.get("extra_tool2"),
+                    extra_tool3=body.get("extra_tool3"),
+                    unlimited=body.get("unlimited"),
+                    note=body.get("note"),
+                )
+            self._send_json(200, {
+                "ok": True,
+                "override": ov,
+                "entitlements": db.compute_entitlements(nick, is_admin=False),
+                "feishu_warning": feishu_warn or "",
+            })
+            return
+
+        if path == "/opc-api/admin/sync-roster":
+            if not self._require_admin():
+                return
+            count, sync_err = feishu_client.sync_roster_from_feishu(force=True)
+            self._send_json(200, {"ok": not bool(sync_err), "roster_count": count, "error": sync_err or ""})
+            return
+
+        m_retry = re.fullmatch(r"/opc-api/admin/retry-feishu/(r_[a-f0-9]+)", path)
+        if m_retry:
+            if not self._require_admin():
+                return
+            ok, msg = feishu_client.sync_job_to_feishu(m_retry.group(1))
+            self._send_json(200, {"ok": ok, "error": msg})
+            return
+
+        self._send_json(404, {"ok": False, "error": "not_found"})
+
+    def _handle_docx_export(self, job_id: str, mermaid_pngs: list) -> None:
+        job = db.get_job(job_id)
+        if not job or not job.get("report_md"):
+            self._send_json(404, {"ok": False, "error": "报告尚未生成或不存在"})
+            return
+        spec = config.TOOLS_SPEC.get(job["tool_key"], {})
+        title = f"{spec.get('title', job['tool_key'])} · {job['nickname']}"
+        meta_rows = [
+            ("船员昵称", job["nickname"]),
+            ("运行工具", spec.get("short_name", job["tool_key"])),
+            ("生成时间", job.get("finished_at") or job.get("created_at")),
+            ("永久回看链接", f"{config.PUBLIC_BASE_URL}/r/{job['job_id']}"),
+        ]
+        docx_bytes = docx_builder.markdown_to_docx(
+            job["report_md"], title=title, meta_rows=meta_rows, mermaid_pngs=mermaid_pngs
+        )
+        fname = f"{job['nickname']}_{spec.get('short_name', job['tool_key'])}_{job['job_id']}.docx"
+        self._send_bytes(
+            200,
+            docx_bytes,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            filename=fname,
+        )
+
+
+def main() -> None:
+    db.init_db()
+    recovered = db.recover_interrupted_jobs()
+    if recovered:
+        print(f"[startup] recovered {recovered} interrupted jobs (marked failed, quota refunded)", flush=True)
+    count, err = feishu_client.sync_roster_from_feishu(force=True)
+    print(f"[startup] roster synced={count}, err={err or 'none'}, mock={config.DIFY_MOCK_MODE}", flush=True)
+    srv = ThreadingHTTPServer((config.HOST, config.PORT), OpcToolsHandler)
+    print(f"[startup] Qiaoboose OPC Tools listening on http://{config.HOST}:{config.PORT}", flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

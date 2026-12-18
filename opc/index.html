@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>乔不不斯 OPC 实战营 · 第 2 站 AI 预判工作台</title>
+  <link rel="stylesheet" href="/opc/app.css" />
+</head>
+<body>
+  <!-- Sticky Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/opc/">
+        <span class="brand-dot"></span>
+        <span class="brand-name">乔不不斯 OPC</span>
+        <span class="brand-sep"></span>
+        <span class="brand-sub">第 2 站 · 做预判 AI 工作台</span>
+      </a>
+
+      <nav class="station-nav" aria-label="实战营站点导航">
+        <span class="st-pill muted" title="后续站点预留">W01 找方向</span>
+        <span class="st-pill active">W02 做预判</span>
+        <span class="st-pill muted" title="后续站点预留">W03 找需求</span>
+        <span class="st-pill muted" title="后续站点预留">W04+ 敬请期待</span>
+      </nav>
+
+      <div id="topbar-user" class="topbar-user hidden">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="btn-refresh-me" class="btn btn-ghost btn-sm" title="实时同步飞书总表解锁与额度状态">🔄 刷新状态</button>
+        <button id="btn-owner-cockpit" class="btn btn-gold btn-sm hidden">💰 成本与运营驾驶舱</button>
+        <button id="btn-back-workspace" class="btn btn-ghost btn-sm hidden">← 返回工作台</button>
+        <button id="btn-logout" class="btn btn-ghost btn-sm">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Toast Banner -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- VIEW 1: Permalink Report View (/opc/r/r_xxxx) -->
+    <section id="view-permalink" class="hidden">
+      <div class="card permalink-banner">
+        <div>
+          <div class="eyebrow">OPC 0→1 孵化实战营 · 永久报告存档</div>
+          <h1 id="pl-title" class="page-h1">正在加载报告…</h1>
+          <div id="pl-meta" class="meta-line"></div>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="/opc/">进入工作台 →</a>
+      </div>
+      <div id="pl-report-slot"></div>
+    </section>
+
+    <!-- VIEW 2: Login View -->
+    <section id="view-login" class="login-wrap hidden">
+      <div class="card login-card">
+        <div class="eyebrow">QIAOBOOSE · OPC 第 2 站专用入口</div>
+        <h1 class="login-title">重新理解「做预判」AI 工具工作台</h1>
+        <p class="login-desc">
+          聚合工具 1 / 工具 2 / 工具 3，云端后台稳定运行（刷新不丢）、永久存档、一键导出 Word / 黑金长图 / 五步法作业图，并自动同步记录至实战营总表。
+        </p>
+
+        <div class="rule-callout">
+          <div class="rule-title">📌 使用规则</div>
+          <ul>
+            <li><strong>实名准入</strong>：仅限《实战船员跟踪总表》在册船员使用，请输入与微信实战群一致的群昵称。</li>
+            <li><strong>额度规则</strong>：每人每工具默认限 <strong>1 次</strong>（运行失败不扣次数）。</li>
+            <li><strong>递进解锁</strong>：默认开放 <strong>工具 1</strong>；提交工具 1 作业并经助教确认后，自动解锁 <strong>工具 2 与 工具 3</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="login-tabs" role="tablist">
+          <button class="login-tab active" data-mode="student" type="button">船员登录</button>
+          <button class="login-tab" data-mode="admin" type="button">讲师 / 老板入口</button>
+        </div>
+
+        <form id="form-login-student" class="login-form">
+          <label class="field-label" for="input-nickname">微信名（实战群昵称）</label>
+          <input id="input-nickname" class="input" type="text" placeholder="请输入你在实战群里的微信名（需与总表一致）" autocomplete="username" required />
+
+          <label class="field-label" for="input-access-code">营期通行口令</label>
+          <input id="input-access-code" class="input" type="password" placeholder="见实战群公告" autocomplete="current-password" required />
+
+          <button id="btn-login-student" class="btn btn-primary btn-block" type="submit">验证身份并进入工作台</button>
+        </form>
+
+        <form id="form-login-admin" class="login-form hidden">
+          <label class="field-label" for="input-admin-nick">显示昵称（选填）</label>
+          <input id="input-admin-nick" class="input" type="text" value="乔不不斯" placeholder="乔不不斯" />
+
+          <label class="field-label" for="input-admin-secret">老板 / 讲师专属管理口令</label>
+          <input id="input-admin-secret" class="input" type="password" placeholder="输入 OPC_ADMIN_SECRET（仅老板可见成本与解锁后台）" autocomplete="current-password" required />
+
+          <button id="btn-login-admin" class="btn btn-gold btn-block" type="submit">进入工作台 &amp; 成本驾驶舱</button>
+        </form>
+
+        <div id="login-error" class="alert-error hidden"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Student Workspace View -->
+    <section id="view-workspace" class="hidden">
+      <!-- 3-Tool Stepper -->
+      <div id="tool-stepper" class="tool-stepper"></div>
+
+      <!-- Main Split Layout -->
+      <div class="workspace-grid">
+        <div class="workspace-main">
+          <!-- Tool Locked Card -->
+          <div id="panel-locked" class="card lock-card hidden">
+            <div class="lock-icon">🔒</div>
+            <h2 id="lock-title" class="lock-title">工具尚未解锁</h2>
+            <p id="lock-desc" class="lock-desc">
+              工具 2（竞品 KSF 对账与放量）与工具 3（AB 变化窗口与双天花板）需在你<strong>提交工具 1 作业</strong>后，由助教在总表确认解锁。
+            </p>
+            <div class="lock-steps">
+              <div class="lock-step"><strong>第 1 步</strong>：先跑完「工具 1」，导出五步法表格图 + 3 行排雷战报发进实战群交作业。</div>
+              <div class="lock-step"><strong>第 2 步</strong>：助教核对作业并在飞书总表标记解锁后，点下方按钮立即解锁。</div>
+            </div>
+            <div class="lock-actions">
+              <button id="btn-lock-refresh" class="btn btn-primary" type="button">🔄 我已交作业，立即刷新解锁状态</button>
+              <button id="btn-lock-goto-t1" class="btn btn-ghost" type="button">先去使用工具 1 →</button>
+            </div>
+          </div>
+
+          <!-- Tool Input Card -->
+          <div id="panel-input" class="card input-card hidden">
+            <div class="card-head">
+              <div>
+                <div id="tool-badge" class="eyebrow"></div>
+                <h1 id="tool-title" class="card-title"></h1>
+                <p id="tool-subtitle" class="card-sub"></p>
+              </div>
+              <div class="card-head-right">
+                <span id="tool-quota-pill" class="quota-pill"></span>
+                <a id="tool-guide-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">📖 行动指南</a>
+              </div>
+            </div>
+
+            <!-- Auto-fill Handoff Banner (for Tool 2 & 3) -->
+            <div id="handoff-shortcut" class="handoff-banner hidden">
+              <div>
+                <strong>✨ 检测到你已跑完上一关工具</strong>
+                <span id="handoff-shortcut-meta">可一键带入第六章交接底料包，无需手动复制粘贴。</span>
+              </div>
+              <button id="btn-autofill-handoff" class="btn btn-secondary btn-sm" type="button">一键填入底料包</button>
+            </div>
+
+            <form id="form-run-tool">
+              <div class="form-group">
+                <div class="label-row">
+                  <label id="label-primary" class="field-label" for="input-primary"></label>
+                  <span id="count-primary" class="char-count">0 / 5000</span>
+                </div>
+                <textarea id="input-primary" class="textarea" rows="8" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label id="label-secondary" class="field-label" for="input-secondary"></label>
+                  <span id="count-secondary" class="char-count">0 / 300</span>
+                </div>
+                <textarea id="input-secondary" class="textarea" rows="3"></textarea>
+              </div>
+
+              <div id="run-error" class="alert-error hidden"></div>
+
+              <div class="form-footer">
+                <div class="form-tip">
+                  ⏳ 预计耗时 <strong id="tool-eta">约 3 分钟</strong> · 运行失败不扣额度 · 提交后刷新页面不丢失
+                </div>
+                <button id="btn-submit-run" class="btn btn-primary btn-lg" type="submit">▷ 开始云端推演</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Running Progress Card -->
+          <div id="panel-running" class="card running-card hidden">
+            <div class="running-head">
+              <div>
+                <div class="eyebrow">云端后台持续推演中</div>
+                <h2 id="run-title" class="card-title"></h2>
+              </div>
+              <span id="run-timer" class="timer-pill">已耗时 0s</span>
+            </div>
+
+            <div class="progress-track">
+              <div id="run-progress-bar" class="progress-fill" style="width: 6%"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="run-stage">正在启动工作流…</span>
+              <span id="run-pct">6%</span>
+            </div>
+
+            <div class="safe-tip">
+              💡 <strong>可放心切微信或刷新页面</strong>：任务已在云端独立运行，跑完后自动永久保存在右侧「我的历史报告」并同步到后台总表。
+            </div>
+
+            <div id="run-nodes" class="nodes-list"></div>
+          </div>
+
+          <!-- Report Viewer Slot -->
+          <div id="workspace-report-slot"></div>
+        </div>
+
+        <!-- Right Sidebar: History -->
+        <aside class="workspace-side">
+          <div class="card history-card">
+            <div class="history-head">
+              <h3>我的历史报告</h3>
+              <span id="history-count" class="muted-text">0 份</span>
+            </div>
+            <div id="history-list" class="history-list">
+              <div class="empty-state">暂无运行记录，跑完后将永久保存在这里。</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Owner-Only Cost & Operations Cockpit -->
+    <section id="view-admin" class="hidden">
+      <div class="card admin-header-card">
+        <div>
+          <div class="eyebrow">OWNER ONLY · 仅老板可见（船员无权限访问）</div>
+          <h1 class="page-h1">💰 AI 工具消耗账单 &amp; 船员解锁驾驶舱</h1>
+          <p class="card-sub">实时掌握每个工具跑了多少次、LLM 实耗 + 采数估算一共花了多少钱，并可一键给交完作业的船员解锁工具 2/3 或加次。</p>
+        </div>
+        <div class="admin-header-actions">
+          <button id="btn-admin-refresh" class="btn btn-primary btn-sm" type="button">🔄 刷新账单与总表</button>
+          <button id="btn-admin-test-net" class="btn btn-ghost btn-sm" type="button">🌐 测速 Dify/飞书</button>
+          <a class="btn btn-secondary btn-sm" href="/opc-api/admin/export-costs.csv">📥 导出财务 CSV</a>
+        </div>
+      </div>
+
+      <div id="admin-net-banner" class="card admin-net-card hidden"></div>
+
+      <!-- 4 KPI Cards -->
+      <div id="admin-kpis" class="kpi-grid"></div>
+
+      <!-- Tool Breakdown Table -->
+      <div class="card admin-section">
+        <div class="section-head">
+          <h2>一、各工具运行次数与花费明细</h2>
+          <span id="admin-rate-note" class="muted-text"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="admin-tool-table"></table>
+        </div>
+      </div>
+
+      <!-- Daily Spend Trend -->
+      <div class="card admin-section">
+        <div class="section-head">
+          <h2>二、近 14 天每日消耗统计</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="admin-day-table"></table>
+        </div>
+      </div>
+
+      <!-- Student Roster & Unlock Control -->
+      <div class="card admin-section">
+        <div class="section-head">
+          <h2>三、船员解锁与额度管理（同步飞书总表）</h2>
+          <div class="search-row">
+            <input id="admin-student-search" class="input input-sm" type="search" placeholder="搜索群昵称…" />
+            <button id="btn-admin-sync-roster" class="btn btn-ghost btn-sm" type="button">同步飞书 61 人名单</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="admin-student-table"></table>
+        </div>
+      </div>
+
+      <!-- Recent Run Ledger -->
+      <div class="card admin-section">
+        <div class="section-head">
+          <h2>四、全员逐条运行流水（含单次花费与飞书回传状态）</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="admin-jobs-table"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden Staging Area for Client-Side Dark Signature Longcard & 5-Step Homework PNG Export -->
+  <div id="export-stage" class="export-stage" aria-hidden="true"></div>
+
+  <!-- Libraries with multi-CDN fallback -->
+  <script src="/opc/app.js"></script>
+</body>
+</html>

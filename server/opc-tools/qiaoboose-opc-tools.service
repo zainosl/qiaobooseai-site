@@ -1,0 +1,17 @@
+[Unit]
+Description=Qiaoboose OPC Station 2 AI Tools API
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/qiaoboose-opc-tools
+EnvironmentFile=-/etc/qiaoboose-closed-loop.env
+EnvironmentFile=/etc/qiaoboose-opc-tools.env
+Environment=OPC_DATA_DIR=/var/lib/qiaoboose-opc-tools
+ExecStart=/usr/bin/python3 /opt/qiaoboose-opc-tools/server.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
