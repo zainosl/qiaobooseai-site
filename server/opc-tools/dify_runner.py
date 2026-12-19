@@ -324,7 +324,7 @@ def _execute_job(job_id: str) -> None:
         else:
             raise RuntimeError(f"连接 Dify API 失败：{stream_exc}") from None
 
-    report_md = _extract_report_text(tool_key, final_outputs)
+    report_md = report_parser.clean_report_markdown(_extract_report_text(tool_key, final_outputs))
     if final_status not in ("succeeded", "partial-succeeded") and not report_md:
         raise RuntimeError(final_error or f"工作流未成功完成（status={final_status or 'unknown'}）")
     if not report_md:

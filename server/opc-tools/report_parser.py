@@ -1,8 +1,38 @@
 #!/usr/bin/env python3
-"""Extract structured handoff packs, verdict summary, and 5-step table from Tool 1/2/3 reports."""
-
+"""Clean Dify temporary download banners and extract structured handoff packs, verdict summary, and 5-step table."""
 import re
 from typing import Any, Dict, List
+
+
+def clean_report_markdown(report_md: str) -> str:
+    """Strip legacy Dify 5-minute expiring download callout blocks from top/bottom of Tool 1 reports."""
+    if not report_md:
+        return ""
+    text = report_md.replace("\r\n", "\n")
+    # Remove blockquote blocks mentioning Dify 5-minute expiring links / upload.dify.ai
+    lines = text.split("\n")
+    out: List[str] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        if lines[i].lstrip().startswith(">"):
+            blk: List[str] = []
+            while i < n and lines[i].lstrip().startswith(">"):
+                blk.append(lines[i])
+                i += 1
+            blk_txt = "\n".join(blk)
+            if ("upload.dify.ai" in blk_txt) or ("5 分钟内有效" in blk_txt) or ("5分钟内有效" in blk_txt):
+                # Also drop an adjacent standalone --- divider right before or after
+                while out and (not out[-1].strip() or re.fullmatch(r"-{3,}", out[-1].strip())):
+                    out.pop()
+                while i < n and (not lines[i].strip() or re.fullmatch(r"-{3,}", lines[i].strip())):
+                    i += 1
+                continue
+            out.extend(blk)
+        else:
+            out.append(lines[i])
+            i += 1
+    return "\n".join(out).strip()
 
 
 def _clean_md_inline(text: str) -> str:
@@ -15,16 +45,17 @@ def extract_handoff_pack(tool_key: str, report_md: str) -> str:
     """Extract Chapter 6 handoff pack for chaining Tool 1 -> Tool 2 or Tool 2 -> Tool 3."""
     if not report_md or tool_key == "tool3":
         return ""
+    cleaned = clean_report_markdown(report_md)
     patterns = [
-        r"(^##\s*[六6][、.．\s].*?交接底料包.*$[\s\S]*)$",
-        r"(^##\s*.*?工具\s*[23]\s*交接底料包.*$[\s\S]*)$",
-        r"(^###?\s*.*?交接底料包.*$[\s\S]*)$",
+        r"(^##\s*[六6][、.．\s].*(?:底料|工具\s*[23]).*$[\s\S]*)$",
+        r"(^##\s*.*(?:交接底料包|核心底料|给下一关).*$[\s\S]*)$",
+        r"(^###?\s*.*(?:交接底料包|核心底料).*$[\s\S]*)$",
+        r"(^##\s*[六6][、.．\s].*$[\s\S]*)$",
     ]
     for pat in patterns:
-        m = re.search(pat, report_md, flags=re.MULTILINE)
+        m = re.search(pat, cleaned, flags=re.MULTILINE)
         if m:
             pack = m.group(1).strip()
-            # Keep within target tool's max_length
             max_len = 7800 if tool_key == "tool1" else 9800
             return pack[:max_len]
     return ""
@@ -34,14 +65,12 @@ def extract_five_step_table(report_md: str) -> str:
     """Extract the core 商业模式五步法 Markdown table for homework card export."""
     if not report_md:
         return ""
-    # Find section mentioning 五步法 or 作业底稿 or 交付物
     sec_m = re.search(
         r"(^##+\s*[^\n]*(?:商业模式五步法|五步法|作业底稿|交付物)[^\n]*\n[\s\S]{0,6000}?)(?=\n##\s|\Z)",
         report_md,
         flags=re.MULTILINE,
     )
     search_space = sec_m.group(1) if sec_m else report_md
-    # Grab first substantial Markdown table (at least 3 lines with pipes)
     lines = search_space.splitlines()
     table_lines: List[str] = []
     in_table = False
@@ -61,29 +90,42 @@ def extract_five_step_table(report_md: str) -> str:
 
 def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
     """Extract concise verdict, traffic light, and 3-line battle report snippet."""
-    if not report_md:
+    cleaned = clean_report_markdown(report_md or "")
+    if not cleaned:
         return {"verdict": "", "light": "", "cut": "", "battle_report": ""}
 
-    # Detect green / yellow / red signal in first 2500 chars
-    head = report_md[:2800]
+    # Focus on Chapter 1 conclusion section first (first ~2400 chars)
+    head = cleaned[:2400]
+    m_ch1 = re.search(r"(###?\s*[^\n]*(?:一句话|总结论|核心结论|先说结论)[^\n]*\n[\s\S]{0,900}?)(?=\n##|\Z)", head)
+    verdict_zone = m_ch1.group(1) if m_ch1 else head[:1200]
+
+    # Careful traffic-light detection that respects negation ("没有...致命硬伤" != red!)
+    vz_no_neg = re.sub(r"(?:没有|无|不存在|避开|绕开)[^。！？\n]{0,12}(?:硬伤|红灯|止损)", "", verdict_zone)
     light = "未标注"
-    if any(k in head for k in ("🔴", "红灯", "建议止损", "硬伤", "不建议押注", "直接叫停")):
+    if any(k in vz_no_neg for k in ("🔴", "红灯预警", "建议止损", "直接叫停", "不建议押注", "存在致命硬伤", "有硬伤")):
         light = "🔴 红灯预警"
-    elif any(k in head for k in ("🟡", "黄灯", "需修正", "有条件推进", "谨慎")):
+    elif any(k in vz_no_neg for k in ("🟡", "黄灯", "有条件推进", "谨慎推进", "需先修正", "先纠偏")):
         light = "🟡 黄灯校准"
-    elif any(k in head for k in ("🟢", "绿灯", "值得押", "可推进", "跑得通", "成立")):
+    elif any(k in verdict_zone for k in ("🟢", "绿灯", "完全成立", "值得押", "可推进", "跑得通", "大方向成立", "值得干")):
         light = "🟢 绿灯通过"
 
-    # Extract concise headline/verdict from Chapter 1
+    # Extract concise headline/verdict
     verdict = ""
-    for pat in [
-        r"(?:总结论|核心结论|最终判定|一句话结论|综合结论)[^：:\n]*[：:]\s*([^\n]{8,160})",
-        r">\s*\*\*[^*\n]{2,20}\*\*[：:]\s*([^\n]{10,160})",
-    ]:
-        m = re.search(pat, head)
-        if m:
-            verdict = _clean_md_inline(m.group(1))[:140]
-            break
+    if m_ch1:
+        for ln in m_ch1.group(1).splitlines()[1:]:
+            c = _clean_md_inline(ln)
+            if len(c) >= 14 and not ln.strip().startswith(("#", "|", "```", "---")):
+                verdict = c[:140]
+                break
+    if not verdict:
+        for pat in [
+            r"(?:总结论|核心结论|最终判定|一句话结论|综合结论)[^：:\n]*[：:]\s*([^\n]{8,160})",
+            r">\s*\*\*[^*\n]{2,20}\*\*[：:]\s*([^\n]{10,160})",
+        ]:
+            m = re.search(pat, head)
+            if m:
+                verdict = _clean_md_inline(m.group(1))[:140]
+                break
     if not verdict:
         for line in head.splitlines():
             clean = _clean_md_inline(line)
@@ -91,13 +133,15 @@ def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
                 verdict = clean[:140]
                 break
 
-    # Extract cut/direction snippet
     cut = ""
-    m_cut = re.search(r"(?:优先切口|锁定切口|选定方向|目标方向|生意定位)[^：:\n]*[：:]\s*([^\n]{6,100})", head)
-    if m_cut:
-        cut = _clean_md_inline(m_cut.group(1))[:90]
+    for pat in [
+        r"(?:建议把你的卖法直接升级成|主力卖法|优先切口|锁定切口|选定方向|目标方向|生意定位)[^：:\n]*[：:]\s*([^\n]{6,120})",
+    ]:
+        m_cut = re.search(pat, cleaned[:3600])
+        if m_cut:
+            cut = _clean_md_inline(m_cut.group(1))[:90]
+            break
 
-    # Build ready-to-copy 3-line battle report template for WeChat group submission
     tool_label = {"tool1": "工具 1（第1层排雷）", "tool2": "工具 2（第2层排雷）", "tool3": "工具 3（第3层排雷）"}.get(tool_key, tool_key)
     battle_lines = [
         f"【第 2 站 · {tool_label} 排雷战报】",
@@ -110,8 +154,8 @@ def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
         "light": light,
         "verdict": verdict,
         "cut": cut,
-        "has_handoff": bool(extract_handoff_pack(tool_key, report_md)),
-        "has_five_step_table": bool(extract_five_step_table(report_md)),
+        "has_handoff": bool(extract_handoff_pack(tool_key, cleaned)),
+        "has_five_step_table": bool(extract_five_step_table(cleaned)),
         "battle_report": "\n".join(battle_lines),
-        "char_count": len(report_md),
+        "char_count": len(cleaned),
     }

@@ -24,6 +24,7 @@ import dify_runner
 import docx_builder
 import feishu_client
 import provider_balances
+import report_parser
 
 COOKIE_NAME = "qb_opc_session"
 SESSION_TTL_SECONDS = 14 * 24 * 3600
@@ -111,8 +112,13 @@ def _sanitize_job_public(job: Dict[str, Any], include_report: bool = False) -> D
         "permalink": f"{config.PUBLIC_BASE_URL}/r/{job['job_id']}",
     }
     if include_report:
-        out["report_md"] = job.get("report_md", "")
-        out["handoff_pack"] = job.get("handoff_pack", "")
+        cleaned_md = report_parser.clean_report_markdown(job.get("report_md", ""))
+        handoff = job.get("handoff_pack") or report_parser.extract_handoff_pack(job["tool_key"], cleaned_md)
+        out["report_md"] = cleaned_md
+        out["handoff_pack"] = handoff
+        out["has_handoff"] = bool(handoff)
+        if cleaned_md and (not summary.get("has_handoff") and handoff or "upload.dify.ai" in job.get("report_md", "")):
+            out["summary"] = report_parser.extract_summary(job["tool_key"], cleaned_md)
     return out
 
 
@@ -303,13 +309,18 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             # Find latest handoff packs from succeeded tool1 and tool2
             latest_handoffs: Dict[str, Dict[str, str]] = {}
             for r in rows:
-                if r["status"] == "succeeded" and r.get("handoff_pack"):
+                if r["status"] == "succeeded":
                     tk = r["tool_key"]
-                    if tk not in latest_handoffs:
+                    hp = r.get("handoff_pack") or ""
+                    if not hp and tk in ("tool1", "tool2"):
+                        full_j = db.get_job(r["job_id"])
+                        if full_j and full_j.get("report_md"):
+                            hp = report_parser.extract_handoff_pack(tk, full_j["report_md"])
+                    if hp and tk not in latest_handoffs:
                         latest_handoffs[tk] = {
                             "job_id": r["job_id"],
                             "created_at": r["created_at"],
-                            "handoff_pack": r["handoff_pack"],
+                            "handoff_pack": hp,
                         }
             self._send_json(200, {"ok": True, "jobs": jobs_out, "latest_handoffs": latest_handoffs})
             return
@@ -335,7 +346,8 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"ok": False, "error": "报告尚未生成或不存在"})
                 return
             fname = f"{job['nickname']}_{config.TOOLS_SPEC[job['tool_key']]['short_name']}_{job['job_id']}.md"
-            self._send_bytes(200, job["report_md"].encode("utf-8"), "text/markdown; charset=utf-8", filename=fname)
+            cleaned_md = report_parser.clean_report_markdown(job["report_md"])
+            self._send_bytes(200, cleaned_md.encode("utf-8"), "text/markdown; charset=utf-8", filename=fname)
             return
 
         # Direct Word (.docx) download (without browser Mermaid PNGs)
@@ -689,8 +701,9 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             ("生成时间", job.get("finished_at") or job.get("created_at")),
             ("永久回看链接", f"{config.PUBLIC_BASE_URL}/r/{job['job_id']}"),
         ]
+        cleaned_md = report_parser.clean_report_markdown(job["report_md"])
         docx_bytes = docx_builder.markdown_to_docx(
-            job["report_md"], title=title, meta_rows=meta_rows, mermaid_pngs=mermaid_pngs
+            cleaned_md, title=title, meta_rows=meta_rows, mermaid_pngs=mermaid_pngs
         )
         fname = f"{job['nickname']}_{spec.get('short_name', job['tool_key'])}_{job['job_id']}.docx"
         self._send_bytes(
