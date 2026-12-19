@@ -84,6 +84,7 @@ def init_db() -> None:
                     elapsed_seconds REAL NOT NULL DEFAULT 0,
                     total_tokens INTEGER NOT NULL DEFAULT 0,
                     total_price_usd REAL NOT NULL DEFAULT 0,
+                    provider_usage_json TEXT NOT NULL DEFAULT '{}',
                     error_message TEXT NOT NULL DEFAULT '',
                     feishu_synced INTEGER NOT NULL DEFAULT 0,
                     feishu_sync_error TEXT NOT NULL DEFAULT '',
@@ -101,6 +102,10 @@ def init_db() -> None:
                 );
                 """
             )
+            # Safe schema migration for existing production SQLite DB
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "provider_usage_json" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN provider_usage_json TEXT NOT NULL DEFAULT '{}'")
             conn.commit()
         finally:
             conn.close()
@@ -124,6 +129,10 @@ def set_meta(key: str, value: str) -> None:
                 "INSERT OR REPLACE INTO kv_meta(k, v) VALUES(?, ?)",
                 (key, str(value)),
             )
+            # Safe schema migration for existing production SQLite DB
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "provider_usage_json" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN provider_usage_json TEXT NOT NULL DEFAULT '{}'")
             conn.commit()
         finally:
             conn.close()
@@ -161,6 +170,10 @@ def replace_roster_cache(items: List[Dict[str, str]]) -> int:
                     "INSERT OR REPLACE INTO kv_meta(k, v) VALUES('roster_synced_at', ?)",
                     (str(now_ts),),
                 )
+            # Safe schema migration for existing production SQLite DB
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "provider_usage_json" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN provider_usage_json TEXT NOT NULL DEFAULT '{}'")
             conn.commit()
             return len(items)
         finally:
@@ -279,6 +292,10 @@ def upsert_override(
                     cur["updated_at"],
                 ),
             )
+            # Safe schema migration for existing production SQLite DB
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "provider_usage_json" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN provider_usage_json TEXT NOT NULL DEFAULT '{}'")
             conn.commit()
             return cur
         finally:
@@ -437,6 +454,10 @@ def create_job_atomic(
                     now,
                 ),
             )
+            # Safe schema migration for existing production SQLite DB
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "provider_usage_json" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN provider_usage_json TEXT NOT NULL DEFAULT '{}'")
             conn.commit()
             row = conn.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
             return dict(row), None
@@ -540,6 +561,10 @@ def recover_interrupted_jobs() -> int:
                 """,
                 (bj_now(), bj_now()),
             )
+            # Safe schema migration for existing production SQLite DB
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "provider_usage_json" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN provider_usage_json TEXT NOT NULL DEFAULT '{}'")
             conn.commit()
             return cur.rowcount
         finally:
@@ -556,7 +581,7 @@ def get_cost_analytics() -> Dict[str, Any]:
             rows = conn.execute(
                 """
                 SELECT job_id, nickname, tool_key, status, elapsed_seconds,
-                       total_tokens, total_price_usd, feishu_synced, created_at, finished_at
+                       total_tokens, total_price_usd, provider_usage_json, feishu_synced, created_at, finished_at
                 FROM jobs
                 ORDER BY created_at DESC
                 """
@@ -566,16 +591,24 @@ def get_cost_analytics() -> Dict[str, Any]:
 
     by_tool: Dict[str, Dict[str, Any]] = {}
     for tk in ("tool1", "tool2", "tool3"):
+        bp = config.TOOL_PROVIDER_BLUEPRINT.get(tk, {"llm": 2, "tikhub": 4, "bocha": 2, "tavily": 1})
         by_tool[tk] = {
             "tool_key": tk,
             "name": config.TOOLS_SPEC[tk]["short_name"],
+            "blueprint": bp,
             "total_runs": 0,
             "succeeded_runs": 0,
             "failed_runs": 0,
             "running_runs": 0,
             "total_tokens": 0,
+            "llm_calls": 0,
+            "tikhub_calls": 0,
+            "bocha_calls": 0,
+            "tavily_calls": 0,
             "llm_cost_usd": 0.0,
             "llm_cost_cny": 0.0,
+            "tikhub_cost_cny": 0.0,
+            "bocha_cost_cny": 0.0,
             "search_cost_cny": 0.0,
             "total_cost_cny": 0.0,
             "avg_cost_cny": 0.0,
@@ -612,8 +645,21 @@ def get_cost_analytics() -> Dict[str, Any]:
         nick = str(r["nickname"] or "")
 
         llm_cny = usd * rate
-        # Search APIs run whenever job actually executed (succeeded or partial/failed with tokens/elapsed > 5s)
-        search_cny = config.SEARCH_API_COST_CNY.get(tk, 0.0) if (st == "succeeded" or el > 5.0 or tok > 0) else 0.0
+        # Parse real recorded per-provider node counts, or fallback to tool blueprint if executed
+        try:
+            pu = json.loads(r["provider_usage_json"] or "{}") if "provider_usage_json" in r.keys() else {}
+        except Exception:
+            pu = {}
+        did_exec = (st == "succeeded" or el > 5.0 or tok > 0)
+        bp = config.TOOL_PROVIDER_BLUEPRINT.get(tk, {"llm": 2, "tikhub": 4, "bocha": 2, "tavily": 1})
+        c_llm = int(pu.get("llm") or (bp["llm"] if did_exec else 0))
+        c_tik = int(pu.get("tikhub") or (bp["tikhub"] if did_exec else 0))
+        c_boc = int(pu.get("bocha") or (bp["bocha"] if did_exec else 0))
+        c_tav = int(pu.get("tavily") or (bp["tavily"] if did_exec else 0))
+
+        tik_cny = c_tik * config.PROVIDER_UNIT_COST["tikhub_usd"] * rate
+        boc_cny = c_boc * config.PROVIDER_UNIT_COST["bocha_cny"]
+        search_cny = (tik_cny + boc_cny) if did_exec else 0.0
         row_total_cny = llm_cny + search_cny
 
         totals["total_runs"] += 1
@@ -643,8 +689,14 @@ def get_cost_analytics() -> Dict[str, Any]:
             else:
                 bt["running_runs"] += 1
             bt["total_tokens"] += tok
+            bt["llm_calls"] += c_llm
+            bt["tikhub_calls"] += c_tik
+            bt["bocha_calls"] += c_boc
+            bt["tavily_calls"] += c_tav
             bt["llm_cost_usd"] += usd
             bt["llm_cost_cny"] += llm_cny
+            bt["tikhub_cost_cny"] += tik_cny
+            bt["bocha_cost_cny"] += boc_cny
             bt["search_cost_cny"] += search_cny
             bt["total_cost_cny"] += row_total_cny
 
@@ -672,6 +724,8 @@ def get_cost_analytics() -> Dict[str, Any]:
         denom = bt["succeeded_runs"] or bt["total_runs"] or 1
         bt["llm_cost_usd"] = round(bt["llm_cost_usd"], 4)
         bt["llm_cost_cny"] = round(bt["llm_cost_cny"], 2)
+        bt["tikhub_cost_cny"] = round(bt["tikhub_cost_cny"], 2)
+        bt["bocha_cost_cny"] = round(bt["bocha_cost_cny"], 2)
         bt["search_cost_cny"] = round(bt["search_cost_cny"], 2)
         bt["total_cost_cny"] = round(bt["total_cost_cny"], 2)
         bt["avg_cost_cny"] = round(bt["total_cost_cny"] / denom, 2) if bt["total_runs"] else 0.0

@@ -146,6 +146,7 @@ flowchart TD
     elapsed = round(time.time() - t0, 2)
     mock_tokens = {"tool1": 28400, "tool2": 50200, "tool3": 81400}.get(tool_key, 30000)
     mock_usd = {"tool1": 0.24, "tool2": 0.46, "tool3": 0.78}.get(tool_key, 0.30)
+    mock_pu = config.TOOL_PROVIDER_BLUEPRINT.get(tool_key, {"llm": 2, "tikhub": 4, "bocha": 2, "tavily": 1})
     handoff = report_parser.extract_handoff_pack(tool_key, report_md)
     summary = report_parser.extract_summary(tool_key, report_md)
 
@@ -162,6 +163,7 @@ flowchart TD
         elapsed_seconds=elapsed,
         total_tokens=mock_tokens,
         total_price_usd=mock_usd,
+        provider_usage_json=json.dumps(mock_pu, ensure_ascii=False),
         finished_at=db.bj_now(),
     )
     feishu_client.sync_job_to_feishu(job_id)
@@ -214,6 +216,7 @@ def _execute_job(job_id: str) -> None:
     expected_n = EXPECTED_NODES.get(tool_key, 18)
     accum_price_usd = 0.0
     accum_tokens = 0
+    provider_counts = {"llm": 0, "tikhub": 0, "bocha": 0, "tavily": 0}
     final_outputs: Dict[str, Any] = {}
     final_status = ""
     final_error = ""
@@ -250,9 +253,21 @@ def _execute_job(job_id: str) -> None:
                     )
                 elif etype == "node_finished":
                     title = str(data.get("title") or data.get("node_type") or "节点")
+                    ntype = str(data.get("node_type") or "").lower()
+                    nid = str(data.get("node_id") or "").lower()
                     st = str(data.get("status") or "")
                     el = round(float(data.get("elapsed_time") or 0.0), 1)
                     meta = data.get("execution_metadata") or {}
+                    if ntype == "llm":
+                        provider_counts["llm"] += 1
+                    elif ntype == "http-request":
+                        blob = (nid + " " + title).lower()
+                        if "bocha" in blob or "博查" in blob:
+                            provider_counts["bocha"] += 1
+                        elif "tavily" in blob or "海外" in blob:
+                            provider_counts["tavily"] += 1
+                        else:
+                            provider_counts["tikhub"] += 1
                     try:
                         p = float(meta.get("total_price") or 0.0)
                         if p > 0:
@@ -322,6 +337,10 @@ def _execute_job(job_id: str) -> None:
     # Fallback price estimate if Dify didn't emit per-node prices (~$0.0085 per 1k blended Gemini Neon tokens)
     total_price_usd = round(accum_price_usd, 4) if accum_price_usd > 0 else round((total_tokens / 1000.0) * 0.0085, 4)
 
+    # Fallback to blueprint if SSE stream reconnected via poll and missed node events
+    if sum(provider_counts.values()) == 0:
+        provider_counts = dict(config.TOOL_PROVIDER_BLUEPRINT.get(tool_key, {"llm": 2, "tikhub": 4, "bocha": 2, "tavily": 1}))
+
     db.update_job(
         job_id,
         status="succeeded",
@@ -335,6 +354,7 @@ def _execute_job(job_id: str) -> None:
         elapsed_seconds=elapsed,
         total_tokens=total_tokens,
         total_price_usd=total_price_usd,
+        provider_usage_json=json.dumps(provider_counts, ensure_ascii=False),
         finished_at=db.bj_now(),
     )
 

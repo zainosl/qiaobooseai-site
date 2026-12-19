@@ -452,7 +452,7 @@ jobs:
           cd /opt/qiaoboose-opc-tools
           tar -xzf "$1"
           rm -f "$1"
-          python3 -m py_compile config.py db.py feishu_client.py report_parser.py docx_builder.py dify_runner.py server.py
+          python3 -m py_compile config.py db.py feishu_client.py provider_balances.py report_parser.py docx_builder.py dify_runner.py server.py
           install -m 0644 qiaoboose-opc-tools.service /etc/systemd/system/qiaoboose-opc-tools.service
           systemctl daemon-reload
           systemctl enable qiaoboose-opc-tools.service

@@ -239,10 +239,22 @@
       <!-- 4 KPI Cards -->
       <div id="admin-kpis" class="kpi-grid"></div>
 
+      <!-- Upstream API Live Balances & Top-up Alerts -->
+      <div class="card admin-section">
+        <div class="section-head">
+          <h2>⚡ 上游接口实时余额与充值预警</h2>
+          <div class="search-row">
+            <span id="admin-bal-time" class="muted-text"></span>
+            <button id="btn-admin-refresh-bal" class="btn btn-secondary btn-sm" type="button">🔄 实时查余额</button>
+          </div>
+        </div>
+        <div id="admin-balance-grid" class="balance-grid"></div>
+      </div>
+
       <!-- Tool Breakdown Table -->
       <div class="card admin-section">
         <div class="section-head">
-          <h2>一、各工具运行次数与花费明细</h2>
+          <h2>一、各工具 × 各接口消耗明细（Gemini / TikHub / 博查 / Tavily）</h2>
           <span id="admin-rate-note" class="muted-text"></span>
         </div>
         <div class="table-scroll">

@@ -738,17 +738,70 @@
     renderAdminDashboard();
   }
 
+  function renderBalanceCards() {
+    const b = state.adminData?.balances;
+    const grid = $('admin-balance-grid');
+    if (!b || !grid) return;
+    $('admin-bal-time').textContent = b.checked_at ? `最近查询：${b.checked_at}` : '';
+    const badgeLabel = { ok: '充足', warn: '偏低建议充值', danger: '急需充值', unknown: '待校准' };
+
+    grid.innerHTML = (b.cards || []).map((c) => `
+      <div class="bal-card ${esc(c.level || 'unknown')}">
+        <div>
+          <div class="bal-top">
+            <span class="bal-name">${esc(c.name)}</span>
+            <span class="bal-dot ${esc(c.level || 'unknown')}">${esc(badgeLabel[c.level] || '待校准')}</span>
+          </div>
+          <div class="bal-val" style="margin-top:8px;">${esc(c.balance_display)}</div>
+          <div class="bal-sub" style="margin-top:5px;">${esc(c.sub_text)}</div>
+        </div>
+        <div class="bal-actions">
+          <a class="btn btn-ghost btn-sm" href="${esc(c.topup_url)}" target="_blank" rel="noopener">去充值/看后台 ↗</a>
+          ${c.provider === 'llm' ? `<button class="btn btn-secondary btn-sm" id="btn-set-llm-budget" type="button">⚙️ 校准余额</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    const setBtn = $('btn-set-llm-budget');
+    if (setBtn) {
+      setBtn.addEventListener('click', async () => {
+        const cur = (b.cards || []).find((x) => x.provider === 'llm');
+        const valStr = window.prompt('请输入你当前 Gemini / Dify 账户的剩余美元余额（USD，例如 50）：', cur?.remaining_num != null ? String(cur.remaining_num) : '50');
+        if (valStr === null) return;
+        const num = Number(valStr.trim());
+        if (Number.isNaN(num) || num < 0) {
+          toast('❌ 请输入有效的数字');
+          return;
+        }
+        const note = window.prompt('备注（可选，例如：12月充值）：', '') || '';
+        const r = await apiFetch('/admin/llm-budget', {
+          method: 'POST',
+          body: JSON.stringify({ balance_usd: num, note }),
+        });
+        if (r.ok) {
+          toast('✅ 已更新大模型余额水位，后续运行将自动扣减');
+          loadAdminDashboard(false);
+        } else {
+          toast('❌ 设置失败：' + (r.error || ''));
+        }
+      });
+    }
+  }
+
   function renderAdminDashboard() {
     const d = state.adminData;
     if (!d) return;
     const t = d.analytics.totals;
-    $('admin-rate-note').textContent = `汇率 1 USD = ¥${t.usd_cny_rate} · 外部采数估算：工具1 ¥${d.config_summary.search_cost_cny.tool1}/次 · 工具2 ¥${d.config_summary.search_cost_cny.tool2}/次 · 工具3 ¥${d.config_summary.search_cost_cny.tool3}/次`;
+    const puc = d.config_summary.provider_unit_cost || { tikhub_usd: 0.008, bocha_cny: 0.036 };
+    $('admin-rate-note').textContent = `汇率 1 USD = ¥${t.usd_cny_rate} · 参考单价：TikHub ~$${puc.tikhub_usd}/次 · 博查 ~¥${puc.bocha_cny}/次 · Tavily 1 credit/次（精准余额见上方实时卡）`;
+
+    renderBalanceCards();
 
     $('admin-kpis').innerHTML = `
       <div class="kpi-card highlight">
         <div class="kpi-lbl">累计总花费（人民币）</div>
         <div class="kpi-val">¥${t.total_cost_cny.toFixed(2)}</div>
-        <div class="kpi-sub">LLM 实耗 ¥${t.llm_cost_cny.toFixed(2)} ($${t.llm_cost_usd.toFixed(3)}) + 采数估算 ¥${t.search_cost_cny.toFixed(2)}</div>
+        <div class="kpi-sub">Gemini LLM 实耗 ¥${t.llm_cost_cny.toFixed(2)} ($${t.llm_cost_usd.toFixed(3)}) + 采数接口 ¥${t.search_cost_cny.toFixed(2)}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-lbl">总运行次数</div>
@@ -767,35 +820,80 @@
       </div>
     `;
 
-    // Table 1: By Tool
+    // Table 1: By Tool × By Upstream Provider Breakdown
+    const sumRow = d.analytics.by_tool.reduce((acc, bt) => {
+      acc.runs += bt.total_runs;
+      acc.ok += bt.succeeded_runs;
+      acc.tok += bt.total_tokens;
+      acc.llmCalls += (bt.llm_calls || 0);
+      acc.llmUsd += bt.llm_cost_usd;
+      acc.llmCny += bt.llm_cost_cny;
+      acc.tikCalls += (bt.tikhub_calls || 0);
+      acc.tikCny += (bt.tikhub_cost_cny || 0);
+      acc.bocCalls += (bt.bocha_calls || 0);
+      acc.bocCny += (bt.bocha_cost_cny || 0);
+      acc.tavCalls += (bt.tavily_calls || 0);
+      acc.totCny += bt.total_cost_cny;
+      return acc;
+    }, { runs: 0, ok: 0, tok: 0, llmCalls: 0, llmUsd: 0, llmCny: 0, tikCalls: 0, tikCny: 0, bocCalls: 0, bocCny: 0, tavCalls: 0, totCny: 0 });
+
     $('admin-tool-table').innerHTML = `
       <thead>
         <tr>
-          <th>工具名称</th>
-          <th>总次数</th>
-          <th>成功 / 失败</th>
-          <th>总 Token</th>
-          <th>LLM 实耗 (USD / CNY)</th>
-          <th>采数估算 (CNY)</th>
+          <th>工具名称（单次含接口路数）</th>
+          <th>运行次数</th>
+          <th>Gemini 大模型</th>
+          <th>TikHub（红/抖/微/知）</th>
+          <th>博查 Bocha</th>
+          <th>Tavily 海外</th>
           <th>工具合计花费</th>
-          <th>平均单次</th>
-          <th>平均耗时</th>
+          <th>单次均价 / 耗时</th>
         </tr>
       </thead>
       <tbody>
-        ${d.analytics.by_tool.map((bt) => `
-          <tr>
-            <td><strong>${esc(bt.name)}</strong></td>
-            <td><strong>${bt.total_runs}</strong></td>
-            <td><span class="pill pill-green">${bt.succeeded_runs} 成功</span> ${bt.failed_runs ? `<span class="pill pill-rose">${bt.failed_runs} 失败</span>` : ''}</td>
-            <td>${(bt.total_tokens / 1000).toFixed(1)}k</td>
-            <td>$${bt.llm_cost_usd.toFixed(4)} / ¥${bt.llm_cost_cny.toFixed(2)}</td>
-            <td>¥${bt.search_cost_cny.toFixed(2)}</td>
-            <td><strong style="color:var(--gold)">¥${bt.total_cost_cny.toFixed(2)}</strong></td>
-            <td>¥${bt.avg_cost_cny.toFixed(2)}/次</td>
-            <td>${bt.avg_elapsed_seconds}s</td>
-          </tr>
-        `).join('')}
+        ${d.analytics.by_tool.map((bt) => {
+          const bp = bt.blueprint || { llm: 0, tikhub: 0, bocha: 0, tavily: 0 };
+          return `
+            <tr>
+              <td>
+                <strong>${esc(bt.name)}</strong>
+                <div class="muted-text" style="font-size:11px;">每次：LLM×${bp.llm} · TikHub×${bp.tikhub} · 博查×${bp.bocha} · Tavily×${bp.tavily}</div>
+              </td>
+              <td>
+                <strong>${bt.total_runs} 次</strong>
+                <div><span class="pill pill-green">${bt.succeeded_runs} 成</span> ${bt.failed_runs ? `<span class="pill pill-rose">${bt.failed_runs} 败</span>` : ''}</div>
+              </td>
+              <td>
+                <strong>$${bt.llm_cost_usd.toFixed(3)}</strong> <span class="muted-text">(¥${bt.llm_cost_cny.toFixed(2)})</span>
+                <div class="muted-text">${bt.llm_calls || 0} 次 · ${(bt.total_tokens / 1000).toFixed(1)}k tok</div>
+              </td>
+              <td>
+                <strong>${bt.tikhub_calls || 0} 次</strong>
+                <div class="muted-text">估 ¥${(bt.tikhub_cost_cny || 0).toFixed(2)}</div>
+              </td>
+              <td>
+                <strong>${bt.bocha_calls || 0} 次</strong>
+                <div class="muted-text">估 ¥${(bt.bocha_cost_cny || 0).toFixed(2)}</div>
+              </td>
+              <td>
+                <strong>${bt.tavily_calls || 0} 次</strong>
+                <div class="muted-text">${bt.tavily_calls || 0} credits</div>
+              </td>
+              <td><strong style="color:var(--gold);font-size:14px;">¥${bt.total_cost_cny.toFixed(2)}</strong></td>
+              <td>¥${bt.avg_cost_cny.toFixed(2)}/次<div class="muted-text">${bt.avg_elapsed_seconds}s</div></td>
+            </tr>
+          `;
+        }).join('')}
+        <tr style="background:var(--surface-2);font-weight:700;">
+          <td><strong>全部工具合计</strong></td>
+          <td><strong>${sumRow.runs} 次</strong></td>
+          <td><strong>$${sumRow.llmUsd.toFixed(3)} (¥${sumRow.llmCny.toFixed(2)})</strong><div class="muted-text">${sumRow.llmCalls} 次 · ${(sumRow.tok / 1000).toFixed(1)}k tok</div></td>
+          <td><strong>${sumRow.tikCalls} 次</strong><div class="muted-text">估 ¥${sumRow.tikCny.toFixed(2)}</div></td>
+          <td><strong>${sumRow.bocCalls} 次</strong><div class="muted-text">估 ¥${sumRow.bocCny.toFixed(2)}</div></td>
+          <td><strong>${sumRow.tavCalls} 次</strong><div class="muted-text">${sumRow.tavCalls} credits</div></td>
+          <td><strong style="color:var(--gold);font-size:15px;">¥${sumRow.totCny.toFixed(2)}</strong></td>
+          <td>—</td>
+        </tr>
       </tbody>
     `;
 
@@ -878,7 +976,7 @@
           <th>船员群昵称</th>
           <th>总表 W02</th>
           <th>工具 2/3 状态</th>
-          <th>已用 / 额度 (T1·T2·T3)</th>
+          <th>已用 / 额度（工具1·工具2·工具3）</th>
           <th>累计花费</th>
           <th>快捷管理（同步飞书总表）</th>
         </tr>
@@ -896,15 +994,15 @@
                   ? `<span class="pill pill-green">已解锁</span> <span class="muted-text">${esc(s.unlock_reason)}</span>`
                   : `<span class="pill pill-gray">🔒 未解锁</span>`}
               </td>
-              <td style="font-family:var(--mono);font-size:12px;">T1:${fmtQ(t1)} · T2:${fmtQ(t2)} · T3:${fmtQ(t3)}</td>
+              <td style="font-family:var(--mono);font-size:12px;">工具1:${fmtQ(t1)} · 工具2:${fmtQ(t2)} · 工具3:${fmtQ(t3)}</td>
               <td><strong>¥${Number(s.total_cny || 0).toFixed(2)}</strong> <span class="muted-text">(${s.total_runs}次)</span></td>
               <td class="action-btns">
                 ${!s.t2_t3_unlocked
                   ? `<button class="btn btn-primary btn-sm" data-ov="unlock_t2_t3" data-nick="${esc(s.nickname)}" type="button">✅ 解锁工具2+3</button>`
                   : `<button class="btn btn-ghost btn-sm" data-ov="lock_t2_t3" data-nick="${esc(s.nickname)}" type="button">恢复锁定</button>`}
-                <button class="btn btn-secondary btn-sm" data-ov="add_tool1" data-nick="${esc(s.nickname)}" type="button">+T1</button>
-                <button class="btn btn-secondary btn-sm" data-ov="add_tool2" data-nick="${esc(s.nickname)}" type="button">+T2</button>
-                <button class="btn btn-secondary btn-sm" data-ov="add_tool3" data-nick="${esc(s.nickname)}" type="button">+T3</button>
+                <button class="btn btn-secondary btn-sm" data-ov="add_tool1" data-nick="${esc(s.nickname)}" type="button">+工具1</button>
+                <button class="btn btn-secondary btn-sm" data-ov="add_tool2" data-nick="${esc(s.nickname)}" type="button">+工具2</button>
+                <button class="btn btn-secondary btn-sm" data-ov="add_tool3" data-nick="${esc(s.nickname)}" type="button">+工具3</button>
               </td>
             </tr>
           `;
@@ -1132,6 +1230,22 @@
     });
 
     $('btn-admin-refresh').addEventListener('click', () => loadAdminDashboard(true));
+    $('btn-admin-refresh-bal').addEventListener('click', async () => {
+      const btn = $('btn-admin-refresh-bal');
+      btn.disabled = true;
+      btn.textContent = '⏳ 查询中…';
+      try {
+        const r = await apiFetch('/admin/balances?refresh=1');
+        if (r.ok && state.adminData) {
+          state.adminData.balances = r.balances;
+          renderBalanceCards();
+          toast('✅ 已刷新四大上游接口实时余额');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 实时查余额';
+      }
+    });
     $('btn-admin-sync-roster').addEventListener('click', async () => {
       const r = await apiFetch('/admin/sync-roster', { method: 'POST', body: '{}' });
       toast(r.ok ? `✅ 已同步 ${r.roster_count} 位船员` : `❌ 同步失败：${r.error}`);

@@ -91,6 +91,24 @@ SEARCH_API_COST_CNY: Dict[str, float] = {
     "tool3": env_float("OPC_TOOL3_SEARCH_COST_CNY", 0.80),
 }
 
+# Upstream provider keys (read-only balance/usage queries for Owner Cockpit)
+TIKHUB_API_KEY = env_str("TIKHUB_API_KEY", "")
+BOCHA_API_KEY = env_str("BOCHA_API_KEY", "")
+TAVILY_API_KEY = env_str("TAVILY_API_KEY", "")
+
+# Exact per-tool upstream call blueprint (from opc_s2_tool1/2/3_dify.yml) & unit reference cost
+TOOL_PROVIDER_BLUEPRINT: Dict[str, Dict[str, int]] = {
+    "tool1": {"llm": 2, "tikhub": 4, "bocha": 2, "tavily": 1},
+    "tool2": {"llm": 2, "tikhub": 7, "bocha": 5, "tavily": 2},
+    "tool3": {"llm": 3, "tikhub": 8, "bocha": 4, "tavily": 4},
+}
+# Unit cost estimates per HTTP call (for breakdown transparency; real balance comes from live APIs)
+PROVIDER_UNIT_COST = {
+    "tikhub_usd": env_float("OPC_TIKHUB_UNIT_USD", 0.008),   # ~$0.008/req average across XHS/DY/WX/Zhihu
+    "bocha_cny": env_float("OPC_BOCHA_UNIT_CNY", 0.036),     # ~¥0.036/req
+    "tavily_credit": 1,                                      # 1 credit/search
+}
+
 # Feishu Bitable Integration (实战船员跟踪总表)
 FEISHU_BASE = "https://open.feishu.cn/open-apis"
 FEISHU_APP_ID = env_str("FEISHU_APP_ID", "")

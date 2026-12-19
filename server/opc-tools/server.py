@@ -23,6 +23,7 @@ import db
 import dify_runner
 import docx_builder
 import feishu_client
+import provider_balances
 
 COOKIE_NAME = "qb_opc_session"
 SESSION_TTL_SECONDS = 14 * 24 * 3600
@@ -412,6 +413,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "roster_count": roster_count,
                 "roster_error": roster_err or "",
+                "balances": provider_balances.get_all_balances(force=force),
                 "analytics": analytics,
                 "students": students,
                 "recent_jobs": jobs_admin,
@@ -421,9 +423,17 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                     "default_quota": config.DEFAULT_QUOTA_PER_TOOL,
                     "usd_cny_rate": config.USD_CNY_RATE,
                     "search_cost_cny": config.SEARCH_API_COST_CNY,
+                    "provider_unit_cost": config.PROVIDER_UNIT_COST,
                     "feishu_configured": feishu_client.is_configured(),
                 },
             })
+            return
+
+        if path == "/opc-api/admin/balances":
+            if not self._require_admin():
+                return
+            force = qs.get("refresh", ["1"])[0] in ("1", "true")
+            self._send_json(200, {"ok": True, "balances": provider_balances.get_all_balances(force=force)})
             return
 
         if path == "/opc-api/admin/export-costs.csv":
@@ -634,6 +644,19 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 "entitlements": db.compute_entitlements(nick, is_admin=False),
                 "feishu_warning": feishu_warn or "",
             })
+            return
+
+        if path == "/opc-api/admin/llm-budget":
+            if not self._require_admin():
+                return
+            try:
+                bal = float(body.get("balance_usd"))
+            except (TypeError, ValueError):
+                self._send_json(400, {"ok": False, "error": "请输入有效的美元余额数字"})
+                return
+            note = str(body.get("note") or "").strip()
+            card = provider_balances.set_llm_budget(bal, note=note)
+            self._send_json(200, {"ok": True, "card": card})
             return
 
         if path == "/opc-api/admin/sync-roster":
