@@ -96,7 +96,9 @@ def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
 
     # Focus on Chapter 1 conclusion section first (first ~2400 chars)
     head = cleaned[:2400]
-    m_ch1 = re.search(r"(###?\s*[^\n]*(?:一句话|总结论|核心结论|先说结论)[^\n]*\n[\s\S]{0,900}?)(?=\n##|\Z)", head)
+    m_ch1 = re.search(r"(###\s*[^\n]*(?:一句话|总结论|核心结论)[^\n]*\n[\s\S]{0,900}?)(?=\n###?\s|\Z)", head)
+    if not m_ch1:
+        m_ch1 = re.search(r"(##\s*[^\n]*(?:先说结论|总结论|核心结论)[^\n]*\n[\s\S]{0,1200}?)(?=\n##\s|\Z)", head)
     verdict_zone = m_ch1.group(1) if m_ch1 else head[:1200]
 
     # Careful traffic-light detection that respects negation ("没有...致命硬伤" != red!)
