@@ -371,12 +371,14 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         self._orig_data_dir = config.DATA_DIR
         self._orig_access_code = config.ACCESS_CODE
         self._orig_stage_limit = config.EVIDENCE_STAGE_LIMIT
+        self._orig_unlimited = set(config.EVIDENCE_UNLIMITED_NICKNAMES)
         self._orig_sync = feishu_client.sync_roster_from_feishu
         self._orig_collect = evidence_collector.collect_evidence_pack
 
         config.DATA_DIR = Path(self._tmpdir.name)
         config.ACCESS_CODE = "test_camp_code_2026"
         config.EVIDENCE_STAGE_LIMIT = 5
+        config.EVIDENCE_UNLIMITED_NICKNAMES = {"钟蔚"}
         db.init_db()
         db.replace_roster_cache([
             {
@@ -387,7 +389,16 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
                 "w02_status": "未交",
                 "feishu_unlock_raw": "",
                 "feishu_extra_raw": "",
-            }
+            },
+            {
+                "nickname": "钟蔚",
+                "record_id": "rec_test_instructor",
+                "batch_label": "讲师",
+                "w01_status": "标杆",
+                "w02_status": "达标",
+                "feishu_unlock_raw": "VIP无限",
+                "feishu_extra_raw": "",
+            },
         ])
         feishu_client.sync_roster_from_feishu = lambda force=False: (1, None)
 
@@ -402,6 +413,7 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         config.DATA_DIR = self._orig_data_dir
         config.ACCESS_CODE = self._orig_access_code
         config.EVIDENCE_STAGE_LIMIT = self._orig_stage_limit
+        config.EVIDENCE_UNLIMITED_NICKNAMES = self._orig_unlimited
         feishu_client.sync_roster_from_feishu = self._orig_sync
         evidence_collector.collect_evidence_pack = self._orig_collect
         self._tmpdir.cleanup()
@@ -717,6 +729,66 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         eq3 = b3.get("extracted_query") or {}
         self.assertEqual(eq3.get("source"), "manual")
         self.assertEqual(eq3.get("keywords"), ["体重管理 行业趋势"])
+
+    def test_unlimited_whitelist_bypass_and_regular_student_still_capped(self) -> None:
+        evidence_collector.collect_evidence_pack = self._make_success_collect()
+
+        # 1. Whitelisted instructor account still requires valid access_code (401 on wrong passcode)
+        st_bad, b_bad = self._post("/opc/api/evidence-pack", {
+            "nickname": "钟蔚",
+            "access_code": "wrong_code",
+            "stage": 1,
+            "keywords": ["一人公司"],
+        })
+        self.assertEqual(st_bad, 401)
+        self.assertEqual(b_bad["error_code"], "INVALID_AUTH")
+
+        # 2. Whitelisted account succeeds 6 consecutive times (past limit=5) with quota.unlimited=True
+        for i in range(1, 7):
+            st, body = self._post("/opc/api/evidence-pack", {
+                "nickname": "钟蔚",
+                "access_code": "test_camp_code_2026",
+                "stage": 1,
+                "keywords": ["一人公司"],
+            })
+            self.assertEqual(st, 200, "Whitelisted call %d failed: %r" % (i, body))
+            self.assertTrue(body["ok"])
+            self.assertTrue(body["quota"].get("unlimited"))
+            self.assertEqual(body["quota"]["used"], i)
+            self.assertGreaterEqual(body["quota"]["remaining"], 1)
+            self.assertTrue(body["quota"]["charged"])
+
+        # 3. Non-whitelisted regular student is STILL strictly capped at 5 (6th -> 429 QUOTA_EXCEEDED)
+        for i in range(1, 6):
+            st_r, body_r = self._post("/opc/api/evidence-pack", {
+                "nickname": "测试船员A",
+                "access_code": "test_camp_code_2026",
+                "stage": 1,
+                "keywords": ["一人公司"],
+            })
+            self.assertEqual(st_r, 200)
+            self.assertFalse(body_r["quota"].get("unlimited", False))
+
+        st6, body6 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "keywords": ["一人公司"],
+        })
+        self.assertEqual(st6, 429)
+        self.assertEqual(body6["error_code"], "QUOTA_EXCEEDED")
+        self.assertFalse(body6["quota"].get("unlimited", False))
+
+        # 4. Empty whitelist disables bypass cleanly
+        config.EVIDENCE_UNLIMITED_NICKNAMES = set()
+        st7, body7 = self._post("/opc/api/evidence-pack", {
+            "nickname": "钟蔚",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "keywords": ["一人公司"],
+        })
+        self.assertEqual(st7, 429)
+        self.assertEqual(body7["error_code"], "QUOTA_EXCEEDED")
 
 
 class TestQuerySplitter(unittest.TestCase):

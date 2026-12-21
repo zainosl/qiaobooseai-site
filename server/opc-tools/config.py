@@ -58,6 +58,11 @@ ADMIN_SECRET = env_str("OPC_ADMIN_SECRET", "")
 SESSION_SECRET = env_str("OPC_SESSION_SECRET", "") or (ADMIN_SECRET + "_opc_sess_v1" if ADMIN_SECRET else "dev_opc_session_secret_change_me")
 DEFAULT_QUOTA_PER_TOOL = env_int("OPC_DEFAULT_QUOTA", 1)
 EVIDENCE_STAGE_LIMIT = max(1, env_int("OPC_EVIDENCE_STAGE_LIMIT", 5))
+EVIDENCE_UNLIMITED_NICKNAMES: Set[str] = {
+    x.strip()
+    for x in env_str("OPC_UNLIMITED_NICKNAMES", "钟蔚").replace("，", ",").split(",")
+    if x.strip()
+}
 EVIDENCE_CHANNEL_TIMEOUT = max(5, env_int("OPC_EVIDENCE_CHANNEL_TIMEOUT", 20))
 EVIDENCE_MAX_ITEMS = max(1, env_int("OPC_EVIDENCE_MAX_ITEMS", 20))
 EVIDENCE_MOCK_MODE = env_str("OPC_EVIDENCE_MOCK_MODE", "0") in ("1", "true", "TRUE", "yes")

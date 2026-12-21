@@ -790,12 +790,29 @@ def _evidence_stage_limit() -> int:
         return 5
 
 
+def is_evidence_unlimited(nickname: str) -> bool:
+    """Return True if nickname is in the instructor/test unlimited evidence-pack whitelist."""
+    nick = (nickname or "").strip()
+    if not nick:
+        return False
+    wl = getattr(config, "EVIDENCE_UNLIMITED_NICKNAMES", None)
+    if not wl:
+        return False
+    nick_low = nick.lower()
+    for item in wl:
+        s = str(item or "").strip()
+        if s and s.lower() == nick_low:
+            return True
+    return False
+
+
 def get_evidence_quota(nickname: str, stage: int) -> Dict[str, Any]:
     """Return independent per-stage quota snapshot for POST /opc/api/evidence-pack."""
     st = int(stage) if stage in (1, 2, 3) else 1
     limit = _evidence_stage_limit()
     used = 0
     nick = (nickname or "").strip()
+    unlimited = is_evidence_unlimited(nick)
     if nick:
         with _DB_LOCK:
             conn = get_conn()
@@ -811,6 +828,15 @@ def get_evidence_quota(nickname: str, stage: int) -> Dict[str, Any]:
                 used = int(row["cnt"]) if row else 0
             finally:
                 conn.close()
+    if unlimited:
+        return {
+            "stage": st,
+            "limit": limit,
+            "used": used,
+            "remaining": 999,
+            "charged": False,
+            "unlimited": True,
+        }
     remaining = max(0, limit - used)
     return {
         "stage": st,
@@ -838,11 +864,13 @@ def record_evidence_run_atomic(
     """
     Atomically verify per-stage quota and record an evidence-pack run.
     Only charges 1 quota when charge=True (caller enforces ok=True and total_kept >= 1).
-    Returns (allowed, quota_dict). If charge=True and quota is already exhausted,
+    Whitelisted instructor/test nicknames bypass the per-stage cap while still recording usage.
+    Returns (allowed, quota_dict). If charge=True and quota is already exhausted for a regular user,
     returns (False, quota_dict_with_charged_false) without charging.
     """
     st = int(stage)
     limit = _evidence_stage_limit()
+    unlimited = is_evidence_unlimited(nickname)
     stats_obj = stats or {}
     now = bj_now()
 
@@ -859,7 +887,7 @@ def record_evidence_run_atomic(
             ).fetchone()
             used = int(row["cnt"]) if row else 0
 
-            if charge and used >= limit:
+            if charge and (not unlimited) and used >= limit:
                 return False, {
                     "stage": st,
                     "limit": limit,
@@ -902,6 +930,15 @@ def record_evidence_run_atomic(
             )
             conn.commit()
             new_used = used + charged_int
+            if unlimited:
+                return True, {
+                    "stage": st,
+                    "limit": limit,
+                    "used": new_used,
+                    "remaining": 999,
+                    "charged": bool(charge),
+                    "unlimited": True,
+                }
             return True, {
                 "stage": st,
                 "limit": limit,

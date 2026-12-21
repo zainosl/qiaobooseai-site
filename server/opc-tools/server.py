@@ -717,18 +717,20 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             "remaining": limit,
             "charged": False,
         }
-        q_obj = {
+        q_out: Dict[str, Any] = {
             "stage": int(q_obj.get("stage", st)),
             "limit": int(q_obj.get("limit", limit)),
             "used": int(q_obj.get("used", 0)),
             "remaining": int(q_obj.get("remaining", limit)),
             "charged": False,
         }
+        if q_obj.get("unlimited"):
+            q_out["unlimited"] = True
         self._send_json(status, {
             "ok": False,
             "error_code": error_code,
             "message": message,
-            "quota": q_obj,
+            "quota": q_out,
         })
 
     @staticmethod
@@ -849,9 +851,9 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
 
             canonical_nick = member["nickname"]
 
-            # Pre-flight per-stage quota check (never call paid upstream search when exhausted)
+            # Pre-flight per-stage quota check (whitelisted instructor/test accounts bypass cap)
             cur_quota = db.get_evidence_quota(canonical_nick, stage)
-            if cur_quota["remaining"] <= 0:
+            if (not cur_quota.get("unlimited")) and cur_quota["remaining"] <= 0:
                 self._send_evidence_error(
                     429,
                     "QUOTA_EXCEEDED",

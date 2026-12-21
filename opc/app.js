@@ -1095,7 +1095,7 @@
     if (!quota || !quota.stage) return;
     const tag = $(`ep-stage-q-${quota.stage}`);
     if (tag) {
-      tag.textContent = `剩 ${quota.remaining}/${quota.limit} 次`;
+      tag.textContent = quota.unlimited ? '测试账号不限次' : `剩 ${quota.remaining}/${quota.limit} 次`;
     }
   }
 
@@ -1121,8 +1121,13 @@
       (failList ? `（降级跳过：${failList}）` : '');
 
     const qPill = $('ep-res-quota');
-    qPill.textContent = `第 ${quota.stage || st} 档剩余 ${quota.remaining ?? 0} / ${quota.limit ?? state.epStageLimit} 次`;
-    qPill.className = `quota-pill${Number(quota.remaining) <= 0 ? ' exhausted' : ''}`;
+    if (quota.unlimited) {
+      qPill.textContent = `第 ${quota.stage || st} 档 · 测试账号不限次（已跑 ${quota.used ?? 0} 次）`;
+      qPill.className = 'quota-pill';
+    } else {
+      qPill.textContent = `第 ${quota.stage || st} 档剩余 ${quota.remaining ?? 0} / ${quota.limit ?? state.epStageLimit} 次`;
+      qPill.className = `quota-pill${Number(quota.remaining) <= 0 ? ' exhausted' : ''}`;
+    }
     updateEpQuotaBadge(quota);
 
     // Render auto-extracted query summary bar + 1-click refine button
