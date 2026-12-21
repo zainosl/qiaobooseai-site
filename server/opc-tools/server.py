@@ -16,12 +16,13 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from socketserver import ThreadingMixIn
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import config
 import db
 import dify_runner
 import docx_builder
+import evidence_collector
 import feishu_client
 import provider_balances
 import report_parser
@@ -117,7 +118,11 @@ def _sanitize_job_public(job: Dict[str, Any], include_report: bool = False) -> D
         out["report_md"] = cleaned_md
         out["handoff_pack"] = handoff
         out["has_handoff"] = bool(handoff)
-        if cleaned_md and (not summary.get("has_handoff") and handoff or "upload.dify.ai" in job.get("report_md", "")):
+        if cleaned_md and (
+            not summary.get("one_line_summary")
+            or (not summary.get("has_handoff") and handoff)
+            or "upload.dify.ai" in job.get("report_md", "")
+        ):
             out["summary"] = report_parser.extract_summary(job["tool_key"], cleaned_md)
     return out
 
@@ -277,6 +282,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "ok": True,
                 "default_quota": config.DEFAULT_QUOTA_PER_TOOL,
+                "evidence_stage_limit": config.EVIDENCE_STAGE_LIMIT,
                 "tools": [config.TOOLS_SPEC["tool1"], config.TOOLS_SPEC["tool2"], config.TOOLS_SPEC["tool3"]],
                 "unlock_rule_text": "每人每工具默认限 1 次；工具 2 和工具 3 需在提交工具 1 作业并由助教解锁后开放。",
                 "mock_mode": config.DIFY_MOCK_MODE,
@@ -497,6 +503,10 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
+        if path in ("/opc/api/evidence-pack", "/opc-api/evidence-pack"):
+            self._handle_evidence_pack()
+            return
+
         if path == "/opc-api/auth/logout":
             self._send_json(200, {"ok": True}, extra_headers={"Set-Cookie": self._make_set_cookie("", clear=True)})
             return
@@ -687,6 +697,240 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             return
 
         self._send_json(404, {"ok": False, "error": "not_found"})
+
+    def _send_evidence_error(
+        self,
+        status: int,
+        error_code: str,
+        message: str,
+        quota: Optional[Dict[str, Any]] = None,
+        stage: int = 1,
+    ) -> None:
+        limit = max(1, int(config.EVIDENCE_STAGE_LIMIT))
+        st = stage if stage in (1, 2, 3) else 1
+        q_obj = quota if quota is not None else {
+            "stage": st,
+            "limit": limit,
+            "used": 0,
+            "remaining": limit,
+            "charged": False,
+        }
+        q_obj = {
+            "stage": int(q_obj.get("stage", st)),
+            "limit": int(q_obj.get("limit", limit)),
+            "used": int(q_obj.get("used", 0)),
+            "remaining": int(q_obj.get("remaining", limit)),
+            "charged": False,
+        }
+        self._send_json(status, {
+            "ok": False,
+            "error_code": error_code,
+            "message": message,
+            "quota": q_obj,
+        })
+
+    @staticmethod
+    def _parse_str_list(raw: Any, max_len_each: int = 60) -> Tuple[Optional[List[str]], Optional[str]]:
+        if raw is None:
+            return [], None
+        if isinstance(raw, str):
+            parts = re.split(r"[，,、\n\r;；]+", raw)
+        elif isinstance(raw, list):
+            parts = []
+            for x in raw:
+                if isinstance(x, (str, int, float)) and not isinstance(x, bool):
+                    parts.append(str(x))
+                elif x is None:
+                    continue
+                else:
+                    return None, "列表元素必须为文本"
+        else:
+            return None, "参数必须为字符串数组或逗号分隔文本"
+        out: List[str] = []
+        seen = set()
+        for p in parts:
+            s = p.strip()[:max_len_each]
+            if not s or s in seen:
+                continue
+            seen.add(s)
+            out.append(s)
+        return out, None
+
+    def _handle_evidence_pack(self) -> None:
+        stage = 1
+        canonical_nick = ""
+        try:
+            body, err = self._read_json_body()
+            if err or body is None:
+                self._send_evidence_error(400, "INVALID_PARAMS", "请求格式不正确，请提交 UTF-8 编码的 JSON 对象。", stage=1)
+                return
+
+            # Validate stage first so error quota reflects requested stage when valid
+            raw_stage = body.get("stage")
+            if isinstance(raw_stage, bool):
+                self._send_evidence_error(400, "INVALID_PARAMS", "档位 stage 仅支持 1（预期 1–2）、2（预期 3–4）或 3（上限 5+）。", stage=1)
+                return
+            if isinstance(raw_stage, int) and raw_stage in (1, 2, 3):
+                stage = raw_stage
+            elif isinstance(raw_stage, str) and raw_stage.strip() in ("1", "2", "3"):
+                stage = int(raw_stage.strip())
+            else:
+                self._send_evidence_error(400, "INVALID_PARAMS", "档位 stage 必填，且仅支持 1（预期 1–2）、2（预期 3–4）或 3（上限 5+）。", stage=1)
+                return
+
+            nickname = str(body.get("nickname") or "").strip() if not isinstance(body.get("nickname"), (dict, list, bool)) else ""
+            access_code = str(body.get("access_code") or "").strip() if not isinstance(body.get("access_code"), (dict, list, bool)) else ""
+            if not nickname:
+                self._send_evidence_error(400, "INVALID_PARAMS", "请先填写你在实战群里的微信群昵称。", stage=stage)
+                return
+            if not access_code:
+                self._send_evidence_error(400, "INVALID_PARAMS", "请先填写营期口令。", stage=stage)
+                return
+
+            keywords, kw_err = self._parse_str_list(body.get("keywords"), max_len_each=60)
+            if kw_err is not None or keywords is None:
+                self._send_evidence_error(400, "INVALID_PARAMS", "关键词 keywords 格式不正确，请填写 1–6 个关键词。", stage=stage)
+                return
+            if len(keywords) < 1:
+                self._send_evidence_error(400, "INVALID_PARAMS", "请至少填写 1 个检索关键词（最多 6 个）。", stage=stage)
+                return
+            if len(keywords) > 6:
+                self._send_evidence_error(400, "INVALID_PARAMS", "检索关键词最多支持 6 个，请精简后再试。", stage=stage)
+                return
+
+            competitors, comp_err = self._parse_str_list(body.get("competitors"), max_len_each=60)
+            if comp_err is not None or competitors is None:
+                self._send_evidence_error(400, "INVALID_PARAMS", "指定竞品 competitors 格式不正确。", stage=stage)
+                return
+            competitors = competitors[:5]
+
+            raw_region = body.get("region")
+            raw_focus = body.get("focus")
+            if raw_region is not None and not isinstance(raw_region, str):
+                self._send_evidence_error(400, "INVALID_PARAMS", "地域 region 必须为文本。", stage=stage)
+                return
+            if raw_focus is not None and not isinstance(raw_focus, str):
+                self._send_evidence_error(400, "INVALID_PARAMS", "补充聚焦 focus 必须为文本。", stage=stage)
+                return
+            region = (raw_region or "").strip()[:60]
+            focus = (raw_focus or "").strip()[:300]
+
+            # Auth check: access_code + 68-person Feishu roster whitelist
+            if not hmac.compare_digest(access_code, config.ACCESS_CODE):
+                self._send_evidence_error(401, "INVALID_AUTH", "营期口令不正确，请核对实战群公告后重试（本次不扣次）。", stage=stage)
+                return
+
+            feishu_client.sync_roster_from_feishu(force=False)
+            member = db.find_roster_member(nickname)
+            if not member and db.roster_cache_age() > 20:
+                feishu_client.sync_roster_from_feishu(force=True)
+                member = db.find_roster_member(nickname)
+            if not member:
+                self._send_evidence_error(
+                    401,
+                    "INVALID_AUTH",
+                    "未在《实战船员跟踪总表》中找到你的微信群昵称，请核对是否与群昵称完全一致（不含多余空格），或联系助教确认名单。",
+                    stage=stage,
+                )
+                return
+
+            canonical_nick = member["nickname"]
+
+            # Pre-flight per-stage quota check (never call paid upstream search when exhausted)
+            cur_quota = db.get_evidence_quota(canonical_nick, stage)
+            if cur_quota["remaining"] <= 0:
+                self._send_evidence_error(
+                    429,
+                    "QUOTA_EXCEEDED",
+                    "你在第 %d 档的 %d 次调研证据包额度已用完，本次未扣次。如需补充调研可联系助教，或改用网页 AI 自带联网搜索。"
+                    % (stage, cur_quota["limit"]),
+                    quota=cur_quota,
+                    stage=stage,
+                )
+                return
+
+            # Run multi-channel collection with graceful single-channel degradation
+            request_id = evidence_collector.generate_request_id()
+            collected = evidence_collector.collect_evidence_pack(
+                stage=stage,
+                keywords=keywords,
+                competitors=competitors,
+                region=region,
+                focus=focus,
+            )
+            stats = collected["stats"]
+            items = collected["items"]
+            evidence_md = collected["evidence_md"]
+            elapsed = float(collected.get("elapsed_seconds") or 0.0)
+
+            if int(stats.get("total_kept") or 0) < 1:
+                _, fail_quota = db.record_evidence_run_atomic(
+                    request_id=request_id,
+                    nickname=canonical_nick,
+                    stage=stage,
+                    status="failed",
+                    charge=False,
+                    keywords=keywords,
+                    competitors=competitors,
+                    region=region,
+                    focus=focus,
+                    stats=stats,
+                    error_code="UPSTREAM_FAILED",
+                    elapsed_seconds=elapsed,
+                )
+                self._send_evidence_error(
+                    502,
+                    "UPSTREAM_FAILED",
+                    "当前外部检索通道暂时没有返回有效证据，本次不扣除额度，请更换更通用的关键词或稍后重试。",
+                    quota=fail_quota,
+                    stage=stage,
+                )
+                return
+
+            allowed, charged_quota = db.record_evidence_run_atomic(
+                request_id=request_id,
+                nickname=canonical_nick,
+                stage=stage,
+                status="succeeded",
+                charge=True,
+                keywords=keywords,
+                competitors=competitors,
+                region=region,
+                focus=focus,
+                stats=stats,
+                error_code="",
+                elapsed_seconds=elapsed,
+            )
+            if not allowed:
+                self._send_evidence_error(
+                    429,
+                    "QUOTA_EXCEEDED",
+                    "你在第 %d 档的 %d 次调研证据包额度已用完，本次未扣次。" % (stage, charged_quota["limit"]),
+                    quota=charged_quota,
+                    stage=stage,
+                )
+                return
+
+            self._send_json(200, {
+                "ok": True,
+                "request_id": request_id,
+                "stage": stage,
+                "evidence_md": evidence_md,
+                "items": items,
+                "stats": stats,
+                "quota": charged_quota,
+            })
+        except Exception as exc:
+            # Never expose secrets, balances, internal paths, or stack traces to clients
+            print("[%s] [evidence-pack] internal_error=%s" % (db.bj_now(), type(exc).__name__), flush=True)
+            safe_quota = db.get_evidence_quota(canonical_nick, stage) if canonical_nick else None
+            self._send_evidence_error(
+                500,
+                "INTERNAL_ERROR",
+                "服务器处理本次调研请求时出现临时异常，本次不扣除额度，请稍后重试。",
+                quota=safe_quota,
+                stage=stage,
+            )
 
     def _handle_docx_export(self, job_id: str, mermaid_pngs: list) -> None:
         job = db.get_job(job_id)

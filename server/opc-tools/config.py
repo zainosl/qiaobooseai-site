@@ -57,6 +57,10 @@ ACCESS_CODE = env_str("OPC_ACCESS_CODE", "opc2026")
 ADMIN_SECRET = env_str("OPC_ADMIN_SECRET", "")
 SESSION_SECRET = env_str("OPC_SESSION_SECRET", "") or (ADMIN_SECRET + "_opc_sess_v1" if ADMIN_SECRET else "dev_opc_session_secret_change_me")
 DEFAULT_QUOTA_PER_TOOL = env_int("OPC_DEFAULT_QUOTA", 1)
+EVIDENCE_STAGE_LIMIT = max(1, env_int("OPC_EVIDENCE_STAGE_LIMIT", 5))
+EVIDENCE_CHANNEL_TIMEOUT = max(5, env_int("OPC_EVIDENCE_CHANNEL_TIMEOUT", 20))
+EVIDENCE_MAX_ITEMS = max(1, env_int("OPC_EVIDENCE_MAX_ITEMS", 20))
+EVIDENCE_MOCK_MODE = env_str("OPC_EVIDENCE_MOCK_MODE", "0") in ("1", "true", "TRUE", "yes")
 MAX_CONCURRENT_RUNS = env_int("OPC_MAX_CONCURRENT_RUNS", 4)
 ROSTER_CACHE_TTL_SECONDS = env_int("OPC_ROSTER_CACHE_TTL", 120)
 
@@ -91,8 +95,9 @@ SEARCH_API_COST_CNY: Dict[str, float] = {
     "tool3": env_float("OPC_TOOL3_SEARCH_COST_CNY", 0.80),
 }
 
-# Upstream provider keys (read-only balance/usage queries for Owner Cockpit)
+# Upstream provider keys (read-only balance/usage queries & evidence-pack search)
 TIKHUB_API_KEY = env_str("TIKHUB_API_KEY", "")
+TIKHUB_BASE_URL = env_str("TIKHUB_BASE_URL", "https://api.tikhub.io").rstrip("/")
 BOCHA_API_KEY = env_str("BOCHA_API_KEY", "")
 TAVILY_API_KEY = env_str("TAVILY_API_KEY", "")
 

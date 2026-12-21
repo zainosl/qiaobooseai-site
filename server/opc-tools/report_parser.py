@@ -89,16 +89,16 @@ def extract_five_step_table(report_md: str) -> str:
 
 
 def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
-    """Extract concise verdict, traffic light, and 3-line battle report snippet."""
+    """Extract concise verdict, traffic light, and one-line summary snippet."""
     cleaned = clean_report_markdown(report_md or "")
     if not cleaned:
-        return {"verdict": "", "light": "", "cut": "", "battle_report": ""}
+        return {"verdict": "", "light": "", "cut": "", "one_line_summary": ""}
 
     # Focus on Chapter 1 conclusion section first (first ~2400 chars)
     head = cleaned[:2400]
-    m_ch1 = re.search(r"(###\s*[^\n]*(?:一句话|总结论|核心结论)[^\n]*\n[\s\S]{0,900}?)(?=\n###?\s|\Z)", head)
+    m_ch1 = re.search(r"(###\s*[^\n]*(?:1\s*句话总结|一句话总结|一句话|总结论|核心结论)[^\n]*\n[\s\S]{0,900}?)(?=\n###?\s|\Z)", head)
     if not m_ch1:
-        m_ch1 = re.search(r"(##\s*[^\n]*(?:先说结论|总结论|核心结论)[^\n]*\n[\s\S]{0,1200}?)(?=\n##\s|\Z)", head)
+        m_ch1 = re.search(r"(##\s*[^\n]*(?:1\s*句话总结|一句话总结|先说结论|总结论|核心结论)[^\n]*\n[\s\S]{0,1200}?)(?=\n##\s|\Z)", head)
     verdict_zone = m_ch1.group(1) if m_ch1 else head[:1200]
 
     # Careful traffic-light detection that respects negation ("没有...致命硬伤" != red!)
@@ -111,28 +111,31 @@ def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
     elif any(k in verdict_zone for k in ("🟢", "绿灯", "完全成立", "值得押", "可推进", "跑得通", "大方向成立", "值得干")):
         light = "🟢 绿灯通过"
 
-    # Extract concise headline/verdict
+    # Extract concise headline/verdict (prioritize explicit 1句话总结 / 一句话总结)
     verdict = ""
-    if m_ch1:
+    for pat in [
+        r"(?:1\s*句话总结|一句话总结|一句话核心结论|本档\s*1\s*句话核心结论|一句话结论)[^：:\n]*[：:]\s*([^\n]{8,180})",
+        r"(?:总结论|核心结论|最终判定|综合结论)[^：:\n]*[：:]\s*([^\n]{8,160})",
+    ]:
+        m_exp = re.search(pat, cleaned[:3600])
+        if m_exp:
+            verdict = _clean_md_inline(m_exp.group(1))[:160]
+            break
+    if not verdict and m_ch1:
         for ln in m_ch1.group(1).splitlines()[1:]:
             c = _clean_md_inline(ln)
             if len(c) >= 14 and not ln.strip().startswith(("#", "|", "```", "---")):
-                verdict = c[:140]
+                verdict = c[:160]
                 break
     if not verdict:
-        for pat in [
-            r"(?:总结论|核心结论|最终判定|一句话结论|综合结论)[^：:\n]*[：:]\s*([^\n]{8,160})",
-            r">\s*\*\*[^*\n]{2,20}\*\*[：:]\s*([^\n]{10,160})",
-        ]:
-            m = re.search(pat, head)
-            if m:
-                verdict = _clean_md_inline(m.group(1))[:140]
-                break
+        m = re.search(r">\s*\*\*[^*\n]{2,20}\*\*[：:]\s*([^\n]{10,160})", head)
+        if m:
+            verdict = _clean_md_inline(m.group(1))[:160]
     if not verdict:
         for line in head.splitlines():
             clean = _clean_md_inline(line)
             if len(clean) >= 18 and not line.strip().startswith(("#", "|", "```", "---")):
-                verdict = clean[:140]
+                verdict = clean[:160]
                 break
 
     cut = ""
@@ -144,13 +147,18 @@ def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
             cut = _clean_md_inline(m_cut.group(1))[:90]
             break
 
-    tool_label = {"tool1": "工具 1（第1层排雷）", "tool2": "工具 2（第2层排雷）", "tool3": "工具 3（第3层排雷）"}.get(tool_key, tool_key)
-    battle_lines = [
-        f"【第 2 站 · {tool_label} 排雷战报】",
-        f"1️⃣ 结论与信号：{light}" + (f"｜{verdict}" if verdict else ""),
-        f"2️⃣ 聚焦切口：{cut or '（请补充你确认的切口/细分人群）'}",
-        "3️⃣ 亲手核对与下一步动作：（请补充你花 10 分钟在真实平台核对后的 1 条确认/修正）",
-    ]
+    tool_label = {"tool1": "第 1 档（预期 1–2）", "tool2": "第 2 档（预期 3–4）", "tool3": "第 3 档（上限 5+）"}.get(tool_key, tool_key)
+    parts: List[str] = [f"【第 2 站 · {tool_label} 1 句话总结】"]
+    if verdict:
+        if light != "未标注" and light not in verdict:
+            parts.append(f"{light}｜{verdict}")
+        else:
+            parts.append(verdict)
+    elif light != "未标注":
+        parts.append(light)
+    if cut and cut not in "".join(parts):
+        parts.append(f"（聚焦切口：{cut}）")
+    one_line_summary = "".join(parts)
 
     return {
         "light": light,
@@ -158,6 +166,6 @@ def extract_summary(tool_key: str, report_md: str) -> Dict[str, Any]:
         "cut": cut,
         "has_handoff": bool(extract_handoff_pack(tool_key, cleaned)),
         "has_five_step_table": bool(extract_five_step_table(cleaned)),
-        "battle_report": "\n".join(battle_lines),
+        "one_line_summary": one_line_summary,
         "char_count": len(cleaned),
     }

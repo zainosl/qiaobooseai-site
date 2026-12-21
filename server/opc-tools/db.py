@@ -100,6 +100,30 @@ def init_db() -> None:
                     k TEXT PRIMARY KEY,
                     v TEXT NOT NULL DEFAULT ''
                 );
+
+                CREATE TABLE IF NOT EXISTS evidence_runs (
+                    request_id TEXT PRIMARY KEY,
+                    nickname TEXT NOT NULL,
+                    stage INTEGER NOT NULL,
+                    status TEXT NOT NULL,
+                    charged INTEGER NOT NULL DEFAULT 0,
+                    keywords_json TEXT NOT NULL DEFAULT '[]',
+                    competitors_json TEXT NOT NULL DEFAULT '[]',
+                    region TEXT NOT NULL DEFAULT '',
+                    focus TEXT NOT NULL DEFAULT '',
+                    total_raw INTEGER NOT NULL DEFAULT 0,
+                    total_kept INTEGER NOT NULL DEFAULT 0,
+                    deduped INTEGER NOT NULL DEFAULT 0,
+                    ad_filtered INTEGER NOT NULL DEFAULT 0,
+                    channels_ok_json TEXT NOT NULL DEFAULT '[]',
+                    channels_failed_json TEXT NOT NULL DEFAULT '[]',
+                    error_code TEXT NOT NULL DEFAULT '',
+                    elapsed_seconds REAL NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_evidence_runs_nick_stage ON evidence_runs(nickname, stage, charged);
+                CREATE INDEX IF NOT EXISTS idx_evidence_runs_created ON evidence_runs(created_at DESC);
                 """
             )
             # Safe schema migration for existing production SQLite DB
@@ -757,3 +781,133 @@ def get_cost_analytics() -> Dict[str, Any]:
         "by_day": daily_list,
         "by_user": user_list,
     }
+
+
+def _evidence_stage_limit() -> int:
+    try:
+        return max(1, int(config.EVIDENCE_STAGE_LIMIT))
+    except Exception:
+        return 5
+
+
+def get_evidence_quota(nickname: str, stage: int) -> Dict[str, Any]:
+    """Return independent per-stage quota snapshot for POST /opc/api/evidence-pack."""
+    st = int(stage) if stage in (1, 2, 3) else 1
+    limit = _evidence_stage_limit()
+    used = 0
+    nick = (nickname or "").strip()
+    if nick:
+        with _DB_LOCK:
+            conn = get_conn()
+            try:
+                row = conn.execute(
+                    """
+                    SELECT COUNT(*) AS cnt
+                    FROM evidence_runs
+                    WHERE nickname = ? AND stage = ? AND charged = 1
+                    """,
+                    (nick, st),
+                ).fetchone()
+                used = int(row["cnt"]) if row else 0
+            finally:
+                conn.close()
+    remaining = max(0, limit - used)
+    return {
+        "stage": st,
+        "limit": limit,
+        "used": used,
+        "remaining": remaining,
+        "charged": False,
+    }
+
+
+def record_evidence_run_atomic(
+    request_id: str,
+    nickname: str,
+    stage: int,
+    status: str,
+    charge: bool,
+    keywords: List[str],
+    competitors: List[str],
+    region: str = "",
+    focus: str = "",
+    stats: Optional[Dict[str, Any]] = None,
+    error_code: str = "",
+    elapsed_seconds: float = 0.0,
+) -> Tuple[bool, Dict[str, Any]]:
+    """
+    Atomically verify per-stage quota and record an evidence-pack run.
+    Only charges 1 quota when charge=True (caller enforces ok=True and total_kept >= 1).
+    Returns (allowed, quota_dict). If charge=True and quota is already exhausted,
+    returns (False, quota_dict_with_charged_false) without charging.
+    """
+    st = int(stage)
+    limit = _evidence_stage_limit()
+    stats_obj = stats or {}
+    now = bj_now()
+
+    with _DB_LOCK:
+        conn = get_conn()
+        try:
+            row = conn.execute(
+                """
+                SELECT COUNT(*) AS cnt
+                FROM evidence_runs
+                WHERE nickname = ? AND stage = ? AND charged = 1
+                """,
+                (nickname, st),
+            ).fetchone()
+            used = int(row["cnt"]) if row else 0
+
+            if charge and used >= limit:
+                return False, {
+                    "stage": st,
+                    "limit": limit,
+                    "used": used,
+                    "remaining": 0,
+                    "charged": False,
+                }
+
+            charged_int = 1 if charge else 0
+            conn.execute(
+                """
+                INSERT INTO evidence_runs(
+                    request_id, nickname, stage, status, charged,
+                    keywords_json, competitors_json, region, focus,
+                    total_raw, total_kept, deduped, ad_filtered,
+                    channels_ok_json, channels_failed_json,
+                    error_code, elapsed_seconds, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    request_id,
+                    nickname,
+                    st,
+                    status,
+                    charged_int,
+                    json.dumps(keywords or [], ensure_ascii=False),
+                    json.dumps(competitors or [], ensure_ascii=False),
+                    region or "",
+                    focus or "",
+                    int(stats_obj.get("total_raw") or 0),
+                    int(stats_obj.get("total_kept") or 0),
+                    int(stats_obj.get("deduped") or 0),
+                    int(stats_obj.get("ad_filtered") or 0),
+                    json.dumps(stats_obj.get("channels_ok") or [], ensure_ascii=False),
+                    json.dumps(stats_obj.get("channels_failed") or [], ensure_ascii=False),
+                    error_code or "",
+                    round(float(elapsed_seconds or 0.0), 2),
+                    now,
+                ),
+            )
+            conn.commit()
+            new_used = used + charged_int
+            return True, {
+                "stage": st,
+                "limit": limit,
+                "used": new_used,
+                "remaining": max(0, limit - new_used),
+                "charged": bool(charge),
+            }
+        finally:
+            conn.close()

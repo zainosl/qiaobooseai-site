@@ -2,6 +2,27 @@
   'use strict';
 
   const API = '/opc-api';
+  const EVIDENCE_ENDPOINT = '/opc/api/evidence-pack';
+
+  const SOURCE_CN = {
+    xiaohongshu: '小红书',
+    douyin: '抖音',
+    wechat: '微信',
+    bocha: '博查网页',
+    tavily: 'Tavily',
+  };
+  const CHANNEL_CN = {
+    bocha: '博查网页',
+    tavily: 'Tavily',
+    tikhub_xhs: '小红书',
+    tikhub_douyin: '抖音',
+    tikhub_wechat: '微信',
+  };
+  const STAGE_TITLES = {
+    1: '第 1 档（预期 1–2）调研证据包',
+    2: '第 2 档（预期 3–4）调研证据包',
+    3: '第 3 档（上限 5+）调研证据包',
+  };
 
   const state = {
     config: null,
@@ -17,6 +38,10 @@
     viewMode: 'workspace', // 'workspace' | 'admin' | 'permalink'
     adminData: null,
     libsLoaded: false,
+    epStage: 1,
+    epStageLimit: 5,
+    epResult: null,
+    epShowRaw: false,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -384,7 +409,7 @@
         <div class="toolbar-group">
           <button class="btn btn-ghost btn-sm" data-act="copy-md" type="button">📋 复制飞书版</button>
           <button class="btn btn-ghost btn-sm" data-act="down-md" type="button">⬇️ .md</button>
-          <button class="btn btn-ghost btn-sm" data-act="copy-battle" type="button">💬 复制3行战报</button>
+          <button class="btn btn-ghost btn-sm" data-act="copy-summary" type="button">💬 复制1句话总结</button>
           <button class="btn btn-ghost btn-sm" data-act="copy-link" type="button">🔗 复制永久链接</button>
         </div>
       </div>
@@ -404,7 +429,7 @@
             <div class="muted-text">${
               nextUnlocked
                 ? (job.handoff_pack ? '系统已自动提取第六章交接底料包，点击右侧按钮直接预填开跑。' : '点击右侧按钮前往下一关工具。')
-                : '点上方「📸 五步法作业图」+「💬 复制3行战报」发进微信实战群，助教核对解锁后即可一键带入底料包跑下一关。'
+                : '点上方「📸 五步法作业图」+「💬 复制1句话总结」发进微信实战群，助教核对解锁后即可一键带入底料包跑下一关。'
             }</div>
           </div>
           ${nextUnlocked
@@ -429,8 +454,9 @@
     card.querySelector('[data-act="down-md"]').addEventListener('click', () => {
       window.location.href = `${API}/reports/${job.job_id}/markdown`;
     });
-    card.querySelector('[data-act="copy-battle"]').addEventListener('click', () => {
-      copyText(summ.battle_report || `【第 2 站排雷战报】${job.nickname}`, '✅ 已复制 3 行排雷战报模板，可微调后直接发群！');
+    card.querySelector('[data-act="copy-summary"]').addEventListener('click', () => {
+      const summaryText = summ.one_line_summary || summ.verdict || `【第 2 站 · 1 句话总结】${job.nickname}`;
+      copyText(summaryText, '✅ 已复制 1 句话总结，可直接粘贴或微调后发群！');
     });
     card.querySelector('[data-act="copy-link"]').addEventListener('click', () => {
       const link = `${window.location.origin}/opc/r/${job.job_id}`;
@@ -1030,6 +1056,230 @@
     });
   }
 
+  // ---- Primary Minimalist Evidence Pack UI ----
+  function parseTagList(raw) {
+    return String(raw || '')
+      .split(/[，,、\n\r;；]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .filter((v, i, arr) => arr.indexOf(v) === i);
+  }
+
+  function updateEpKeywordCount() {
+    const kws = parseTagList($('ep-keywords')?.value || '');
+    const el = $('ep-kw-count');
+    if (el) {
+      el.textContent = `${kws.length} / 6 个`;
+      el.style.color = kws.length > 6 ? 'var(--rose)' : '';
+    }
+  }
+
+  function selectEpStage(stageNum) {
+    state.epStage = stageNum;
+    document.querySelectorAll('#ep-stage-picker .ep-stage-card').forEach((card) => {
+      const active = Number(card.dataset.stage) === stageNum;
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function updateEpQuotaBadge(quota) {
+    if (!quota || !quota.stage) return;
+    const tag = $(`ep-stage-q-${quota.stage}`);
+    if (tag) {
+      tag.textContent = `剩 ${quota.remaining}/${quota.limit} 次`;
+    }
+  }
+
+  function renderEvidenceResult(data) {
+    state.epResult = data;
+    state.epShowRaw = false;
+
+    const card = $('ep-result');
+    card.classList.remove('hidden');
+
+    const st = data.stage || state.epStage;
+    const stats = data.stats || {};
+    const quota = data.quota || {};
+    const items = data.items || [];
+
+    $('ep-res-eyebrow').textContent = `调研证据包已生成 · 编号 ${data.request_id || ''}`;
+    $('ep-res-title').textContent = STAGE_TITLES[st] || `第 ${st} 档调研证据包`;
+
+    const okList = (stats.channels_ok || []).map((c) => CHANNEL_CN[c] || c).join('、') || '无';
+    const failList = (stats.channels_failed || []).map((c) => CHANNEL_CN[c] || c).join('、');
+    $('ep-res-stats').textContent =
+      `原始 ${stats.total_raw || 0} 条 → 有效 ${stats.total_kept || items.length} 条 · 去重 ${stats.deduped || 0} · 去广告 ${stats.ad_filtered || 0} · 覆盖通道：${okList}` +
+      (failList ? `（降级跳过：${failList}）` : '');
+
+    const qPill = $('ep-res-quota');
+    qPill.textContent = `第 ${quota.stage || st} 档剩余 ${quota.remaining ?? 0} / ${quota.limit ?? state.epStageLimit} 次`;
+    qPill.className = `quota-pill${Number(quota.remaining) <= 0 ? ' exhausted' : ''}`;
+    updateEpQuotaBadge(quota);
+
+    $('ep-raw-md').value = data.evidence_md || '';
+    $('ep-raw-wrap').classList.add('hidden');
+    $('ep-items-preview').classList.remove('hidden');
+    $('btn-ep-toggle-view').textContent = '查看原始 Markdown';
+
+    const listEl = $('ep-items-preview');
+    listEl.innerHTML = items.map((it) => {
+      const srcName = SOURCE_CN[it.source] || it.source || '网页';
+      const safeUrl = (it.url && /^https?:\/\//i.test(it.url)) ? it.url : '';
+      return `
+        <article class="ep-item-card">
+          <div class="ep-item-top">
+            <span class="ep-item-id">[${esc(it.id)}]</span>
+            <span class="ep-item-src">${esc(srcName)}</span>
+            ${it.published_at ? `<span class="ep-item-date">${esc(it.published_at)}</span>` : ''}
+          </div>
+          <div class="ep-item-title">${esc(it.title)}</div>
+          <div class="ep-item-snippet">${esc(it.snippet)}</div>
+          ${safeUrl ? `<a class="ep-item-link" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">原文链接：${esc(safeUrl)} ↗</a>` : ''}
+        </article>
+      `;
+    }).join('');
+
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function downloadEvidenceMarkdown() {
+    if (!state.epResult || !state.epResult.evidence_md) {
+      toast('请先获取调研证据包');
+      return;
+    }
+    try {
+      const blob = new Blob([state.epResult.evidence_md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, 'evidence_pack.md');
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast('✅ 已开始下载 evidence_pack.md（微信内如不支持下载，可点「一键复制 Markdown」）', 3600);
+    } catch {
+      toast('当前浏览器不支持直接下载，请点「一键复制 Markdown」', 3600);
+    }
+  }
+
+  function openLegacyDrawer() {
+    const drawer = $('legacy-dify-drawer');
+    if (drawer && !drawer.open) {
+      drawer.open = true;
+    }
+  }
+
+  function bindEvidenceEvents() {
+    // Restore saved nickname for convenience
+    try {
+      const savedNick = localStorage.getItem('qb_opc_ep_nick') || '';
+      if (savedNick && $('ep-nickname') && !$('ep-nickname').value) {
+        $('ep-nickname').value = savedNick;
+      }
+    } catch {}
+
+    document.querySelectorAll('#ep-stage-picker .ep-stage-card').forEach((card) => {
+      card.addEventListener('click', () => selectEpStage(Number(card.dataset.stage) || 1));
+    });
+
+    $('ep-keywords').addEventListener('input', updateEpKeywordCount);
+
+    $('btn-ep-copy').addEventListener('click', () => {
+      if (!state.epResult || !state.epResult.evidence_md) return;
+      copyText(state.epResult.evidence_md, '✅ 已复制完整证据包 Markdown，直接去网页 AI 粘贴即可！');
+    });
+
+    $('btn-ep-download').addEventListener('click', downloadEvidenceMarkdown);
+
+    $('btn-ep-toggle-view').addEventListener('click', () => {
+      state.epShowRaw = !state.epShowRaw;
+      $('ep-raw-wrap').classList.toggle('hidden', !state.epShowRaw);
+      $('ep-items-preview').classList.toggle('hidden', state.epShowRaw);
+      $('btn-ep-toggle-view').textContent = state.epShowRaw ? '切换卡片预览' : '查看原始 Markdown';
+    });
+
+    $('form-evidence-pack').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('ep-error');
+      errEl.classList.add('hidden');
+
+      const nickname = $('ep-nickname').value.trim();
+      const accessCode = $('ep-access-code').value.trim();
+      const keywords = parseTagList($('ep-keywords').value);
+      const competitors = parseTagList($('ep-competitors').value).slice(0, 5);
+      const region = $('ep-region').value.trim();
+      const focus = $('ep-focus').value.trim();
+
+      if (!nickname) {
+        errEl.textContent = '请先填写你的微信群昵称。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!accessCode) {
+        errEl.textContent = '请先填写营期口令。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (keywords.length < 1 || keywords.length > 6) {
+        errEl.textContent = keywords.length < 1 ? '请至少填写 1 个检索关键词。' : '关键词最多支持 6 个，请精简后再试。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        localStorage.setItem('qb_opc_ep_nick', nickname);
+      } catch {}
+
+      const btn = $('btn-ep-submit');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在多通道实时采数与去噪…';
+
+      try {
+        const resp = await fetch(EVIDENCE_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nickname,
+            access_code: accessCode,
+            stage: state.epStage,
+            keywords,
+            competitors,
+            region,
+            focus,
+          }),
+        });
+        const text = await resp.text();
+        let data = {};
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = { ok: false, error_code: 'INTERNAL_ERROR', message: `服务端返回异常 (${resp.status})，本次未扣次。` };
+        }
+
+        if (data.quota) {
+          updateEpQuotaBadge(data.quota);
+        }
+
+        if (!resp.ok || !data.ok) {
+          const msg = data.message || data.error || `请求失败 (${resp.status})`;
+          const extra = data.quota && data.quota.charged === false
+            ? `（本次未扣次；第 ${data.quota.stage} 档剩余 ${data.quota.remaining}/${data.quota.limit} 次）`
+            : '';
+          errEl.textContent = msg.includes('不扣次') || msg.includes('未扣次') ? msg : `${msg}${extra}`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        renderEvidenceResult(data);
+        toast(`✅ 已生成 ${data.stats?.total_kept || 0} 条高信噪比证据！`);
+      } catch {
+        errEl.textContent = '网络连接异常，请检查网络后重试（本次未扣次）。';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+  }
+
   // ---- Session & Bootstrap ----
   async function refreshSessionState(forceFeishu = false) {
     const me = await apiFetch(`/me${forceFeishu ? '?refresh=1' : ''}`);
@@ -1044,6 +1294,11 @@
     state.isAdmin = Boolean(me.is_admin);
     state.entitlements = me.entitlements;
 
+    // Pre-fill evidence nickname from authenticated student if blank
+    if ($('ep-nickname') && !$('ep-nickname').value && state.entitlements?.nickname) {
+      $('ep-nickname').value = state.entitlements.nickname;
+    }
+
     const jobsRes = await apiFetch('/jobs');
     if (jobsRes.ok) {
       state.jobs = jobsRes.jobs || [];
@@ -1052,6 +1307,7 @@
 
     renderTopbar();
     if (state.viewMode === 'admin' && state.isAdmin) {
+      openLegacyDrawer();
       await loadAdminDashboard(false);
     } else {
       state.viewMode = 'workspace';
@@ -1075,6 +1331,8 @@
 
   async function initPermalinkView(jobId) {
     state.viewMode = 'permalink';
+    $('view-evidence').classList.add('hidden');
+    $('legacy-dify-drawer').classList.add('hidden');
     $('view-login').classList.add('hidden');
     $('view-workspace').classList.add('hidden');
     $('view-admin').classList.add('hidden');
@@ -1211,8 +1469,12 @@
     $('btn-refresh-me').addEventListener('click', () => refreshSessionState(true));
     $('btn-lock-refresh').addEventListener('click', () => refreshSessionState(true));
     $('btn-lock-goto-t1').addEventListener('click', () => selectTool('tool1'));
-    $('btn-owner-cockpit').addEventListener('click', () => loadAdminDashboard(false));
+    $('btn-owner-cockpit').addEventListener('click', () => {
+      openLegacyDrawer();
+      loadAdminDashboard(false);
+    });
     $('btn-back-workspace').addEventListener('click', () => {
+      openLegacyDrawer();
       state.viewMode = 'workspace';
       $('view-admin').classList.add('hidden');
       $('view-workspace').classList.remove('hidden');
@@ -1269,9 +1531,22 @@
   }
 
   async function boot() {
+    bindEvidenceEvents();
     bindEvents();
     const cfg = await apiFetch('/config');
-    if (cfg.ok) state.config = cfg;
+    if (cfg.ok) {
+      state.config = cfg;
+      if (cfg.evidence_stage_limit) {
+        state.epStageLimit = Number(cfg.evidence_stage_limit) || 5;
+        if ($('ep-limit-pill')) {
+          $('ep-limit-pill').textContent = `每档独立 ${state.epStageLimit} 次`;
+        }
+        [1, 2, 3].forEach((s) => {
+          const el = $(`ep-stage-q-${s}`);
+          if (el) el.textContent = `上限 ${state.epStageLimit} 次`;
+        });
+      }
+    }
 
     // Check URL permalink (/opc/r/r_xxxx)
     const mPerm = window.location.pathname.match(/\/opc\/r\/(r_[a-f0-9]+)\/?$/);
@@ -1280,12 +1555,17 @@
       return;
     }
 
-    // Check query param (?tool=1|2|3)
+    // Check query params (?stage=1|2|3, ?tool=1|2|3, ?legacy=1)
     const params = new URLSearchParams(window.location.search);
+    const sParam = Number(params.get('stage'));
+    if (sParam === 1 || sParam === 2 || sParam === 3) {
+      selectEpStage(sParam);
+    }
     const tParam = params.get('tool');
-    if (tParam === '1' || tParam === 'tool1') state.activeTool = 'tool1';
-    if (tParam === '2' || tParam === 'tool2') state.activeTool = 'tool2';
-    if (tParam === '3' || tParam === 'tool3') state.activeTool = 'tool3';
+    if (tParam === '1' || tParam === 'tool1') { state.activeTool = 'tool1'; openLegacyDrawer(); }
+    if (tParam === '2' || tParam === 'tool2') { state.activeTool = 'tool2'; openLegacyDrawer(); }
+    if (tParam === '3' || tParam === 'tool3') { state.activeTool = 'tool3'; openLegacyDrawer(); }
+    if (params.get('legacy') === '1') openLegacyDrawer();
 
     await refreshSessionState(false);
   }
