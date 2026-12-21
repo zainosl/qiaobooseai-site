@@ -775,6 +775,7 @@ def format_evidence_markdown(
     focus: str,
     items: List[Dict[str, Any]],
     stats: Dict[str, Any],
+    query_source: str = "manual",
 ) -> str:
     """Format cleaned evidence items into contract-compliant [E01] Markdown."""
     stage_label = STAGE_TITLES.get(stage, "第%d档" % stage)
@@ -794,10 +795,13 @@ def format_evidence_markdown(
         if src not in ("xiaohongshu", "douyin", "wechat", "bocha", "tavily"):
             dist_parts.append("%s %d 条" % (src, cnt))
 
+    kw_label = "自动拆解检索词" if query_source == "auto_split" else (
+        "检索关键词（手动+3段话补全）" if query_source == "hybrid" else "检索关键词"
+    )
     lines: List[str] = [
         "# 调研证据包（%s）" % stage_label,
         "",
-        "- 检索关键词：%s" % kw_text,
+        "- %s：%s" % (kw_label, kw_text),
     ]
     if competitors:
         lines.append("- 指定竞品：%s" % "、".join(competitors))
@@ -856,6 +860,7 @@ def collect_evidence_pack(
     focus: str = "",
     max_items: Optional[int] = None,
     channel_runners: Optional[Dict[str, Callable[[], Tuple[bool, List[Dict[str, Any]]]]]] = None,
+    query_source: str = "manual",
 ) -> Dict[str, Any]:
     """
     Collect, clean, deduplicate, and format multi-channel evidence for POST /opc/api/evidence-pack.
@@ -930,7 +935,7 @@ def collect_evidence_pack(
         "channels_failed": channels_failed,
     }
     evidence_md = (
-        format_evidence_markdown(stage, keywords, comps, region, focus, items, stats)
+        format_evidence_markdown(stage, keywords, comps, region, focus, items, stats, query_source=query_source)
         if items
         else ""
     )

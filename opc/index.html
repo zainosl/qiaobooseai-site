@@ -60,7 +60,7 @@
             <div class="eyebrow">QIAOBOOSE OPC · 第 2 站《做预判》极简取数入口</div>
             <h1 class="page-h1">获取《调研证据包》</h1>
             <p class="ep-hero-desc">
-              多通道并发实采、自动去重与去广告，生成带 <code>[E01]</code> 连续编号的标准 Markdown 证据包，直接配合对应档位网页通用提示词丢给任意网页 AI 出结果。
+              直接把第 1 课《找方向》产出的 3 段话完整版粘贴进来，系统自动剔除硬红线与泛词、拆出精准市场检索词并多通道并发实采，生成带 <code>[E01]</code> 连续编号与可点击原链接的 Markdown 证据包。
             </p>
           </div>
           <div class="ep-rule-pills">
@@ -117,41 +117,53 @@
             </div>
           </div>
 
-          <!-- Keywords -->
+          <!-- Primary Input: Lesson 1 Full 3-Paragraph Paste Box -->
           <div class="form-group">
             <div class="label-row">
-              <label class="field-label" for="ep-keywords">检索关键词（1–6 个，逗号、顿号或换行分隔） <span class="req-mark">*</span></label>
-              <span id="ep-kw-count" class="char-count">0 / 6 个</span>
+              <label class="field-label" for="ep-stage1-text">粘贴第 1 课《找方向》产出的 3 段话完整版 <span class="req-mark">*</span></label>
+              <span id="ep-stage1-count" class="char-count">0 / 12000</span>
             </div>
-            <textarea id="ep-keywords" class="textarea ep-textarea-sm" rows="2" placeholder="例如：一人公司 能力诊断，职场人转型 副业变现" required></textarea>
+            <textarea id="ep-stage1-text" class="textarea ep-textarea-lg" rows="7" maxlength="12000" placeholder="直接整段复制粘贴第 1 课写好的 3 段话即可，不用自己提炼关键词：&#10;【模块 1】我的红点、商业预期上下限、硬红线……&#10;【模块 2】核心通用能力、能力负债、外部商业定位……&#10;【模块 3】候选方向与最终先选择的主方向……&#10;（哪怕暂时只有 1–2 段或几句大白话业务现状，也可以直接贴进来自动拆分搜索）"></textarea>
           </div>
 
-          <!-- Optional Refinement Fields -->
-          <div class="ep-opt-box">
-            <div class="ep-opt-title">可选补充（指定竞品 / 限定地域 / 纠偏聚焦，不填可直接检索）</div>
-            <div class="ep-grid-2">
+          <!-- Collapsed Advanced Override / Second-Round Refinement Drawer -->
+          <details id="ep-advanced-drawer" class="ep-adv-drawer">
+            <summary class="ep-adv-summary">
+              <span>⚙️ 可选：二轮纠偏或手动微调搜索词（首次直接搜无需展开）</span>
+              <span class="ep-adv-hint">展开微调</span>
+            </summary>
+            <div class="ep-adv-body">
               <div class="form-group">
-                <label class="field-label" for="ep-competitors">指定竞品（选填，最多 5 个，逗号分隔）</label>
-                <input id="ep-competitors" class="input" type="text" placeholder="例如：某某咨询，某某陪跑营" />
+                <div class="label-row">
+                  <label class="field-label" for="ep-keywords">手动指定检索关键词（选填，1–6 个，逗号或换行分隔）</label>
+                  <span id="ep-kw-count" class="char-count">0 / 6 个</span>
+                </div>
+                <textarea id="ep-keywords" class="textarea ep-textarea-sm" rows="2" placeholder="留空则由系统自动从上方 3 段话拆词；手动填写时优先按这里的词搜索"></textarea>
               </div>
-              <div class="form-group">
-                <label class="field-label" for="ep-region">地域范围（选填）</label>
-                <input id="ep-region" class="input" type="text" placeholder="例如：全国 / 上海 / 长三角" maxlength="60" />
+              <div class="ep-grid-2">
+                <div class="form-group">
+                  <label class="field-label" for="ep-competitors">指定竞品（选填，最多 5 个，逗号分隔）</label>
+                  <input id="ep-competitors" class="input" type="text" placeholder="例如：某某咨询，某某课程" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="ep-region">地域范围（选填）</label>
+                  <input id="ep-region" class="input" type="text" placeholder="例如：全国 / 上海 / 长三角" maxlength="60" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="field-label" for="ep-focus">补充聚焦点或纠偏方向（选填）</label>
+                <input id="ep-focus" class="input" type="text" placeholder="例如：重点看 3000–5000 元客单价交付痛点，或排除低价引流课" maxlength="300" />
               </div>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="field-label" for="ep-focus">补充聚焦点或纠偏方向（选填）</label>
-              <input id="ep-focus" class="input" type="text" placeholder="例如：重点看 3000–5000 元客单价交付痛点，或纠偏排除低价引流课" maxlength="300" />
-            </div>
-          </div>
+          </details>
 
           <div id="ep-error" class="alert-error hidden" role="alert"></div>
 
           <div class="form-footer ep-footer">
             <div class="form-tip">
-              ⚡ 多通道并发实采约 5–15 秒 · 校验失败或通道异常均<strong>不扣次</strong>
+              ⚡ 自动拆词 + 多通道并发实采约 5–15 秒 · 校验失败或通道异常均<strong>不扣次</strong>
             </div>
-            <button id="btn-ep-submit" class="btn btn-primary btn-lg" type="submit">🔎 获取调研证据包</button>
+            <button id="btn-ep-submit" class="btn btn-primary btn-lg" type="submit">🔎 自动拆词并获取证据包</button>
           </div>
         </form>
       </div>
@@ -167,6 +179,16 @@
           <div class="ep-quota-box">
             <span id="ep-res-quota" class="quota-pill">本档剩余 4 / 5 次</span>
           </div>
+        </div>
+
+        <!-- Auto-Extracted Query Summary + 1-Click Refine -->
+        <div id="ep-extracted-bar" class="ep-extracted-bar hidden">
+          <div class="ep-extracted-main">
+            <div id="ep-extracted-label" class="ep-extracted-label">🔍 系统已从你的 3 段话自动拆出以下检索词</div>
+            <div id="ep-extracted-chips" class="ep-kw-chips"></div>
+            <div id="ep-extracted-meta" class="ep-extracted-meta hidden"></div>
+          </div>
+          <button id="btn-ep-fill-refine" class="btn btn-ghost btn-sm" type="button">✏️ 一键填入微调区纠偏重拉</button>
         </div>
 
         <div class="ep-actions-bar">

@@ -101,6 +101,12 @@ TIKHUB_BASE_URL = env_str("TIKHUB_BASE_URL", "https://api.tikhub.io").rstrip("/"
 BOCHA_API_KEY = env_str("BOCHA_API_KEY", "")
 TAVILY_API_KEY = env_str("TAVILY_API_KEY", "")
 
+# Optional Layer-1 lightweight LLM query splitter (<=4s timeout; falls back silently to deterministic splitter)
+SPLIT_LLM_URL = env_str("OPC_SPLIT_LLM_URL", "")
+SPLIT_LLM_KEY = env_str("OPC_SPLIT_LLM_KEY", "")
+SPLIT_LLM_MODEL = env_str("OPC_SPLIT_LLM_MODEL", "")
+SPLIT_LLM_TIMEOUT = min(4.0, max(1.0, env_float("OPC_SPLIT_LLM_TIMEOUT", 4.0)))
+
 # Exact per-tool upstream call blueprint (from opc_s2_tool1/2/3_dify.yml) & unit reference cost
 TOOL_PROVIDER_BLUEPRINT: Dict[str, Dict[str, int]] = {
     "tool1": {"llm": 2, "tikhub": 4, "bocha": 2, "tavily": 1},

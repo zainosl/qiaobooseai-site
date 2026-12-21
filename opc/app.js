@@ -1074,6 +1074,14 @@
     }
   }
 
+  function updateEpStage1Count() {
+    const len = ($('ep-stage1-text')?.value || '').length;
+    const el = $('ep-stage1-count');
+    if (el) {
+      el.textContent = `${len} / 12000`;
+    }
+  }
+
   function selectEpStage(stageNum) {
     state.epStage = stageNum;
     document.querySelectorAll('#ep-stage-picker .ep-stage-card').forEach((card) => {
@@ -1116,6 +1124,35 @@
     qPill.textContent = `第 ${quota.stage || st} 档剩余 ${quota.remaining ?? 0} / ${quota.limit ?? state.epStageLimit} 次`;
     qPill.className = `quota-pill${Number(quota.remaining) <= 0 ? ' exhausted' : ''}`;
     updateEpQuotaBadge(quota);
+
+    // Render auto-extracted query summary bar + 1-click refine button
+    const eq = data.extracted_query || null;
+    const eqBar = $('ep-extracted-bar');
+    if (eqBar && eq && Array.isArray(eq.keywords) && eq.keywords.length) {
+      eqBar.classList.remove('hidden');
+      const srcLabelMap = {
+        auto_split: '🔍 系统已从你的 3 段话自动拆出以下检索词',
+        hybrid: '🔍 已按你手动填写的检索词搜索（并用 3 段话补全背景）',
+        manual: '🔍 本次使用的手动检索词',
+      };
+      $('ep-extracted-label').textContent = srcLabelMap[eq.source] || '🔍 本次实际检索词';
+      $('ep-extracted-chips').innerHTML = eq.keywords
+        .map((k) => `<span class="ep-kw-chip">${esc(k)}</span>`)
+        .join('');
+      const metaParts = [];
+      if (eq.region) metaParts.push(`地域：${eq.region}`);
+      if (Array.isArray(eq.competitors) && eq.competitors.length) metaParts.push(`指定竞品：${eq.competitors.join('、')}`);
+      if (eq.focus) metaParts.push(`聚焦：${eq.focus}`);
+      const metaEl = $('ep-extracted-meta');
+      if (metaParts.length) {
+        metaEl.textContent = metaParts.join(' ｜ ');
+        metaEl.classList.remove('hidden');
+      } else {
+        metaEl.classList.add('hidden');
+      }
+    } else if (eqBar) {
+      eqBar.classList.add('hidden');
+    }
 
     $('ep-raw-md').value = data.evidence_md || '';
     $('ep-raw-wrap').classList.add('hidden');
@@ -1180,6 +1217,28 @@
     });
 
     $('ep-keywords').addEventListener('input', updateEpKeywordCount);
+    if ($('ep-stage1-text')) {
+      $('ep-stage1-text').addEventListener('input', updateEpStage1Count);
+    }
+
+    if ($('btn-ep-fill-refine')) {
+      $('btn-ep-fill-refine').addEventListener('click', () => {
+        const eq = state.epResult?.extracted_query;
+        if (!eq) return;
+        $('ep-keywords').value = (eq.keywords || []).join('，');
+        $('ep-competitors').value = (eq.competitors || []).join('，');
+        $('ep-region').value = eq.region || '';
+        $('ep-focus').value = eq.focus || '';
+        updateEpKeywordCount();
+        const adv = $('ep-advanced-drawer');
+        if (adv) {
+          adv.open = true;
+          adv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        $('ep-keywords').focus();
+        toast('✅ 已把拆出的检索词填入微调区，可修改后直接重拉');
+      });
+    }
 
     $('btn-ep-copy').addEventListener('click', () => {
       if (!state.epResult || !state.epResult.evidence_md) return;
@@ -1202,6 +1261,7 @@
 
       const nickname = $('ep-nickname').value.trim();
       const accessCode = $('ep-access-code').value.trim();
+      const stage1Text = ($('ep-stage1-text')?.value || '').trim();
       const keywords = parseTagList($('ep-keywords').value);
       const competitors = parseTagList($('ep-competitors').value).slice(0, 5);
       const region = $('ep-region').value.trim();
@@ -1217,8 +1277,13 @@
         errEl.classList.remove('hidden');
         return;
       }
-      if (keywords.length < 1 || keywords.length > 6) {
-        errEl.textContent = keywords.length < 1 ? '请至少填写 1 个检索关键词。' : '关键词最多支持 6 个，请精简后再试。';
+      if (!stage1Text && keywords.length < 1) {
+        errEl.textContent = '请粘贴第 1 课《找方向》产出的 3 段话完整版，或展开下方高级区手动填写 1–6 个关键词。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (keywords.length > 6) {
+        errEl.textContent = '手动检索关键词最多支持 6 个，请精简后再试。';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1230,21 +1295,24 @@
       const btn = $('btn-ep-submit');
       const origText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = '⏳ 正在多通道实时采数与去噪…';
+      btn.textContent = '⏳ 正在自动拆词并多通道实时采数…';
 
       try {
+        const reqBody = {
+          nickname,
+          access_code: accessCode,
+          stage: state.epStage,
+          competitors,
+          region,
+          focus,
+        };
+        if (stage1Text) reqBody.stage1_text = stage1Text;
+        if (keywords.length) reqBody.keywords = keywords;
+
         const resp = await fetch(EVIDENCE_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            nickname,
-            access_code: accessCode,
-            stage: state.epStage,
-            keywords,
-            competitors,
-            region,
-            focus,
-          }),
+          body: JSON.stringify(reqBody),
         });
         const text = await resp.text();
         let data = {};

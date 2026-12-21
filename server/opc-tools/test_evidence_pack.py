@@ -20,6 +20,7 @@ import config  # noqa: E402
 import db  # noqa: E402
 import evidence_collector  # noqa: E402
 import feishu_client  # noqa: E402
+import query_splitter  # noqa: E402
 import report_parser  # noqa: E402
 import server  # noqa: E402
 
@@ -450,6 +451,7 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
                 region=region,
                 focus=focus,
                 channel_runners=runners,
+                query_source=kwargs.get("query_source", "manual"),
             )
         return _fake_collect
 
@@ -646,6 +648,101 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         self.assertFalse(body5["quota"]["charged"])
         self.assertEqual(body5["quota"]["used"], 0)
         self.assertNotIn("XYZ_INTERNAL_CRASH", json.dumps(body5, ensure_ascii=False))
+
+    def test_stage1_text_auto_split_hybrid_and_backward_compat(self) -> None:
+        evidence_collector.collect_evidence_pack = self._make_success_collect()
+
+        # 1. Both stage1_text and keywords missing -> 400 INVALID_PARAMS, charged=False
+        st0, b0 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "stage1_text": "   ",
+            "keywords": [],
+        })
+        self.assertEqual(st0, 400)
+        self.assertEqual(b0["error_code"], "INVALID_PARAMS")
+        self.assertFalse(b0["quota"]["charged"])
+
+        # 2. stage1_text only -> 200 OK, auto_split, redlines & drift words excluded
+        sample_3p = (
+            "【模块1】我的红点是【作品型】，下限【1】，上限【2】，"
+            "我绝不能踩的硬红线是【不做代运营、不接对赌、排除低价外包】。\n"
+            "【模块2】我的核心通用能力是【营养配餐与体重管理】，我要避开的能力负债是【货盘分销、软件研发】。\n"
+            "【模块3】基于以上，我有意向且有真实需求的方向是："
+            "1. 给上班族做一人公司副业咨询；"
+            "2. 给上海产后妈妈做居家减脂餐规划与陪跑；"
+            "最终我先选择【_2__】方向，作为接下来预判和商业模式验证的投入方向。"
+        )
+        st1, b1 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "stage1_text": sample_3p,
+        })
+        self.assertEqual(st1, 200)
+        self.assertTrue(b1["ok"])
+        eq = b1.get("extracted_query") or {}
+        self.assertEqual(eq.get("source"), "auto_split")
+        self.assertGreaterEqual(len(eq.get("keywords") or []), 3)
+        self.assertEqual(eq.get("region"), "上海")
+        kw_blob = " ".join(eq.get("keywords") or [])
+        self.assertIn("减脂餐", kw_blob)
+        for forbidden in ("代运营", "对赌", "低价外包", "货盘", "软件研发", "一人公司", "陪跑", "公司法"):
+            self.assertNotIn(forbidden, kw_blob)
+        self.assertIn("自动拆解检索词", b1["evidence_md"])
+
+        # 3. Hybrid: both stage1_text and manual keywords -> keeps manual keywords, backfills region
+        st2, b2 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 2,
+            "stage1_text": sample_3p,
+            "keywords": ["产后减脂餐 报价", "月子餐 竞品"],
+        })
+        self.assertEqual(st2, 200)
+        eq2 = b2.get("extracted_query") or {}
+        self.assertEqual(eq2.get("source"), "hybrid")
+        self.assertEqual(eq2.get("keywords"), ["产后减脂餐 报价", "月子餐 竞品"])
+        self.assertEqual(eq2.get("region"), "上海")
+
+        # 4. Manual only (legacy Agent Skill fetch_evidence.py compatibility) -> source == manual
+        st3, b3 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 3,
+            "keywords": ["体重管理 行业趋势"],
+        })
+        self.assertEqual(st3, 200)
+        eq3 = b3.get("extracted_query") or {}
+        self.assertEqual(eq3.get("source"), "manual")
+        self.assertEqual(eq3.get("keywords"), ["体重管理 行业趋势"])
+
+
+class TestQuerySplitter(unittest.TestCase):
+    """Unit tests for query_splitter anti-drift, redline exclusion, and stage differentiation."""
+
+    def test_stage_differentiation_and_anti_drift(self) -> None:
+        text = (
+            "【模块1】OPC 一人公司商业模式探索，硬红线【不做代运营，拒绝刷单】。\n"
+            "【模块3】最终我先选择【给中小制造企业做生产流程数字化梳理】方向。竞品：黑湖科技、简道云。"
+        )
+        r1 = query_splitter.split_stage1_deterministic(text, stage=1)
+        r2 = query_splitter.split_stage1_deterministic(text, stage=2)
+        r3 = query_splitter.split_stage1_deterministic(text, stage=3)
+
+        self.assertNotEqual(r1["keywords"], r2["keywords"])
+        self.assertNotEqual(r2["keywords"], r3["keywords"])
+        self.assertEqual(r1["competitors"], ["黑湖科技", "简道云"])
+        self.assertTrue(any("痛点" in k or "价格" in k for k in r1["keywords"]))
+        self.assertTrue(any("竞品" in k or "报价" in k or "获客" in k for k in r2["keywords"]))
+        self.assertTrue(any("行业趋势" in k or "AI替代" in k or "市场规模" in k for k in r3["keywords"]))
+        for r in (r1, r2, r3):
+            joined = " ".join(r["keywords"])
+            for bad in ("一人公司", "OPC", "代运营", "刷单", "公司法", "工商注册", "审计", "陪跑"):
+                self.assertNotIn(bad, joined)
+            for kw in r["keywords"]:
+                self.assertLessEqual(len(kw), 16)
 
 
 if __name__ == "__main__":

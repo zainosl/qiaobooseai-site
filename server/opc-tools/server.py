@@ -26,6 +26,7 @@ import docx_builder
 import evidence_collector
 import feishu_client
 import provider_balances
+import query_splitter
 import report_parser
 
 COOKIE_NAME = "qb_opc_session"
@@ -788,15 +789,26 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 self._send_evidence_error(400, "INVALID_PARAMS", "请先填写营期口令。", stage=stage)
                 return
 
+            raw_stage1 = body.get("stage1_text")
+            if raw_stage1 is not None and not isinstance(raw_stage1, str):
+                self._send_evidence_error(400, "INVALID_PARAMS", "stage1_text 必须为文本。", stage=stage)
+                return
+            stage1_text = (raw_stage1 or "").strip()[:query_splitter.MAX_STAGE1_CHARS]
+
             keywords, kw_err = self._parse_str_list(body.get("keywords"), max_len_each=60)
             if kw_err is not None or keywords is None:
                 self._send_evidence_error(400, "INVALID_PARAMS", "关键词 keywords 格式不正确，请填写 1–6 个关键词。", stage=stage)
                 return
-            if len(keywords) < 1:
-                self._send_evidence_error(400, "INVALID_PARAMS", "请至少填写 1 个检索关键词（最多 6 个）。", stage=stage)
-                return
             if len(keywords) > 6:
                 self._send_evidence_error(400, "INVALID_PARAMS", "检索关键词最多支持 6 个，请精简后再试。", stage=stage)
+                return
+            if not stage1_text and len(keywords) < 1:
+                self._send_evidence_error(
+                    400,
+                    "INVALID_PARAMS",
+                    "请粘贴第 1 课《找方向》产出的 3 段话完整版，或在高级区手动填写 1–6 个检索关键词。",
+                    stage=stage,
+                )
                 return
 
             competitors, comp_err = self._parse_str_list(body.get("competitors"), max_len_each=60)
@@ -850,6 +862,46 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 )
                 return
 
+            # Resolve search keywords: auto-split from stage1_text, manual keywords, or hybrid
+            if stage1_text and not keywords:
+                query_source = "auto_split"
+                split_res = query_splitter.split_stage1_text(stage1_text, stage=stage)
+                keywords = (split_res.get("keywords") or [])[:6]
+                if not keywords:
+                    self._send_evidence_error(
+                        400,
+                        "INVALID_PARAMS",
+                        "未能从这段内容中提取出具体业务检索词，请补充你的主选业务方向，或展开下方高级区手动填写 1–6 个关键词（本次未扣次）。",
+                        quota=cur_quota,
+                        stage=stage,
+                    )
+                    return
+                if not competitors:
+                    competitors = (split_res.get("competitors") or [])[:5]
+                if not region:
+                    region = str(split_res.get("region") or "").strip()[:60]
+                if not focus:
+                    focus = str(split_res.get("focus") or "").strip()[:300]
+            elif stage1_text and keywords:
+                query_source = "hybrid"
+                split_res = query_splitter.split_stage1_text(stage1_text, stage=stage)
+                if not competitors:
+                    competitors = (split_res.get("competitors") or [])[:5]
+                if not region:
+                    region = str(split_res.get("region") or "").strip()[:60]
+                if not focus:
+                    focus = str(split_res.get("focus") or "").strip()[:300]
+            else:
+                query_source = "manual"
+
+            extracted_query = {
+                "source": query_source,
+                "keywords": keywords,
+                "competitors": competitors,
+                "region": region,
+                "focus": focus,
+            }
+
             # Run multi-channel collection with graceful single-channel degradation
             request_id = evidence_collector.generate_request_id()
             collected = evidence_collector.collect_evidence_pack(
@@ -858,6 +910,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 competitors=competitors,
                 region=region,
                 focus=focus,
+                query_source=query_source,
             )
             stats = collected["stats"]
             items = collected["items"]
@@ -920,6 +973,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 "items": items,
                 "stats": stats,
                 "quota": charged_quota,
+                "extracted_query": extracted_query,
             })
         except Exception as exc:
             # Never expose secrets, balances, internal paths, or stack traces to clients
