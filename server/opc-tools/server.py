@@ -10,6 +10,7 @@ import json
 import mimetypes
 import os
 import re
+import threading
 import time
 import urllib.parse
 from http.cookies import SimpleCookie
@@ -963,9 +964,13 @@ def main() -> None:
     recovered = db.recover_interrupted_jobs()
     if recovered:
         print(f"[startup] recovered {recovered} interrupted jobs (marked failed, quota refunded)", flush=True)
-    count, err = feishu_client.sync_roster_from_feishu(force=True)
-    print(f"[startup] roster synced={count}, err={err or 'none'}, mock={config.DIFY_MOCK_MODE}", flush=True)
     srv = ThreadingHTTPServer((config.HOST, config.PORT), OpcToolsHandler)
+
+    def _bg_roster_sync() -> None:
+        count, err = feishu_client.sync_roster_from_feishu(force=True)
+        print(f"[startup] roster synced={count}, err={err or 'none'}, mock={config.DIFY_MOCK_MODE}", flush=True)
+
+    threading.Thread(target=_bg_roster_sync, daemon=True).start()
     print(f"[startup] Qiaoboose OPC Tools listening on http://{config.HOST}:{config.PORT}", flush=True)
     srv.serve_forever()
 

@@ -471,7 +471,7 @@ jobs:
           systemctl daemon-reload
           systemctl enable qiaoboose-opc-tools.service
           systemctl restart qiaoboose-opc-tools.service
-          for attempt in 1 2 3 4 5; do
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
             status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:8792/opc-api/health)" || true
             if test "$status" = 200; then exit 0; fi
             sleep 1
