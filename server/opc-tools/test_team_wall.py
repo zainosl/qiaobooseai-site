@@ -144,6 +144,30 @@ class TestTeamWallUnit(unittest.TestCase):
     def setUp(self):
         team_wall.invalidate_cache()
 
+    def test_public_base2_coordinates_and_master_boundary(self):
+        self.assertEqual(config.TEAM_WALL_MASTER_APP_TOKEN, "WX0dwJJSviUXwgksZO8caEK1ndb")
+        self.assertEqual(config.TEAM_WALL_MASTER_TABLE_ID, "tblvPBcPTZXR0ulX")
+        self.assertEqual(config.TEAM_WALL_PUBLIC_APP_TOKEN, "Eoylb2MEKadSkqseP81cHSXtnfd")
+        self.assertEqual(config.TEAM_WALL_TEAMS_TABLE_ID, "tblJskzzgJNCxHuE")
+        self.assertEqual(config.TEAM_WALL_PROFILES_TABLE_ID, "tbl0EZBMxLlqpnBm")
+        self.assertEqual(
+            config.TEAM_WALL_PUBLIC_BASE_URL,
+            "https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb",
+        )
+        # Verify Base 2 table schema field alignment (12 cols Table 1 + 4 cols Table 2)
+        expected_t1_fields = {
+            "队名", "队长微信群昵称", "面向客群", "商业模式类型", "预期偏好",
+            "队伍目的", "队伍机制", "招募船员偏好", "招募正文", "已确认成员昵称",
+            "招募状态", "创建时间",
+        }
+        actual_t1_fields = set(team_wall.LIMITS_TEAM.keys()) | {"面向客群", "商业模式类型", "预期偏好", "招募状态", "创建时间"}
+        self.assertEqual(actual_t1_fields, expected_t1_fields)
+        self.assertEqual(len(actual_t1_fields), 12)
+        expected_t2_fields = {"微信群昵称", "个人背景与能提供", "目前卡点与想找队友", "补充时间"}
+        actual_t2_fields = set(team_wall.LIMITS_PROFILE.keys()) | {"补充时间"}
+        self.assertEqual(actual_t2_fields, expected_t2_fields)
+        self.assertEqual(len(actual_t2_fields), 4)
+
     def test_whitelist_and_public_gate(self):
         crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
         self.assertEqual(len(crew), 2)
@@ -390,6 +414,10 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertEqual(len(data["crew"]), 2)
             self.assertFalse(data["cached"])
             self.assertEqual(data["feishu_team_base_url"], config.TEAM_WALL_PUBLIC_BASE_URL)
+            self.assertEqual(
+                data["feishu_team_base_url"],
+                "https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb",
+            )
             for c in data["crew"]:
                 self.assertEqual(set(c.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
             self.assertEqual(len(data["teams"]), 1)
