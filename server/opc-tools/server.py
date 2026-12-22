@@ -28,8 +28,10 @@ import feishu_client
 import provider_balances
 import query_splitter
 import report_parser
+import team_wall
 
 COOKIE_NAME = "qb_opc_session"
+TEAM_WALL_COOKIE_NAME = "qb_opc_team_wall"
 SESSION_TTL_SECONDS = 14 * 24 * 3600
 MAX_JSON_BODY = 12 * 1024 * 1024  # 12 MB (for docx export with Mermaid PNGs)
 STATIC_OPC_DIR = Path(__file__).resolve().parents[2] / "opc"
@@ -83,6 +85,44 @@ def verify_session(token: str) -> Optional[Dict[str, Any]]:
     if not nick:
         return None
     return {"nickname": nick, "is_admin": bool(data.get("a"))}
+
+
+def _access_code_fingerprint() -> str:
+    return hashlib.sha256(f"tw_v1:{config.ACCESS_CODE}".encode("utf-8")).hexdigest()[:16]
+
+
+def sign_team_wall_session() -> str:
+    payload = {
+        "scope": "team_wall",
+        "fp": _access_code_fingerprint(),
+        "exp": int(time.time()) + SESSION_TTL_SECONDS,
+    }
+    body = _b64url_enc(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    sig = hmac.new(config.SESSION_SECRET.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest()
+    return f"{body}.{_b64url_enc(sig)}"
+
+
+def verify_team_wall_session(token: str) -> bool:
+    if not token or "." not in token:
+        return False
+    parts = token.split(".", 1)
+    if len(parts) != 2:
+        return False
+    body, sig_b64 = parts
+    expected = _b64url_enc(
+        hmac.new(config.SESSION_SECRET.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest()
+    )
+    if not hmac.compare_digest(sig_b64, expected):
+        return False
+    try:
+        data = json.loads(_b64url_dec(body).decode("utf-8"))
+    except Exception:
+        return False
+    if data.get("scope") != "team_wall":
+        return False
+    if int(data.get("exp") or 0) < int(time.time()):
+        return False
+    return hmac.compare_digest(str(data.get("fp") or ""), _access_code_fingerprint())
 
 
 def _sanitize_job_public(job: Dict[str, Any], include_report: bool = False) -> Dict[str, Any]:
@@ -142,7 +182,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             return {
                 "Access-Control-Allow-Origin": origin,
                 "Access-Control-Allow-Credentials": "true",
-                "Access-Control-Allow-Headers": "Content-Type, X-Admin-Secret",
+                "Access-Control-Allow-Headers": "Content-Type, X-Admin-Secret, X-OPC-Access-Code, X-Access-Code, Authorization",
                 "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             }
         return {}
@@ -220,7 +260,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         self._send_json(403, {"ok": False, "error": "仅限讲师/老板管理账号访问"})
         return None
 
-    def _make_set_cookie(self, token: str, clear: bool = False) -> str:
+    def _make_set_cookie(self, token: str, clear: bool = False, cookie_name: str = COOKIE_NAME) -> str:
         is_https = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https" or config.PUBLIC_BASE_URL.startswith("https://")
         # In local HTTP dev on 127.0.0.1, omit Secure so browser accepts cookie
         host = (self.headers.get("Host") or "").lower()
@@ -228,7 +268,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             is_https = False
         max_age = 0 if clear else SESSION_TTL_SECONDS
         parts = [
-            f"{COOKIE_NAME}={'' if clear else token}",
+            f"{cookie_name}={'' if clear else token}",
             "Path=/",
             "HttpOnly",
             "SameSite=Lax",
@@ -237,6 +277,41 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         if is_https:
             parts.append("Secure")
         return "; ".join(parts)
+
+    def _verify_team_wall_auth(self, body: Optional[Dict[str, Any]] = None) -> bool:
+        """Verify camp passcode via HttpOnly signed cookie, header, or POST JSON access_code."""
+        # 1. Dedicated team-wall signed cookie
+        cookie_hdr = self.headers.get("Cookie") or ""
+        if cookie_hdr:
+            c = SimpleCookie()
+            try:
+                c.load(cookie_hdr)
+                if TEAM_WALL_COOKIE_NAME in c and verify_team_wall_session(c[TEAM_WALL_COOKIE_NAME].value):
+                    return True
+            except Exception:
+                pass
+        # 2. Existing /opc/ authenticated session cookie
+        if self._get_session() is not None:
+            return True
+        # 3. Direct access code via header (or POST body)
+        candidates: List[str] = []
+        for hdr in ("X-OPC-Access-Code", "X-Access-Code"):
+            v = (self.headers.get(hdr) or "").strip()
+            if v:
+                candidates.append(v)
+        auth_hdr = (self.headers.get("Authorization") or "").strip()
+        if auth_hdr.lower().startswith("bearer "):
+            tok = auth_hdr[7:].strip()
+            if tok:
+                candidates.append(tok)
+        if isinstance(body, dict):
+            raw_code = body.get("access_code")
+            if isinstance(raw_code, str) and raw_code.strip():
+                candidates.append(raw_code.strip())
+        for cand in candidates:
+            if config.ACCESS_CODE and hmac.compare_digest(cand, config.ACCESS_CODE):
+                return True
+        return False
 
     def _try_serve_local_static(self, path: str) -> bool:
         if not SERVE_STATIC_LOCAL:
@@ -247,9 +322,11 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 self._send_bytes(200, idx.read_bytes(), "text/html; charset=utf-8")
                 return True
         if path.startswith("/opc/"):
-            rel = path[len("/opc/"):].lstrip("/")
+            rel = path[len("/opc/"):].strip("/")
             if ".." not in rel:
                 target = STATIC_OPC_DIR / rel
+                if target.is_dir():
+                    target = target / "index.html"
                 if target.is_file():
                     ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
                     if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
@@ -269,6 +346,10 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+
+        if path in ("/opc/api/team-wall/data", "/opc-api/team-wall/data"):
+            self._handle_team_wall_get_data(qs)
+            return
 
         if path == "/opc-api/health":
             self._send_json(200, {
@@ -507,6 +588,29 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
 
         if path in ("/opc/api/evidence-pack", "/opc-api/evidence-pack"):
             self._handle_evidence_pack()
+            return
+
+        if path in ("/opc/api/team-wall/auth", "/opc-api/team-wall/auth"):
+            self._handle_team_wall_auth()
+            return
+
+        if path in ("/opc/api/team-wall/logout", "/opc-api/team-wall/logout"):
+            self._send_json(
+                200,
+                {"ok": True},
+                extra_headers={
+                    "Set-Cookie": self._make_set_cookie("", clear=True, cookie_name=TEAM_WALL_COOKIE_NAME),
+                    "X-Robots-Tag": "noindex, nofollow",
+                },
+            )
+            return
+
+        if path in ("/opc/api/team-wall/teams", "/opc-api/team-wall/teams"):
+            self._handle_team_wall_create_team()
+            return
+
+        if path in ("/opc/api/team-wall/profile", "/opc-api/team-wall/profile"):
+            self._handle_team_wall_submit_profile()
             return
 
         if path == "/opc-api/auth/logout":
@@ -999,6 +1103,98 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 "服务器处理本次调研请求时出现临时异常，本次不扣除额度，请稍后重试。",
                 quota=safe_quota,
                 stage=stage,
+            )
+
+    def _handle_team_wall_auth(self) -> None:
+        hdrs = {"X-Robots-Tag": "noindex, nofollow"}
+        body, err = self._read_json_body()
+        if err or body is None:
+            self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
+            return
+        raw_code = body.get("access_code")
+        code = raw_code.strip() if isinstance(raw_code, str) else ""
+        if not code or not config.ACCESS_CODE or not hmac.compare_digest(code, config.ACCESS_CODE):
+            self._send_json(
+                401,
+                {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令不正确，请核对实战群公告后重试"},
+                extra_headers=hdrs,
+            )
+            return
+        tok = sign_team_wall_session()
+        hdrs["Set-Cookie"] = self._make_set_cookie(tok, cookie_name=TEAM_WALL_COOKIE_NAME)
+        self._send_json(200, {"ok": True, "authenticated": True}, extra_headers=hdrs)
+
+    def _handle_team_wall_get_data(self, qs: Dict[str, List[str]]) -> None:
+        hdrs = {"X-Robots-Tag": "noindex, nofollow"}
+        if not self._verify_team_wall_auth():
+            self._send_json(
+                401,
+                {"ok": False, "error_code": "UNAUTHORIZED", "error": "请先输入正确的营期口令"},
+                extra_headers=hdrs,
+            )
+            return
+        force = qs.get("refresh", ["0"])[0] in ("1", "true", "TRUE")
+        try:
+            data = team_wall.get_team_wall_data(force_refresh=force)
+            self._send_json(200, {"ok": True, **data}, extra_headers=hdrs)
+        except Exception as exc:
+            print("[%s] [team-wall/data] error=%s" % (db.bj_now(), type(exc).__name__), flush=True)
+            self._send_json(
+                502,
+                {"ok": False, "error_code": "SYNC_FAILED", "error": "飞书实时同步暂时失败，请稍后点「刷新同步」重试"},
+                extra_headers=hdrs,
+            )
+
+    def _handle_team_wall_create_team(self) -> None:
+        hdrs = {"X-Robots-Tag": "noindex, nofollow"}
+        body, err = self._read_json_body()
+        if err or body is None:
+            self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
+            return
+        if not self._verify_team_wall_auth(body):
+            self._send_json(
+                401,
+                {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令未验证或已失效，请重新输入口令"},
+                extra_headers=hdrs,
+            )
+            return
+        try:
+            result = team_wall.create_team(body)
+            self._send_json(200, {"ok": True, **result}, extra_headers=hdrs)
+        except team_wall.TeamWallValidationError as exc:
+            self._send_json(400, {"ok": False, "error_code": "VALIDATION_ERROR", "error": str(exc)}, extra_headers=hdrs)
+        except Exception as exc:
+            print("[%s] [team-wall/teams] error=%s" % (db.bj_now(), type(exc).__name__), flush=True)
+            self._send_json(
+                502,
+                {"ok": False, "error_code": "WRITE_FAILED", "error": "写入飞书招募表失败，请稍后重试"},
+                extra_headers=hdrs,
+            )
+
+    def _handle_team_wall_submit_profile(self) -> None:
+        hdrs = {"X-Robots-Tag": "noindex, nofollow"}
+        body, err = self._read_json_body()
+        if err or body is None:
+            self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
+            return
+        if not self._verify_team_wall_auth(body):
+            self._send_json(
+                401,
+                {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令未验证或已失效，请重新输入口令"},
+                extra_headers=hdrs,
+            )
+            return
+        try:
+            result = team_wall.submit_profile(body)
+            self._send_json(200, {"ok": True, **result}, extra_headers=hdrs)
+        except team_wall.TeamWallValidationError as exc:
+            self._send_json(400, {"ok": False, "error_code": "VALIDATION_ERROR", "error": str(exc)}, extra_headers=hdrs)
+        except Exception as exc:
+            print("[%s] [team-wall/profile] error=%s" % (db.bj_now(), type(exc).__name__), flush=True)
+            self._send_json(
+                502,
+                {"ok": False, "error_code": "WRITE_FAILED", "error": "写入飞书简介补充表失败，请稍后重试"},
+                extra_headers=hdrs,
             )
 
     def _handle_docx_export(self, job_id: str, mermaid_pngs: list) -> None:

@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>OPC 0～1 实战营 · 自由组队（船员信息墙 + 组队招募大厅）</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border-soft: #eef2f7;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --radius: 15px;
+    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 4px 14px rgba(15,23,42,0.03);
+    --shadow-hover: 0 10px 26px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .hidden { display: none !important; }
+
+  /* Passcode Gate */
+  .gate-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: radial-gradient(circle at top right, #eff6ff 0%, #f5f7fb 52%);
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 24px 24px;
+    box-shadow: 0 14px 40px rgba(15,23,42,0.08);
+  }
+  .gate-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .gate-title {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+  .gate-desc {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.6;
+  }
+  .gate-rules {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .gate-rules strong { color: #0f172a; }
+  .gate-form { display: flex; flex-direction: column; gap: 11px; }
+  .gate-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .gate-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+  .gate-submit {
+    appearance: none;
+    border: none;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  .gate-submit:hover:not(:disabled) { background: #1e293b; }
+  .gate-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .alert-error {
+    background: var(--danger-soft);
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  /* Loading Skeleton */
+  .loading-wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #475569;
+    font-size: 13.5px;
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Unified Sticky Top Navigation */
+  .topnav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(15,23,42,0.04);
+  }
+  .topnav {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topnav-row1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+
+  .nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .action-btn {
+    appearance: none;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .action-btn:hover:not(:disabled) { border-color: #93c5fd; color: #1d4ed8; background: #f8fafc; }
+  .action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .action-btn.primary { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .action-btn.primary:hover:not(:disabled) { background: #1e293b; border-color: #1e293b; color: #fff; }
+  .action-btn.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .action-btn.blue:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
+  .page-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 2px;
+  }
+  .page-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .page-tab:hover { color: #0f172a; }
+  .page-tab.active { color: #0f172a; }
+  .page-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: #2563eb;
+  }
+  .tab-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .page-tab.active .tab-badge { background: #eff6ff; color: #1d4ed8; }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 18px 84px;
+  }
+
+  /* Notice Strips */
+  .notice-bar {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .notice-bar.hall-notice {
+    border-color: #cbd5e1;
+    border-left-color: #0f172a;
+    background: #f8fafc;
+  }
+  .notice-bar strong { color: #0f172a; }
+  .notice-sub { font-size: 11.8px; color: #64748b; }
+
+  /* Compact KPI strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.02);
+  }
+  .kpi-num { font-size: 20px; font-weight: 800; line-height: 1.2; color: #0f172a; }
+  .kpi-num.green { color: #059669; }
+  .kpi-num.blue { color: #2563eb; }
+  .kpi-num.amber { color: #d97706; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Multi-dimensional Cross-Filter Panel */
+  .filter-panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.03);
+  }
+  .filter-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .search-wrap { flex: 1 1 230px; max-width: 390px; position: relative; min-width: 0; }
+  .search-input {
+    width: 100%;
+    padding: 7px 12px 7px 32px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    outline: none;
+    background: #f8fafc;
+    color: var(--ink);
+  }
+  .search-input:focus { border-color: var(--primary); background: #fff; }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12.5px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .hit-badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hit-badge span { color: #1d4ed8; }
+  .btn-ghost {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #334155;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; color: #0f172a; }
+  .btn-ghost:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-ghost.active-toggle { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-clear { border-color: #fecaca; color: #b91c1c; background: #fef2f2; }
+  .btn-clear:hover:not(:disabled) { border-color: #f87171; background: #fee2e2; }
+
+  .filter-matrix { display: flex; flex-direction: column; gap: 8px; padding-top: 11px; }
+  .filter-matrix.collapsed { display: none; }
+  .f-row { display: grid; grid-template-columns: 84px 1fr; align-items: flex-start; gap: 8px; }
+  .f-label { font-size: 12px; font-weight: 700; color: #475569; padding-top: 4px; white-space: nowrap; }
+  .f-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .f-chip {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.13s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .f-chip:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+  .f-chip.selected { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .f-chip .c-num { font-size: 11px; opacity: 0.66; font-variant-numeric: tabular-nums; }
+  .f-chip.selected .c-num { opacity: 0.88; }
+
+  .active-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 12px;
+    color: #64748b;
+  }
+  .active-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .active-tag button {
+    appearance: none;
+    border: none;
+    background: none;
+    color: #1d4ed8;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 1px;
+  }
+
+  /* Grouping & Sort View Bar */
+  .group-bar {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 13px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .group-bar-left, .sort-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-bar-label { font-size: 12px; font-weight: 700; color: #64748b; margin-right: 2px; }
+  .g-tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #334155;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .g-tab:hover { border-color: #93c5fd; color: #1d4ed8; }
+  .g-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .sort-select {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+  .sort-select:focus { border-color: #2563eb; background: #fff; }
+
+  /* Sections & Responsive Grid */
+  .group-section { margin-bottom: 24px; }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 11px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .group-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .group-title { margin: 0; font-size: 15.5px; font-weight: 700; color: #0f172a; }
+  .group-count {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    background: #e2e8f0;
+    padding: 1px 8px;
+    border-radius: 999px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 13px;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+  }
+
+  /* Crew Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #cbd5e1; }
+  .card.is-undecided { background: linear-gradient(180deg, #fafbfd 0%, #ffffff 42%); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .crew-name { font-size: 16px; font-weight: 700; color: #0f172a; word-break: break-word; }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-decided { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .status-undecided { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 2.5px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    line-height: 1.35;
+  }
+  .pill-aud-ToB { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; font-weight: 600; }
+  .pill-aud-ToC { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; font-weight: 600; }
+  .pill-model { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+  .pill-low { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+
+  .pill-goal-成就影响 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .pill-goal-作品资产 { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+  .pill-goal-专业深耕 { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+  .pill-goal-务实创收 { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+  .pill-goal-自由体验 { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .pill-goal-待补充 { background: #f3f4f6; color: #9ca3af; border-color: #e5e7eb; }
+
+  .pill-exact { background: #fefce8; color: #854d0e; border-color: #fde047; font-weight: 600; }
+  .pill-exact-empty { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; }
+
+  .info-blocks { display: flex; flex-direction: column; gap: 7px; }
+  .info-block {
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .info-block.dir-block { background: #fbfdff; border-color: #dbeafe; }
+  .info-block.bio-block { background: #f0fdf4; border-color: #bbf7d0; }
+  .info-block.need-block { background: #fffbeb; border-color: #fde68a; }
+  .info-label { font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
+  .info-block.dir-block .info-label { color: #1d4ed8; }
+  .info-block.bio-block .info-label { color: #047857; }
+  .info-block.need-block .info-label { color: #b45309; }
+  .info-text { margin: 0; font-size: 12.8px; color: #1e293b; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .empty-placeholder { font-size: 12.5px; color: #94a3b8; margin: 2px 0 0; }
+
+  .card-foot {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px dashed #eef2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .mtime-note {
+    font-size: 11px;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .copy-nick-btn {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11.8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .copy-nick-btn:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+
+  /* Team Card (Tab 2) */
+  .team-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .team-card.is-full { background: #f8fafc; border-color: #e2e8f0; opacity: 0.88; }
+  .team-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .team-title-area { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .team-name { margin: 0; font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.3; word-break: break-word; }
+  .team-card.is-full .team-name { color: #475569; }
+
+  .recruit-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .recruit-open { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+  .recruit-full { background: #e2e8f0; color: #64748b; border: 1px solid #cbd5e1; }
+
+  .charter-grid { display: flex; flex-direction: column; gap: 7px; }
+  .charter-item {
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12.6px;
+    color: #1e293b;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .charter-item.pitch { background: #fbfdff; border-color: #dbeafe; }
+  .charter-label { font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 2px; }
+  .charter-item.pitch .charter-label { color: #1d4ed8; }
+
+  .roster-section { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+  .roster-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .progress-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: #10b981; }
+  .team-card.is-full .progress-fill { background: #94a3b8; }
+
+  .member-list { display: flex; flex-direction: column; gap: 7px; }
+  .member-profile {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .member-profile.is-captain { border-color: #bfdbfe; background: #f8fbff; }
+  .mp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .role-badge { font-size: 10.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 999px; }
+  .role-captain { background: #2563eb; color: #fff; }
+  .role-member { background: #e2e8f0; color: #334155; }
+  .mp-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+  .mp-line { font-size: 12px; color: #334155; line-height: 1.48; word-break: break-word; }
+  .mp-line strong { color: #64748b; font-weight: 600; }
+  .slot-row {
+    border: 1px dashed #6ee7b7;
+    background: #f0fdf4;
+    color: #047857;
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .team-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .team-foot-meta { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #64748b; }
+  .apply-btn {
+    appearance: none;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease;
+    white-space: nowrap;
+  }
+  .apply-btn:hover { background: #1d4ed8; }
+  .apply-btn:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+
+  /* Captain Maintenance Helper Card */
+  .helper-card {
+    margin-top: 24px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px 18px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+  }
+  .helper-card summary {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .helper-card summary::-webkit-details-marker { display: none; }
+  .helper-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 12.6px;
+    color: #334155;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .helper-body ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  /* Modals & Forms */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15,23,42,0.52);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 600px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 20px 54px rgba(15,23,42,0.25);
+    border: 1px solid var(--border);
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .modal-title { margin: 0; font-size: 17px; font-weight: 800; color: #0f172a; }
+  .modal-close {
+    appearance: none;
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: #e2e8f0; color: #0f172a; }
+
+  .form-helper-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #475569;
+  }
+  .form-grid { display: flex; flex-direction: column; gap: 11px; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 12.2px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .field label .req { color: #dc2626; margin-left: 2px; }
+  .field label .hint-inline { font-weight: 500; font-size: 11px; color: #64748b; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0f172a;
+    background: #fff;
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+  .field-example { font-size: 11.3px; color: #64748b; line-height: 1.45; }
+  .linked-preview {
+    font-size: 11.8px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+  .char-over { color: #dc2626 !important; font-weight: 700; }
+
+  .modal-captain-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+    padding: 10px 13px;
+    margin-bottom: 12px;
+  }
+  .modal-steps {
+    margin: 12px 0 0;
+    padding: 0 0 0 18px;
+    font-size: 13px;
+    color: #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .modal-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #eef2f7;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 100;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(15,23,42,0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .empty-state {
+    text-align: center;
+    padding: 46px 20px;
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 15px;
+    color: #475569;
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .empty-state-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0; }
+  .empty-state-sub { font-size: 13px; color: #64748b; margin: 0; max-width: 460px; line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    .topnav { padding: 10px 12px 0; }
+    .page { padding: 14px 12px 72px; }
+    .f-row { grid-template-columns: 1fr; gap: 4px; }
+    .f-label { padding-top: 0; }
+    .card-grid, .team-grid { grid-template-columns: 1fr; }
+    .form-row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Initial Loading -->
+<div id="view-loading" class="loading-wrap">
+  <div class="spinner"></div>
+  <div>正在校验通行状态并加载自由组队数据…</div>
+</div>
+
+<!-- Passcode Gate (shown whenever unauthenticated / 401) -->
+<section id="view-gate" class="gate-wrap hidden" aria-label="营期口令门禁">
+  <div class="gate-card">
+    <div class="gate-eyebrow">OPC 0～1 孵化实战营 · 内部船员入口</div>
+    <h1 class="gate-title">自由组队 · 船员信息墙 &amp; 招募大厅</h1>
+    <p class="gate-desc">
+      本页仅面向实战营在册船员开放，请输入微信实战大群公告中的<strong>营期通行口令</strong>解锁查看与组队。
+    </p>
+    <div class="gate-rules">
+      <strong>交付边界公约提示：</strong>自由组队小群仅用于晒作业进展与互相提问题；正式通关作业统一回大群提交，官方不进小群托管。
+    </div>
+    <form id="gate-form" class="gate-form" novalidate>
+      <label for="gate-code" style="font-size:12.5px;font-weight:700;color:#1e293b;">营期口令</label>
+      <input
+        id="gate-code"
+        class="gate-input"
+        type="password"
+        placeholder="请输入实战群公告中的营期口令"
+        autocomplete="current-password"
+        required
+      />
+      <div id="gate-error" class="alert-error hidden" role="alert"></div>
+      <button id="gate-submit" class="gate-submit" type="submit">解锁进入自由组队页</button>
+    </form>
+  </div>
+</section>
+
+<!-- Main App Shell (strictly hidden until passcode verified) -->
+<div id="app-shell" class="hidden">
+  <div class="topnav-wrap" id="unified-topnav">
+    <div class="topnav">
+      <div class="topnav-row1">
+        <div class="brand">
+          <h1 class="brand-title">OPC 0～1 实战营 · 自由组队</h1>
+          <span class="sync-pill" id="sync-status-pill"><span class="sync-dot"></span><span id="sync-status-text">飞书双库实时同步</span></span>
+        </div>
+        <div class="nav-actions" id="nav-actions">
+          <button type="button" class="action-btn" id="btn-refresh-data" title="跳过缓存强制从飞书拉取最新数据">🔄 刷新同步</button>
+          <button type="button" class="action-btn primary" id="btn-open-profile">✏️ 补充 / 更新我的简介</button>
+          <button type="button" class="action-btn blue hidden" id="btn-open-create">+ 创建新队伍</button>
+          <a
+            id="link-feishu-manage"
+            class="action-btn hidden"
+            href="https://scn56ft587i4.feishu.cn/base/Kx2Jbyze0aOP1qs8XPgcgwT0nhg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >队长加人 / 改满员（去飞书表）↗</a>
+        </div>
+      </div>
+      <nav class="page-tabs" id="primary-tabs" aria-label="主页面切换">
+        <button type="button" class="page-tab active" data-page="crew">船员信息墙 <span class="tab-badge" id="crew-tab-badge">0</span></button>
+        <button type="button" class="page-tab" data-page="hall">组队招募大厅 <span class="tab-badge" id="hall-tab-badge">0 队</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- ==================== TAB 1: 船员信息墙 ==================== -->
+    <section id="view-crew">
+      <div class="notice-bar" id="crew-notice">
+        <span><strong>实时同步与分组说明：</strong>方向与商业模式只读对齐《船员总表》公开字段；点击右上角「补充 / 更新我的简介」即可随时追加个人背景与想找队友，提交后立即生效。</span>
+        <span class="notice-sub">默认按「已定方向优先 → 已填核心能力优先 → 方向确认时间排序」展示。公约提醒：官方不进小群托管，正式作业统一回大群提交。</span>
+      </div>
+
+      <div class="kpi-strip" id="crew-kpis">
+        <div class="kpi"><div class="kpi-num" id="kpi-crew-total">0</div><div class="kpi-label">公开墙船员</div></div>
+        <div class="kpi"><div class="kpi-num green" id="kpi-crew-decided">0</div><div class="kpi-label">已定方向（交齐模块 3）</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpi-crew-undecided">0</div><div class="kpi-label">尚未定方向</div></div>
+        <div class="kpi"><div class="kpi-num blue" id="kpi-crew-cap">0</div><div class="kpi-label">已填核心能力（模块 2）</div></div>
+        <div class="kpi"><div class="kpi-num amber" id="kpi-crew-aud">0 / 0</div><div class="kpi-label">ToB / ToC（已定方向）</div></div>
+      </div>
+
+      <div class="filter-panel" id="crew-filter-panel">
+        <div class="filter-top-row">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="crew-search" class="search-input" placeholder="搜索群昵称、核心能力、第1关方向或个人简介..." />
+          </div>
+          <div class="top-actions">
+            <div class="hit-badge">当前命中 <span id="crew-hit-count">0</span> / <span id="crew-total-count">0</span> 人</div>
+            <button type="button" class="btn-ghost" id="btn-crew-cap">仅看有核心能力 (0)</button>
+            <button type="button" class="btn-ghost" id="btn-crew-collapse">收起筛选</button>
+            <button type="button" class="btn-ghost btn-clear" id="btn-crew-clear" disabled>清空筛选</button>
+          </div>
+        </div>
+
+        <div class="filter-matrix" id="crew-filter-matrix">
+          <div class="f-row"><div class="f-label">方向状态</div><div class="f-chips" id="crew-chips-dirStatus"></div></div>
+          <div class="f-row"><div class="f-label">面向客群</div><div class="f-chips" id="crew-chips-audience"></div></div>
+          <div class="f-row"><div class="f-label">商业模式类型</div><div class="f-chips" id="crew-chips-model"></div></div>
+          <div class="f-row"><div class="f-label">目标</div><div class="f-chips" id="crew-chips-goal"></div></div>
+          <div class="f-row"><div class="f-label">预期下限</div><div class="f-chips" id="crew-chips-low"></div></div>
+          <div class="f-row"><div class="f-label">预期上限</div><div class="f-chips" id="crew-chips-high"></div></div>
+        </div>
+
+        <div class="active-strip hidden" id="crew-active-strip"></div>
+      </div>
+
+      <div class="group-bar" id="crew-group-bar">
+        <div class="group-bar-left">
+          <span class="group-bar-label">视图分组：</span>
+          <button type="button" class="g-tab active" data-mode="all">平铺全部</button>
+          <button type="button" class="g-tab" data-mode="dirStatus">按方向状态</button>
+          <button type="button" class="g-tab" data-mode="audience">按面向客群</button>
+          <button type="button" class="g-tab" data-mode="model">按商业模式类型</button>
+          <button type="button" class="g-tab" data-mode="goal">按目标</button>
+          <button type="button" class="g-tab" data-mode="low">按预期下限</button>
+          <button type="button" class="g-tab" data-mode="high">按预期上限</button>
+        </div>
+        <div class="sort-wrap">
+          <span class="group-bar-label">排序：</span>
+          <select id="crew-sort" class="sort-select" aria-label="船员排序方式">
+            <option value="dir_newest" selected>默认：已定方向优先 · 确认时间最新在前</option>
+            <option value="dir_oldest">已定方向优先 · 确认时间最早在前</option>
+            <option value="time_newest">全部按方向确认时间（最新在前）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="crew-wall-container"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 组队招募大厅 ==================== -->
+    <section id="view-hall" class="hidden">
+      <div class="notice-bar hall-notice" id="hall-notice">
+        <span><strong>组队公约与同步机制：</strong>点「+ 创建新队伍」将直接写入独立飞书《自由组队招募表》实时同步；小群只晒作业与互提问题，正式作业统一回大群提交，官方不进小群托管。</span>
+        <span class="notice-sub">队长确认新队员入队或满员封队时，请点击右上角「队长加人 / 改满员（去飞书表）」追加成员昵称或切换招募状态，本页将自动联表带出每位队员的能力与商业模式。</span>
+      </div>
+
+      <div class="kpi-strip" id="hall-kpis">
+        <div class="kpi"><div class="kpi-num" id="kpi-team-total">0</div><div class="kpi-label">大厅队伍总数</div></div>
+        <div class="kpi"><div class="kpi-num green" id="kpi-team-open">0</div><div class="kpi-label">招募中（可申请）</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpi-team-full">0</div><div class="kpi-label">已满员</div></div>
+        <div class="kpi"><div class="kpi-num blue">3–4 人</div><div class="kpi-label">建议每队规模（上限 5 人）</div></div>
+      </div>
+
+      <div class="filter-panel" id="hall-filter-panel">
+        <div class="filter-top-row">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="hall-search" class="search-input" placeholder="搜索队名、队伍目的、队长/队员能力或商业模式..." />
+          </div>
+          <div class="top-actions">
+            <div class="hit-badge">当前命中 <span id="hall-hit-count">0</span> / <span id="hall-total-count">0</span> 队</div>
+            <button type="button" class="action-btn blue" id="btn-hall-create-inline">+ 创建新队伍</button>
+            <button type="button" class="btn-ghost btn-clear" id="btn-hall-clear" disabled>清空筛选</button>
+          </div>
+        </div>
+
+        <div class="filter-matrix" id="hall-filter-matrix">
+          <div class="f-row"><div class="f-label">招募状态</div><div class="f-chips" id="hall-chips-status"></div></div>
+          <div class="f-row"><div class="f-label">面向客群</div><div class="f-chips" id="hall-chips-audience"></div></div>
+          <div class="f-row"><div class="f-label">商业模式类型</div><div class="f-chips" id="hall-chips-model"></div></div>
+          <div class="f-row"><div class="f-label">预期偏好</div><div class="f-chips" id="hall-chips-low"></div></div>
+        </div>
+
+        <div class="active-strip hidden" id="hall-active-strip"></div>
+      </div>
+
+      <div id="hall-container"></div>
+
+      <details class="helper-card">
+        <summary>
+          <span>队长如何维护队伍？（加已确认成员 / 切换「已满员」）</span>
+          <span style="font-size:12px;font-weight:500;color:#64748b;">点击展开 / 收起</span>
+        </summary>
+        <div class="helper-body">
+          <ol>
+            <li>点击右侧按钮打开独立飞书《自由组队招募表》，找到你创建的队伍行。</li>
+            <li>在「已确认成员昵称」列用逗号、顿号或换行追加队员的微信群昵称，系统自动从《船员信息墙》关联带出队员的客群、商业模式、预期、核心能力与第 1 关方向。</li>
+            <li>满员后把「招募状态」切为「已满员」，回到本页点「🔄 刷新同步」即可即时更新。</li>
+          </ol>
+          <a
+            id="link-feishu-manage-bottom"
+            class="action-btn primary"
+            href="https://scn56ft587i4.feishu.cn/base/Kx2Jbyze0aOP1qs8XPgcgwT0nhg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >打开飞书《自由组队招募表》↗</a>
+        </div>
+      </details>
+    </section>
+
+  </div>
+</div>
+
+<!-- Reusable Modal -->
+<div class="modal-backdrop hidden" id="app-modal" role="dialog" aria-modal="true">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title" id="modal-title"></h3>
+      <button type="button" class="modal-close" id="modal-close" aria-label="关闭">×</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- Datalist of public wall crew nicknames -->
+<datalist id="crew-nick-datalist"></datalist>
+
+<!-- Toast -->
+<div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const API_BASE = '/opc/api/team-wall';
+  const DEFAULT_FEISHU_TEAM_URL = 'https://scn56ft587i4.feishu.cn/base/Kx2Jbyze0aOP1qs8XPgcgwT0nhg';
+
+  let CREW_DATA = [];
+  let CREW_BY_NAME = {};
+  let TEAM_DATA = [];
+  let FEISHU_TEAM_BASE_URL = DEFAULT_FEISHU_TEAM_URL;
+  let SYNCED_AT = '';
+
+  const CREW_DIMS = [
+    { key: 'dirStatus', label: '方向状态', values: ['已定方向', '尚未定方向'] },
+    { key: 'audience', label: '面向客群', values: ['ToB', 'ToC'] },
+    { key: 'model', label: '商业模式类型', values: ['咨询诊断与定制服务', '课程社群与知识产品', 'AI工具与工作流产品', '内容IP与流量变现', '消费体验与实体零售'] },
+    { key: 'goal', label: '目标', values: ['成就影响', '作品资产', '专业深耕', '务实创收', '自由体验', '待补充'] },
+    { key: 'low', label: '预期下限', values: ['1–2档(副业/个体)', '3–4档(小成/工作室)', '5档+(团队化)', '待补充'] },
+    { key: 'high', label: '预期上限', values: ['1–2档', '3–4档', '5档+', '待补充'] },
+  ];
+
+  const HALL_DIMS = [
+    { key: 'status', label: '招募状态', values: ['招募中', '已满员'] },
+    { key: 'audience', label: '面向客群', values: ['ToB', 'ToC'] },
+    { key: 'model', label: '商业模式类型', values: ['咨询诊断与定制服务', '课程社群与知识产品', 'AI工具与工作流产品', '内容IP与流量变现', '消费体验与实体零售'] },
+    { key: 'low', label: '预期偏好', values: ['1–2档(副业/个体)', '3–4档(小成/工作室)', '5档+(团队化)', '不限'] },
+  ];
+
+  const ORDERS = {
+    dirStatus: ['已定方向', '尚未定方向'],
+    audience: ['ToB', 'ToC', '尚未定方向'],
+    model: ['咨询诊断与定制服务', '课程社群与知识产品', 'AI工具与工作流产品', '内容IP与流量变现', '消费体验与实体零售', '尚未定方向'],
+    goal: ['成就影响', '作品资产', '专业深耕', '务实创收', '自由体验', '待补充'],
+    low: ['1–2档(副业/个体)', '3–4档(小成/工作室)', '5档+(团队化)', '待补充'],
+    high: ['1–2档', '3–4档', '5档+', '待补充'],
+  };
+
+  const DOT_COLORS = {
+    '已定方向': '#059669',
+    '尚未定方向': '#94a3b8',
+    'ToB': '#4338ca',
+    'ToC': '#059669',
+    '咨询诊断与定制服务': '#2563eb',
+    '课程社群与知识产品': '#d97706',
+    'AI工具与工作流产品': '#7c3aed',
+    '内容IP与流量变现': '#db2777',
+    '消费体验与实体零售': '#059669',
+    '成就影响': '#2563eb',
+    '作品资产': '#7c3aed',
+    '专业深耕': '#0891b2',
+    '务实创收': '#ea580c',
+    '自由体验': '#059669',
+    '待补充': '#94a3b8',
+    '1–2档(副业/个体)': '#10b981',
+    '3–4档(小成/工作室)': '#3b82f6',
+    '5档+(团队化)': '#7c3aed',
+    '1–2档': '#10b981',
+    '3–4档': '#3b82f6',
+    '5档+': '#7c3aed',
+  };
+
+  let activePage = 'crew';
+  let crewGroupMode = 'all';
+  let crewSortMode = 'dir_newest';
+  let crewOnlyCap = false;
+
+  const crewSel = { dirStatus: new Set(), audience: new Set(), model: new Set(), goal: new Set(), low: new Set(), high: new Set() };
+  const hallSel = { status: new Set(), audience: new Set(), model: new Set(), low: new Set() };
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('app-toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg), () => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast(successMsg);
+  }
+
+  function parseConfirmTs(str) {
+    const s = String(str || '').trim();
+    if (!s) return 0;
+    const normalized = s.replace(/\//g, '-').replace(' ', 'T');
+    const t = Date.parse(normalized);
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  function formatShortTime(str) {
+    const s = String(str || '').trim();
+    if (!s) return '';
+    // e.g. "2026-12-19 12:45" -> "12-19 12:45"
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(5, 16);
+    return s;
+  }
+
+  function normalizeCrewRecord(raw, idx) {
+    const name = String(raw['微信名（群昵称）'] || '').trim();
+    const dirStatus = String(raw['方向状态'] || '').trim() || '尚未定方向';
+    const audience = String(raw['面向客群'] || '').trim();
+    const model = String(raw['商业模式类型'] || '').trim();
+    const goal = String(raw['目标'] || '').trim() || '待补充';
+    const low = String(raw['预期下限'] || '').trim() || '待补充';
+    const high = String(raw['预期上限'] || '').trim() || '待补充';
+    const exact = String(raw['精确预期'] || '').trim() || '待补充';
+    const coreCap = String(raw['核心能力'] || '').trim();
+    const dir1 = String(raw['第1关选定方向'] || '').trim();
+    const confirmTime = String(raw['方向确认时间'] || '').trim();
+    const bio = String(raw['个人背景与能提供'] || '').trim();
+    const need = String(raw['目前卡点与想找队友'] || '').trim();
+
+    let tier = 0;
+    if (dirStatus === '已定方向' || dir1) tier = 3;
+    else if (coreCap) tier = 2;
+    else if (goal !== '待补充' || low !== '待补充' || exact !== '待补充') tier = 1;
+
+    return {
+      idx,
+      name,
+      dirStatus,
+      audience,
+      model,
+      goal,
+      low,
+      high,
+      exact,
+      coreCap,
+      dir1,
+      confirmTime,
+      confirmTs: parseConfirmTs(confirmTime),
+      confirmText: formatShortTime(confirmTime),
+      bio,
+      need,
+      tier,
+    };
+  }
+
+  function normalizeTeamRecord(raw, idx) {
+    const members = Array.isArray(raw.members)
+      ? raw.members.map(m => ({
+          role: String(m.role || '队员'),
+          name: String(m.name || '').trim(),
+          matched: Boolean(m.matched),
+          audience: String(m['面向客群'] || '').trim(),
+          model: String(m['商业模式类型'] || '').trim(),
+          exact: String(m['精确预期'] || '').trim(),
+          coreCap: String(m['核心能力'] || '').trim(),
+          dir1: String(m['第1关选定方向'] || '').trim(),
+        }))
+      : [];
+
+    const sizeNum = Number(raw['目标人数']) || 4;
+    return {
+      id: String(raw.record_id || ('team-' + idx)),
+      name: String(raw['队名'] || '').trim(),
+      captain: String(raw['队长微信群昵称'] || '').trim(),
+      audience: String(raw['面向客群'] || '').trim(),
+      model: String(raw['商业模式类型'] || '').trim(),
+      low: String(raw['预期偏好'] || '').trim(),
+      targetSize: sizeNum,
+      purpose: String(raw['队伍目的'] || '').trim(),
+      mechanism: String(raw['队伍机制'] || '').trim(),
+      preference: String(raw['招募船员偏好'] || '').trim(),
+      pitch: String(raw['招募正文'] || '').trim(),
+      confirmedRaw: String(raw['已确认成员昵称'] || '').trim(),
+      status: String(raw['招募状态'] || '招募中').trim() === '已满员' ? '已满员' : '招募中',
+      createdAt: String(raw['创建时间'] || '').trim(),
+      createdTs: parseConfirmTs(raw['创建时间']),
+      members,
+    };
+  }
+
+  async function apiFetch(path, opts = {}) {
+    const res = await fetch(API_BASE + path, {
+      credentials: 'include',
+      cache: 'no-store',
+      headers: {
+        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(opts.headers || {}),
+      },
+      ...opts,
+    });
+    const text = await res.text();
+    let data = {};
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { ok: false, error: text || `HTTP ${res.status}` };
+    }
+    data._status = res.status;
+    return data;
+  }
+
+  function showGate(errMsg) {
+    $('view-loading').classList.add('hidden');
+    $('app-shell').classList.add('hidden');
+    $('view-gate').classList.remove('hidden');
+    closeModal();
+    const errEl = $('gate-error');
+    if (errMsg) {
+      errEl.textContent = errMsg;
+      errEl.classList.remove('hidden');
+    } else {
+      errEl.classList.add('hidden');
+    }
+    setTimeout(() => $('gate-code').focus(), 30);
+  }
+
+  function showApp() {
+    $('view-loading').classList.add('hidden');
+    $('view-gate').classList.add('hidden');
+    $('app-shell').classList.remove('hidden');
+  }
+
+  function hydratePayload(data) {
+    const rawCrew = Array.isArray(data.crew) ? data.crew : [];
+    const rawTeams = Array.isArray(data.teams) ? data.teams : [];
+    CREW_DATA = rawCrew.map(normalizeCrewRecord);
+    CREW_BY_NAME = {};
+    CREW_DATA.forEach(c => {
+      if (c.name) {
+        CREW_BY_NAME[c.name] = c;
+        CREW_BY_NAME[c.name.toLowerCase()] = c;
+      }
+    });
+    TEAM_DATA = rawTeams.map(normalizeTeamRecord);
+    FEISHU_TEAM_BASE_URL = data.feishu_team_base_url || DEFAULT_FEISHU_TEAM_URL;
+    SYNCED_AT = data.synced_at || '';
+
+    $('link-feishu-manage').href = FEISHU_TEAM_BASE_URL;
+    $('link-feishu-manage-bottom').href = FEISHU_TEAM_BASE_URL;
+    $('sync-status-text').textContent = SYNCED_AT
+      ? `飞书双库实时同步 · ${SYNCED_AT.slice(11, 19)}`
+      : '飞书双库实时同步';
+
+    $('crew-nick-datalist').innerHTML = CREW_DATA
+      .map(c => `<option value="${esc(c.name)}">${esc(c.dirStatus)}${c.audience ? ' · ' + esc(c.audience) : ''}${c.model ? ' · ' + esc(c.model) : ''}</option>`)
+      .join('');
+
+    updateCrewKpis();
+    renderCrew();
+    renderHall();
+  }
+
+  async function loadTeamWallData(forceRefresh = false, silent = false) {
+    const refreshBtn = $('btn-refresh-data');
+    if (refreshBtn) {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '⏳ 同步中…';
+    }
+    try {
+      const data = await apiFetch('/data' + (forceRefresh ? '?refresh=1' : ''));
+      if (data._status === 401 || data._status === 403) {
+        showGate('');
+        return false;
+      }
+      if (!data.ok) {
+        showApp();
+        showToast(data.error || '拉取飞书数据失败，请点击刷新重试');
+        return false;
+      }
+      hydratePayload(data);
+      showApp();
+      if (forceRefresh && !silent) {
+        showToast(`已从飞书刷新最新数据（${CREW_DATA.length} 位船员 · ${TEAM_DATA.length} 支队伍）`);
+      }
+      return true;
+    } catch {
+      showApp();
+      showToast('网络请求异常，请稍后重试');
+      return false;
+    } finally {
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '🔄 刷新同步';
+      }
+    }
+  }
+
+  /* ---------- Passcode Gate Submit ---------- */
+  $('gate-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $('gate-code');
+    const code = input.value.trim();
+    const errEl = $('gate-error');
+    const btn = $('gate-submit');
+    if (!code) {
+      errEl.textContent = '请输入营期口令';
+      errEl.classList.remove('hidden');
+      input.focus();
+      return;
+    }
+    errEl.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '校验中…';
+    try {
+      const res = await apiFetch('/auth', {
+        method: 'POST',
+        body: JSON.stringify({ access_code: code }),
+      });
+      if (!res.ok) {
+        errEl.textContent = res.error || '营期口令不正确，请核对实战群公告后重试';
+        errEl.classList.remove('hidden');
+        input.select();
+        return;
+      }
+      input.value = '';
+      await loadTeamWallData(false, true);
+    } catch {
+      errEl.textContent = '网络异常，无法校验口令，请稍后重试';
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '解锁进入自由组队页';
+    }
+  });
+
+  /* ---------- Modal Infrastructure ---------- */
+  function openModal(title, bodyHtml, footHtml) {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = bodyHtml;
+    $('modal-foot').innerHTML = footHtml || '<button type="button" class="btn-ghost" data-close-modal="1">关闭</button>';
+    $('app-modal').classList.remove('hidden');
+    $('modal-foot').querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', closeModal);
+    });
+  }
+
+  function closeModal() {
+    $('app-modal').classList.add('hidden');
+  }
+
+  $('modal-close').addEventListener('click', closeModal);
+  $('app-modal').addEventListener('click', e => { if (e.target.id === 'app-modal') closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ---------- Page Tab Switching ---------- */
+  function switchPage(page) {
+    activePage = page;
+    document.querySelectorAll('.page-tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+    $('view-crew').classList.toggle('hidden', page !== 'crew');
+    $('view-hall').classList.toggle('hidden', page !== 'hall');
+
+    $('btn-open-profile').classList.toggle('hidden', page !== 'crew');
+    $('btn-open-create').classList.toggle('hidden', page !== 'hall');
+    $('link-feishu-manage').classList.toggle('hidden', page !== 'hall');
+  }
+
+  document.querySelectorAll('.page-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchPage(btn.dataset.page));
+  });
+
+  $('btn-refresh-data').addEventListener('click', () => loadTeamWallData(true, false));
+
+  /* ==================== TAB 1: 船员信息墙 ==================== */
+  function updateCrewKpis() {
+    const total = CREW_DATA.length;
+    const decidedList = CREW_DATA.filter(c => c.dirStatus === '已定方向');
+    const undecided = total - decidedList.length;
+    const capCnt = CREW_DATA.filter(c => Boolean(c.coreCap)).length;
+    const tobCnt = decidedList.filter(c => c.audience === 'ToB').length;
+    const tocCnt = decidedList.filter(c => c.audience === 'ToC').length;
+
+    $('crew-tab-badge').textContent = String(total);
+    $('kpi-crew-total').textContent = String(total);
+    $('kpi-crew-decided').textContent = String(decidedList.length);
+    $('kpi-crew-undecided').textContent = String(undecided);
+    $('kpi-crew-cap').textContent = String(capCnt);
+    $('kpi-crew-aud').textContent = `${tobCnt} / ${tocCnt}`;
+    $('crew-total-count').textContent = String(total);
+    $('btn-crew-cap').textContent = `仅看有核心能力 (${capCnt})`;
+  }
+
+  function sortCrewList(list) {
+    return [...list].sort((a, b) => {
+      if (crewSortMode === 'time_newest') {
+        return (b.confirmTs - a.confirmTs) || (b.tier - a.tier) || (a.idx - b.idx);
+      }
+      if (b.tier !== a.tier) return b.tier - a.tier; // 3(已定方向) > 2(有核心能力) > 1(仅M1) > 0(未交)
+      if (crewSortMode === 'dir_oldest') {
+        if (a.confirmTs && b.confirmTs && a.confirmTs !== b.confirmTs) return a.confirmTs - b.confirmTs;
+        if (a.confirmTs && !b.confirmTs) return -1;
+        if (!a.confirmTs && b.confirmTs) return 1;
+        return a.idx - b.idx;
+      }
+      // Default: dir_newest (within same tier, newest 方向确认时间 first)
+      return (b.confirmTs - a.confirmTs) || (a.idx - b.idx);
+    });
+  }
+
+  function matchCrew(item, ignoreKey) {
+    const q = $('crew-search').value.trim().toLowerCase();
+    if (crewOnlyCap && !item.coreCap) return false;
+    for (const dim of CREW_DIMS) {
+      if (dim.key === ignoreKey) continue;
+      const set = crewSel[dim.key];
+      if (set.size > 0 && !set.has(item[dim.key])) return false;
+    }
+    if (q) {
+      const hay = [
+        item.name, item.dirStatus, item.audience, item.model,
+        item.goal, item.low, item.high, item.exact,
+        item.coreCap, item.dir1, item.bio, item.need,
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function renderCrewFilters() {
+    for (const dim of CREW_DIMS) {
+      const wrap = $(`crew-chips-${dim.key}`);
+      const pool = CREW_DATA.filter(item => matchCrew(item, dim.key));
+      const counts = {};
+      pool.forEach(item => { const v = item[dim.key]; if (v) counts[v] = (counts[v] || 0) + 1; });
+      wrap.innerHTML = dim.values.map(val => {
+        const isSel = crewSel[dim.key].has(val);
+        return `<button type="button" class="f-chip ${isSel ? 'selected' : ''}" data-dim="${dim.key}" data-val="${esc(val)}">${esc(val)} <span class="c-num">${counts[val] || 0}</span></button>`;
+      }).join('');
+    }
+    document.querySelectorAll('#crew-filter-matrix .f-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset.dim;
+        const v = btn.dataset.val;
+        if (crewSel[d].has(v)) crewSel[d].delete(v);
+        else crewSel[d].add(v);
+        renderCrew();
+      });
+    });
+
+    const strip = $('crew-active-strip');
+    const q = $('crew-search').value.trim();
+    const tags = [];
+    for (const dim of CREW_DIMS) {
+      for (const val of crewSel[dim.key]) tags.push({ type: 'dim', dim: dim.key, val, text: `${dim.label}：${val}` });
+    }
+    if (crewOnlyCap) tags.push({ type: 'cap', text: '仅看有核心能力' });
+    if (q) tags.push({ type: 'q', text: `关键词：${q}` });
+
+    $('btn-crew-clear').disabled = tags.length === 0;
+    if (!tags.length) {
+      strip.classList.add('hidden');
+      strip.innerHTML = '';
+      return;
+    }
+    strip.classList.remove('hidden');
+    strip.innerHTML = '<span>已选筛选（跨维度交集）：</span>' + tags.map((t, i) => `
+      <span class="active-tag">${esc(t.text)} <button type="button" data-idx="${i}">×</button></span>
+    `).join('');
+    strip.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        const t = tags[Number(b.dataset.idx)];
+        if (t.type === 'dim') crewSel[t.dim].delete(t.val);
+        else if (t.type === 'cap') { crewOnlyCap = false; $('btn-crew-cap').classList.remove('active-toggle'); }
+        else if (t.type === 'q') { $('crew-search').value = ''; }
+        renderCrew();
+      });
+    });
+  }
+
+  function renderCrewCard(item) {
+    const isDecided = item.dirStatus === '已定方向';
+    const audPill = item.audience ? `<span class="pill pill-aud-${esc(item.audience)}">${esc(item.audience)}</span>` : '';
+    const modelPill = item.model ? `<span class="pill pill-model">${esc(item.model)}</span>` : '';
+    const goalPill = `<span class="pill pill-goal-${esc(item.goal)}">目标：${esc(item.goal)}</span>`;
+    const exactPill = item.exact && item.exact !== '待补充'
+      ? `<span class="pill pill-exact">预期：${esc(item.exact)}</span>`
+      : '<span class="pill pill-exact-empty">预期：待补充</span>';
+
+    let blocks = '';
+    if (item.coreCap) {
+      blocks += `<div class="info-block"><div class="info-label">核心能力</div><p class="info-text">${esc(item.coreCap)}</p></div>`;
+    }
+    if (item.dir1) {
+      blocks += `<div class="info-block dir-block"><div class="info-label">第1关选定方向</div><p class="info-text">${esc(item.dir1)}</p></div>`;
+    }
+    if (item.bio) {
+      blocks += `<div class="info-block bio-block"><div class="info-label">个人背景与能提供</div><p class="info-text">${esc(item.bio)}</p></div>`;
+    }
+    if (item.need) {
+      blocks += `<div class="info-block need-block"><div class="info-label">目前卡点与想找队友</div><p class="info-text">${esc(item.need)}</p></div>`;
+    }
+    if (!blocks) {
+      blocks = '<p class="empty-placeholder">尚未提交第1关能力与方向信息</p>';
+    }
+
+    const timeNote = item.confirmText
+      ? `方向确认：${esc(item.confirmText)}`
+      : '方向待确认';
+
+    return `
+      <article class="card ${isDecided ? '' : 'is-undecided'}">
+        <div class="card-head">
+          <span class="crew-name">${esc(item.name)}</span>
+          <span class="status-pill ${isDecided ? 'status-decided' : 'status-undecided'}">${esc(item.dirStatus)}</span>
+        </div>
+        <div class="pills">${audPill}${modelPill}${goalPill}${exactPill}</div>
+        <div class="info-blocks">${blocks}</div>
+        <div class="card-foot">
+          <span class="mtime-note" title="来源：《船员总表》方向确认时间">${timeNote}</span>
+          <button type="button" class="copy-nick-btn" data-copy-name="${esc(item.name)}">📋 复制微信昵称去大群联系</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderCrew() {
+    renderCrewFilters();
+    const items = sortCrewList(CREW_DATA.filter(item => matchCrew(item, null)));
+    $('crew-hit-count').textContent = String(items.length);
+    const container = $('crew-wall-container');
+
+    if (!items.length) {
+      container.innerHTML = '<div class="empty-state"><p class="empty-state-title">当前筛选条件下暂无匹配船员</p><p class="empty-state-sub">点击「清空筛选」或放宽条件即可查看全部公开船员。</p></div>';
+      return;
+    }
+
+    if (crewGroupMode === 'all') {
+      container.innerHTML = `
+        <section class="group-section" id="crew-group-all">
+          <div class="group-header">
+            <span class="group-dot" style="background:#0f172a"></span>
+            <h2 class="group-title">公开船员名片</h2>
+            <span class="group-count">${items.length} 人</span>
+          </div>
+          <div class="card-grid">${items.map(renderCrewCard).join('')}</div>
+        </section>
+      `;
+    } else {
+      const field = crewGroupMode;
+      const order = ORDERS[field] || [];
+      const buckets = new Map();
+      order.forEach(k => buckets.set(k, []));
+      items.forEach(item => {
+        let k = item[field];
+        if (!k) k = (field === 'audience' || field === 'model') ? '尚未定方向' : '待补充';
+        if (!buckets.has(k)) buckets.set(k, []);
+        buckets.get(k).push(item);
+      });
+      let out = '';
+      let g = 0;
+      for (const [k, list] of buckets.entries()) {
+        if (!list.length) continue;
+        g += 1;
+        out += `
+          <section class="group-section" id="crew-group-${field}-${g}">
+            <div class="group-header">
+              <span class="group-dot" style="background:${DOT_COLORS[k] || '#2563eb'}"></span>
+              <h2 class="group-title">${esc(k)}</h2>
+              <span class="group-count">${list.length} 人</span>
+            </div>
+            <div class="card-grid">${list.map(renderCrewCard).join('')}</div>
+          </section>
+        `;
+      }
+      container.innerHTML = out;
+    }
+
+    container.querySelectorAll('.copy-nick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nm = btn.dataset.copyName;
+        copyText(nm, `已复制「${nm}」群昵称，去微信大群搜索联系`);
+      });
+    });
+  }
+
+  document.querySelectorAll('#crew-group-bar .g-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#crew-group-bar .g-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      crewGroupMode = btn.dataset.mode;
+      renderCrew();
+    });
+  });
+
+  $('crew-sort').addEventListener('change', e => {
+    crewSortMode = e.target.value;
+    renderCrew();
+  });
+
+  $('btn-crew-cap').addEventListener('click', () => {
+    crewOnlyCap = !crewOnlyCap;
+    $('btn-crew-cap').classList.toggle('active-toggle', crewOnlyCap);
+    renderCrew();
+  });
+
+  $('btn-crew-collapse').addEventListener('click', () => {
+    const m = $('crew-filter-matrix');
+    const col = m.classList.toggle('collapsed');
+    $('btn-crew-collapse').textContent = col ? '展开筛选' : '收起筛选';
+  });
+
+  $('btn-crew-clear').addEventListener('click', () => {
+    for (const dim of CREW_DIMS) crewSel[dim.key].clear();
+    crewOnlyCap = false;
+    $('btn-crew-cap').classList.remove('active-toggle');
+    $('crew-search').value = '';
+    renderCrew();
+  });
+
+  $('crew-search').addEventListener('input', renderCrew);
+
+  /* ---------- Modal: Supplement / Update Personal Profile ---------- */
+  function openProfileModal() {
+    const bodyHtml = `
+      <div class="form-helper-bar">
+        <span>填写你在微信实战群的昵称与 2 句简介，提交后自动写入飞书并即时同步到你在「船员信息墙」的名片。</span>
+      </div>
+      <form id="profile-form" class="form-grid" novalidate>
+        <div class="field">
+          <label>微信群昵称 <span class="req">*</span></label>
+          <input type="text" id="p-nick" list="crew-nick-datalist" required maxlength="40" placeholder="输入或从公开墙船员列表选择你的微信群昵称" />
+          <div id="p-nick-preview"></div>
+        </div>
+        <div class="field">
+          <label>
+            <span>个人背景与能提供</span>
+            <span class="hint-inline" id="p-bio-count">0 / 300 字</span>
+          </label>
+          <textarea id="p-bio" maxlength="300" placeholder="例如：10 年 ToB 销售与咨询背景，能帮队友挑刺客户访谈脚本和报价逻辑"></textarea>
+        </div>
+        <div class="field">
+          <label>
+            <span>目前卡点与想找队友</span>
+            <span class="hint-inline" id="p-need-count">0 / 300 字</span>
+          </label>
+          <textarea id="p-need" maxlength="300" placeholder="例如：目前卡在内容冷启动与获客节奏，想找 2–3 位同样冲刺第 2–3 关首单的同频伙伴每周互评"></textarea>
+        </div>
+        <div id="p-error" class="alert-error hidden" role="alert"></div>
+      </form>
+    `;
+    const footHtml = `
+      <button type="button" class="btn-ghost" data-close-modal="1">取消</button>
+      <button type="button" class="action-btn primary" id="btn-submit-profile">保存并实时同步到信息墙</button>
+    `;
+    openModal('补充 / 更新我的简介', bodyHtml, footHtml);
+
+    const nickEl = $('p-nick');
+    const bioEl = $('p-bio');
+    const needEl = $('p-need');
+    const previewEl = $('p-nick-preview');
+
+    function updatePreview() {
+      const nm = nickEl.value.trim();
+      const hit = CREW_BY_NAME[nm] || CREW_BY_NAME[nm.toLowerCase()];
+      if (hit) {
+        previewEl.innerHTML = `<div class="linked-preview">✅ 已匹配到公开墙名片「${esc(hit.name)}」（${esc(hit.dirStatus)}${hit.audience ? ' · ' + esc(hit.audience) : ''}）</div>`;
+        if (!bioEl.value && hit.bio) {
+          bioEl.value = hit.bio;
+          $('p-bio-count').textContent = `${bioEl.value.length} / 300 字`;
+        }
+        if (!needEl.value && hit.need) {
+          needEl.value = hit.need;
+          $('p-need-count').textContent = `${needEl.value.length} / 300 字`;
+        }
+      } else if (nm) {
+        previewEl.innerHTML = '<div class="field-example">提示：请尽量与「船员信息墙」上的微信群昵称完全一致，才能自动合并到你的名片</div>';
+      } else {
+        previewEl.innerHTML = '';
+      }
+    }
+
+    nickEl.addEventListener('input', updatePreview);
+    bioEl.addEventListener('input', () => { $('p-bio-count').textContent = `${bioEl.value.trim().length} / 300 字`; });
+    needEl.addEventListener('input', () => { $('p-need-count').textContent = `${needEl.value.trim().length} / 300 字`; });
+
+    $('btn-submit-profile').addEventListener('click', async () => {
+      const errEl = $('p-error');
+      const btn = $('btn-submit-profile');
+      const nick = nickEl.value.trim();
+      const bio = bioEl.value.trim();
+      const need = needEl.value.trim();
+      errEl.classList.add('hidden');
+
+      if (!nick) {
+        errEl.textContent = '请先填写你的微信群昵称';
+        errEl.classList.remove('hidden');
+        nickEl.focus();
+        return;
+      }
+      if (!bio && !need) {
+        errEl.textContent = '请至少填写「个人背景与能提供」或「目前卡点与想找队友」其中一项';
+        errEl.classList.remove('hidden');
+        bioEl.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '提交同步中…';
+      try {
+        const res = await apiFetch('/profile', {
+          method: 'POST',
+          body: JSON.stringify({
+            '微信群昵称': nick,
+            '个人背景与能提供': bio,
+            '目前卡点与想找队友': need,
+          }),
+        });
+        if (res._status === 401 || res._status === 403) {
+          showGate('口令已失效，请重新输入营期口令');
+          return;
+        }
+        if (!res.ok) {
+          errEl.textContent = res.error || '提交失败，请检查内容后重试';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        closeModal();
+        await loadTeamWallData(true, true);
+        showToast(res.matched_in_wall
+          ? `已保存并同步到「${nick}」的船员名片`
+          : `已写入简介补充表（暂未在公开墙匹配到「${nick}」，请核对昵称拼写）`);
+      } catch {
+        errEl.textContent = '网络请求异常，请稍后重试';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '保存并实时同步到信息墙';
+      }
+    });
+  }
+
+  $('btn-open-profile').addEventListener('click', openProfileModal);
+
+  /* ==================== TAB 2: 组队招募大厅 ==================== */
+  function matchTeam(team, ignoreKey) {
+    const q = $('hall-search').value.trim().toLowerCase();
+    for (const dim of HALL_DIMS) {
+      if (dim.key === ignoreKey) continue;
+      const set = hallSel[dim.key];
+      if (set.size > 0 && !set.has(team[dim.key])) return false;
+    }
+    if (q) {
+      const memberText = team.members.map(m => [m.name, m.model, m.coreCap, m.dir1].join(' ')).join(' ');
+      const hay = [
+        team.name, team.status, team.audience, team.model, team.low,
+        team.purpose, team.mechanism, team.preference, team.pitch, team.captain, memberText,
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function renderHallFilters() {
+    const total = TEAM_DATA.length;
+    const openCnt = TEAM_DATA.filter(t => t.status === '招募中').length;
+    const fullCnt = TEAM_DATA.filter(t => t.status === '已满员').length;
+    $('kpi-team-total').textContent = String(total);
+    $('kpi-team-open').textContent = String(openCnt);
+    $('kpi-team-full').textContent = String(fullCnt);
+    $('hall-total-count').textContent = String(total);
+    $('hall-tab-badge').textContent = `${total} 队`;
+
+    for (const dim of HALL_DIMS) {
+      const wrap = $(`hall-chips-${dim.key}`);
+      const pool = TEAM_DATA.filter(t => matchTeam(t, dim.key));
+      const counts = {};
+      pool.forEach(t => { const v = t[dim.key]; if (v) counts[v] = (counts[v] || 0) + 1; });
+      wrap.innerHTML = dim.values.map(val => {
+        const isSel = hallSel[dim.key].has(val);
+        return `<button type="button" class="f-chip ${isSel ? 'selected' : ''}" data-dim="${dim.key}" data-val="${esc(val)}">${esc(val)} <span class="c-num">${counts[val] || 0}</span></button>`;
+      }).join('');
+    }
+    document.querySelectorAll('#hall-filter-matrix .f-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset.dim;
+        const v = btn.dataset.val;
+        if (hallSel[d].has(v)) hallSel[d].delete(v);
+        else hallSel[d].add(v);
+        renderHall();
+      });
+    });
+
+    const strip = $('hall-active-strip');
+    const q = $('hall-search').value.trim();
+    const tags = [];
+    for (const dim of HALL_DIMS) {
+      for (const val of hallSel[dim.key]) tags.push({ type: 'dim', dim: dim.key, val, text: `${dim.label}：${val}` });
+    }
+    if (q) tags.push({ type: 'q', text: `关键词：${q}` });
+    $('btn-hall-clear').disabled = tags.length === 0;
+    if (!tags.length) {
+      strip.classList.add('hidden');
+      strip.innerHTML = '';
+      return;
+    }
+    strip.classList.remove('hidden');
+    strip.innerHTML = '<span>已选筛选（跨维度交集）：</span>' + tags.map((t, i) => `
+      <span class="active-tag">${esc(t.text)} <button type="button" data-idx="${i}">×</button></span>
+    `).join('');
+    strip.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        const t = tags[Number(b.dataset.idx)];
+        if (t.type === 'dim') hallSel[t.dim].delete(t.val);
+        else if (t.type === 'q') $('hall-search').value = '';
+        renderHall();
+      });
+    });
+  }
+
+  function renderMemberProfile(m) {
+    const isCap = m.role === '队长';
+    const aud = m.audience ? `<span class="pill pill-aud-${esc(m.audience)}">${esc(m.audience)}</span>` : '';
+    const mod = m.model ? `<span class="pill pill-model">${esc(m.model)}</span>` : '';
+    const exp = m.exact && m.exact !== '待补充' ? `<span class="pill pill-exact">预期：${esc(m.exact)}</span>` : '';
+    const capHtml = m.coreCap ? `<div class="mp-line"><strong>核心能力：</strong>${esc(m.coreCap)}</div>` : '';
+    const dirHtml = m.dir1
+      ? `<div class="mp-line"><strong>第1关方向：</strong>${esc(m.dir1)}</div>`
+      : (m.matched ? '<div class="mp-line"><strong>第1关方向：</strong><span style="color:#94a3b8;">尚未定方向</span></div>' : '');
+
+    return `
+      <div class="member-profile ${isCap ? 'is-captain' : ''}">
+        <div class="mp-top">
+          <span class="role-badge ${isCap ? 'role-captain' : 'role-member'}">${esc(m.role)}</span>
+          <span class="mp-name">${esc(m.name)}</span>
+          ${aud}${mod}${exp}
+        </div>
+        ${capHtml}
+        ${dirHtml}
+      </div>
+    `;
+  }
+
+  function renderTeamCard(team) {
+    const isFull = team.status === '已满员';
+    const filled = team.members.length;
+    const slotsLeft = Math.max(0, team.targetSize - filled);
+    const pct = Math.min(100, Math.round((filled / Math.max(1, team.targetSize)) * 100));
+    const statusText = isFull ? '已满员' : `招募中 · 缺 ${slotsLeft} 人`;
+
+    const openSlotHtml = (!isFull && slotsLeft > 0)
+      ? `<div class="slot-row">+ 剩余 ${slotsLeft} 个名额 · 欢迎同频或能力互补的船员私聊队长申请</div>`
+      : '';
+
+    const audPill = team.audience ? `<span class="pill pill-aud-${esc(team.audience)}">${esc(team.audience)}</span>` : '';
+    const modPill = team.model ? `<span class="pill pill-model">${esc(team.model)}</span>` : '';
+    const lowPill = team.low ? `<span class="pill pill-low">预期偏好：${esc(team.low)}</span>` : '';
+
+    return `
+      <article class="team-card ${isFull ? 'is-full' : ''}" id="team-${esc(team.id)}">
+        <div class="team-top">
+          <div class="team-title-area">
+            <h3 class="team-name">${esc(team.name)}</h3>
+          </div>
+          <span class="recruit-badge ${isFull ? 'recruit-full' : 'recruit-open'}">${statusText}</span>
+        </div>
+
+        <div class="pills">${audPill}${modPill}${lowPill}</div>
+
+        <div class="charter-grid">
+          <div class="charter-item"><div class="charter-label">🎯 队伍目的</div>${esc(team.purpose)}</div>
+          <div class="charter-item"><div class="charter-label">⚙️ 队伍机制</div>${esc(team.mechanism)}</div>
+          <div class="charter-item"><div class="charter-label">🧭 招募船员偏好</div>${esc(team.preference)}</div>
+          <div class="charter-item pitch"><div class="charter-label">📝 招募正文</div>${esc(team.pitch)}</div>
+        </div>
+
+        <div class="roster-section">
+          <div class="roster-head">
+            <span>👥 队员能力与商业模式档案（${filled} / ${team.targetSize} 人）</span>
+            <span style="font-weight:500;color:#64748b;">${isFull ? '已封队' : `还缺 ${slotsLeft} 人`}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="member-list">
+            ${team.members.map(renderMemberProfile).join('')}
+            ${openSlotHtml}
+          </div>
+        </div>
+
+        <div class="team-foot">
+          <div class="team-foot-meta">
+            <span>队长：<strong>${esc(team.captain)}</strong></span>
+            ${team.createdAt ? `<span class="mtime-note">发布：${esc(formatShortTime(team.createdAt))}</span>` : ''}
+          </div>
+          ${isFull
+            ? '<button type="button" class="apply-btn" disabled>该队已满员</button>'
+            : `<button type="button" class="apply-btn" data-apply-team="${esc(team.id)}">找队长申请入队</button>`
+          }
+        </div>
+      </article>
+    `;
+  }
+
+  function renderHall() {
+    renderHallFilters();
+    const list = TEAM_DATA.filter(t => matchTeam(t, null));
+    $('hall-hit-count').textContent = String(list.length);
+    const container = $('hall-container');
+
+    if (TEAM_DATA.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p class="empty-state-title">招募大厅还没有队伍，欢迎发起第一支小队</p>
+          <p class="empty-state-sub">
+            先去「船员信息墙」看看同频或能力互补的伙伴，也可以直接点下方按钮发布你的招募卡片（建议 3–4 人小队，上限 5 人），提交后实时同步到大厅。
+          </p>
+          <button type="button" class="action-btn blue" id="btn-empty-create">+ 创建新队伍</button>
+        </div>
+      `;
+      const emptyBtn = $('btn-empty-create');
+      if (emptyBtn) emptyBtn.addEventListener('click', openCreateTeamModal);
+      return;
+    }
+
+    if (!list.length) {
+      container.innerHTML = '<div class="empty-state"><p class="empty-state-title">当前筛选条件下暂无匹配队伍</p><p class="empty-state-sub">点击「清空筛选」即可查看全部队伍。</p></div>';
+      return;
+    }
+
+    const sorted = [...list].sort((a, b) => {
+      const fullDiff = (a.status === '已满员' ? 1 : 0) - (b.status === '已满员' ? 1 : 0);
+      if (fullDiff !== 0) return fullDiff;
+      return b.createdTs - a.createdTs;
+    });
+    container.innerHTML = `<div class="team-grid">${sorted.map(renderTeamCard).join('')}</div>`;
+
+    container.querySelectorAll('[data-apply-team]').forEach(btn => {
+      btn.addEventListener('click', () => openApplyModal(btn.dataset.applyTeam));
+    });
+  }
+
+  /* ---------- Modal 1: Apply to Join (2-Step Guidance) ---------- */
+  function openApplyModal(teamId) {
+    const team = TEAM_DATA.find(t => t.id === teamId);
+    if (!team) return;
+    const slotsLeft = Math.max(0, team.targetSize - team.members.length);
+    const bodyHtml = `
+      <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span class="recruit-badge recruit-open" style="font-size:11px;padding:2px 8px;">招募中 · 缺 ${slotsLeft} 人</span>
+      </div>
+      <div class="modal-captain-row">
+        <div>
+          <div style="font-size:11.5px;color:#475569;">队长微信群昵称</div>
+          <div style="font-size:15px;font-weight:800;color:#0f172a;">${esc(team.captain)}</div>
+        </div>
+        <button type="button" class="action-btn primary" id="modal-copy-captain">📋 复制队长昵称</button>
+      </div>
+      <div class="charter-item pitch" style="font-size:12.5px;"><strong>招募正文：</strong>${esc(team.pitch)}</div>
+      <ol class="modal-steps">
+        <li><strong>第 1 步 · 微信大群私聊申请：</strong>复制上方队长昵称，去微信实战大群搜索私聊申请（附上你的一句话方向，或让队长查看你在「船员信息墙」的名片）。</li>
+        <li><strong>第 2 步 · 队长确认并飞书同步：</strong>双方确认入队并拉小群后，队长前往独立飞书《自由组队招募表》把你的微信群昵称填入「已确认成员昵称」，系统自动关联带出你的能力与商业模式；满员后切换「已满员」封队。小群不做情绪树洞，正式作业回大群交。</li>
+      </ol>
+    `;
+    openModal(`申请加入「${team.name}」`, bodyHtml, '<button type="button" class="btn-ghost" data-close-modal="1">关闭</button>');
+    $('modal-copy-captain').addEventListener('click', () => {
+      copyText(team.captain, `已复制队长「${team.captain}」群昵称，去微信大群搜索私聊申请`);
+    });
+  }
+
+  /* ---------- Modal 2: Create New Team (Live Submit to Feishu Base 2) ---------- */
+  function openCreateTeamModal() {
+    const bodyHtml = `
+      <div class="form-helper-bar">
+        <span>提交后将实时写入飞书《自由组队招募表》并在大厅展示；如需参考写法可点右侧填入示例后修改为你的真实信息。</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="action-btn blue" id="btn-fill-sample" style="padding:4px 10px;font-size:11.8px;">✨ 一键填入参考示例</button>
+          <button type="button" class="btn-ghost" id="btn-reset-form" style="padding:4px 9px;font-size:11.8px;">清空</button>
+        </div>
+      </div>
+
+      <form id="create-team-form" class="form-grid" novalidate>
+        <div class="form-row-2">
+          <div class="field">
+            <label>队名 <span class="req">*</span></label>
+            <input type="text" id="f-name" required maxlength="40" placeholder="例如：ToB 咨询与 AI 落地首单突击队" />
+          </div>
+          <div class="field">
+            <label>队长微信群昵称 <span class="req">*</span></label>
+            <input type="text" id="f-captain" list="crew-nick-datalist" required maxlength="40" placeholder="输入群昵称（自动关联船员墙档案）" />
+            <div id="captain-link-preview"></div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label>面向客群（ToB / ToC）<span class="req">*</span></label>
+            <select id="f-audience" required>
+              <option value="ToB">ToB</option>
+              <option value="ToC">ToC</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>商业模式类型 <span class="req">*</span></label>
+            <select id="f-model" required>
+              <option value="咨询诊断与定制服务">咨询诊断与定制服务</option>
+              <option value="AI工具与工作流产品">AI工具与工作流产品</option>
+              <option value="课程社群与知识产品">课程社群与知识产品</option>
+              <option value="内容IP与流量变现">内容IP与流量变现</option>
+              <option value="消费体验与实体零售">消费体验与实体零售</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label>预期偏好 <span class="req">*</span></label>
+            <select id="f-low" required>
+              <option value="1–2档(副业/个体)">1–2档(副业/个体)</option>
+              <option value="3–4档(小成/工作室)">3–4档(小成/工作室)</option>
+              <option value="5档+(团队化)">5档+(团队化)</option>
+              <option value="不限">不限</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>目标人数 <span class="req">*</span></label>
+            <select id="f-size" required>
+              <option value="3">3 人</option>
+              <option value="4" selected>4 人（推荐）</option>
+              <option value="5">5 人（硬上限）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>队伍目的 <span class="req">*</span></label>
+          <input type="text" id="f-purpose" required maxlength="300" placeholder="写清小队共同奔着哪一关或什么结果去" />
+          <div class="field-example">参考：死磕第 2–3 关验证与首单破零，每周互相盯进度防拖延</div>
+        </div>
+
+        <div class="field">
+          <label>队伍机制 <span class="req">*</span></label>
+          <input type="text" id="f-mechanism" required maxlength="300" placeholder="写清互评节奏与边界约定" />
+          <div class="field-example">参考：3–4 人小群，每周三/周日晚晒进展并互提 1 条可改问题；正式作业回大群交，不做情绪树洞</div>
+        </div>
+
+        <div class="field">
+          <label>招募船员偏好 <span class="req">*</span></label>
+          <input type="text" id="f-preference" required maxlength="300" placeholder="写清希望招什么样的同频或互补伙伴" />
+          <div class="field-example">参考：优先 ToB 咨询/AI 落地、下限 2–4 档、每周能稳定投入 5 小时以上，技能互补更佳</div>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>招募正文 <span class="req">*</span></span>
+            <span class="hint-inline" id="pitch-counter">0 / 100 字</span>
+          </label>
+          <textarea id="f-pitch" required maxlength="140" placeholder="精简说明招募人数、互评节奏与队长免责声明（建议 ≤100 字，上限 140 字）"></textarea>
+          <div class="field-example">参考：招 2–3 位做 B 端服务或 AI 落地的伙伴组成 4 人轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。</div>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>已确认成员昵称（选填）</span>
+            <span class="hint-inline">若建队前已约好伙伴，用逗号或换行分隔</span>
+          </label>
+          <input type="text" id="f-members" maxlength="300" placeholder="选填，例如：船员甲，船员乙（无需重复填队长自己）" />
+        </div>
+
+        <div id="f-error" class="alert-error hidden" role="alert"></div>
+      </form>
+    `;
+
+    const footHtml = `
+      <button type="button" class="btn-ghost" data-close-modal="1">取消</button>
+      <button type="button" class="action-btn blue" id="btn-submit-team">立即发布到大厅</button>
+    `;
+    openModal('创建新队伍（实时同步飞书《自由组队招募表》）', bodyHtml, footHtml);
+
+    const pitchEl = $('f-pitch');
+    const counterEl = $('pitch-counter');
+    function updateCounter() {
+      const len = pitchEl.value.trim().length;
+      counterEl.textContent = `${len} / 100 字`;
+      counterEl.classList.toggle('char-over', len > 100);
+    }
+    pitchEl.addEventListener('input', updateCounter);
+
+    const capInput = $('f-captain');
+    const capPreview = $('captain-link-preview');
+    function updateCapPreview() {
+      const nm = capInput.value.trim();
+      const hit = CREW_BY_NAME[nm] || CREW_BY_NAME[nm.toLowerCase()];
+      if (hit) {
+        capPreview.innerHTML = `<div class="linked-preview">✅ 已自动关联《船员信息墙》：${esc(hit.audience || '尚未定方向')}${hit.model ? ' · ' + esc(hit.model) : ''} · 预期${esc(hit.exact)}${hit.coreCap ? '｜能力：' + esc(hit.coreCap) : ''}</div>`;
+      } else if (nm) {
+        capPreview.innerHTML = '<div class="field-example" style="margin-top:3px;">提示：将按你填写的群昵称展示；若与信息墙一致则自动带出能力与方向档案</div>';
+      } else {
+        capPreview.innerHTML = '';
+      }
+    }
+    capInput.addEventListener('input', updateCapPreview);
+
+    $('btn-fill-sample').addEventListener('click', () => {
+      $('f-name').value = 'ToB 咨询与 AI 落地首单突击队';
+      $('f-captain').value = '';
+      $('f-audience').value = 'ToB';
+      $('f-model').value = '咨询诊断与定制服务';
+      $('f-low').value = '3–4档(小成/工作室)';
+      $('f-size').value = '4';
+      $('f-purpose').value = '死磕第 2–3 关验证与首单破零，每周互相盯进度防拖延';
+      $('f-mechanism').value = '3–4 人小群，每周三/周日晚晒进展并互提 1 条可改问题；正式作业回大群交，不做情绪树洞';
+      $('f-preference').value = '优先 ToB 咨询/AI 落地、下限 2–4 档、每周能稳定投入 5 小时以上，技能互补更佳';
+      $('f-pitch').value = '招 3 位做 B 端服务或 AI 落地的伙伴组成 4 人轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。';
+      updateCounter();
+      updateCapPreview();
+      $('f-captain').focus();
+      showToast('已填入参考写法，请填写你的微信群昵称并按实际情况调整后发布');
+    });
+
+    $('btn-reset-form').addEventListener('click', () => {
+      $('create-team-form').reset();
+      $('f-error').classList.add('hidden');
+      updateCounter();
+      updateCapPreview();
+    });
+
+    $('btn-submit-team').addEventListener('click', async () => {
+      const form = $('create-team-form');
+      const errEl = $('f-error');
+      const btn = $('btn-submit-team');
+      errEl.classList.add('hidden');
+
+      if (!form.reportValidity()) return;
+
+      const payload = {
+        '队名': $('f-name').value.trim(),
+        '队长微信群昵称': $('f-captain').value.trim(),
+        '面向客群': $('f-audience').value,
+        '商业模式类型': $('f-model').value,
+        '预期偏好': $('f-low').value,
+        '目标人数': $('f-size').value,
+        '队伍目的': $('f-purpose').value.trim(),
+        '队伍机制': $('f-mechanism').value.trim(),
+        '招募船员偏好': $('f-preference').value.trim(),
+        '招募正文': $('f-pitch').value.trim(),
+        '已确认成员昵称': $('f-members').value.trim(),
+      };
+
+      btn.disabled = true;
+      btn.textContent = '发布同步中…';
+      try {
+        const res = await apiFetch('/teams', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (res._status === 401 || res._status === 403) {
+          showGate('口令已失效，请重新输入营期口令');
+          return;
+        }
+        if (!res.ok) {
+          errEl.textContent = res.error || '创建队伍失败，请检查表单内容';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        closeModal();
+        switchPage('hall');
+        for (const dim of HALL_DIMS) hallSel[dim.key].clear();
+        $('hall-search').value = '';
+        await loadTeamWallData(true, true);
+        showToast(`已成功发布「${payload['队名']}」并同步至飞书招募表`);
+      } catch {
+        errEl.textContent = '网络请求异常，请稍后重试';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '立即发布到大厅';
+      }
+    });
+  }
+
+  $('btn-open-create').addEventListener('click', openCreateTeamModal);
+  $('btn-hall-create-inline').addEventListener('click', openCreateTeamModal);
+
+  $('btn-hall-clear').addEventListener('click', () => {
+    for (const dim of HALL_DIMS) hallSel[dim.key].clear();
+    $('hall-search').value = '';
+    renderHall();
+  });
+
+  $('hall-search').addEventListener('input', renderHall);
+
+  // Boot: try loading live data (succeeds immediately if HttpOnly cookie is already valid; otherwise shows passcode gate)
+  loadTeamWallData(false, true);
+})();
+</script>
+</body>
+</html>

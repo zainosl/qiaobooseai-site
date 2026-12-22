@@ -135,6 +135,20 @@ FEISHU_DETAIL_TABLE_ID = env_str("FEISHU_DETAIL_TABLE_ID", "")
 FEISHU_DETAIL_TABLE_NAME = env_str("FEISHU_DETAIL_TABLE_NAME", "W02_AI工具运行明细")
 FEISHU_ALLOW_DEV_ROSTER = env_str("FEISHU_ALLOW_DEV_ROSTER", "0") in ("1", "true", "TRUE", "yes")
 
+# Feishu Bitable Integration (自由组队双页可视化版：船员信息墙 + 组队招募大厅)
+# 库 1《船员总表》严格只读（服务端白名单 13 字段，严禁任何写操作，严禁下发 token/URL）
+TEAM_WALL_MASTER_APP_TOKEN = env_str("OPC_TEAM_WALL_MASTER_APP_TOKEN", "WX0dwJJSviUXwgksZO8caEK1ndb")
+TEAM_WALL_MASTER_TABLE_ID = env_str("OPC_TEAM_WALL_MASTER_TABLE_ID", "tblvPBcPTZXR0ulX")
+# 库 2《自由组队招募公开库》独立读写库（表 1 招募表 + 表 2 简介补充表）
+TEAM_WALL_PUBLIC_APP_TOKEN = env_str("OPC_TEAM_WALL_PUBLIC_APP_TOKEN", "Kx2Jbyze0aOP1qs8XPgcgwT0nhg")
+TEAM_WALL_TEAMS_TABLE_ID = env_str("OPC_TEAM_WALL_TEAMS_TABLE_ID", "tbl3ntMakl92aoiz")
+TEAM_WALL_PROFILES_TABLE_ID = env_str("OPC_TEAM_WALL_PROFILES_TABLE_ID", "tblQ8rix5Rdf1mF7")
+TEAM_WALL_PUBLIC_BASE_URL = env_str(
+    "OPC_TEAM_WALL_PUBLIC_BASE_URL",
+    "https://scn56ft587i4.feishu.cn/base/Kx2Jbyze0aOP1qs8XPgcgwT0nhg",
+)
+TEAM_WALL_CACHE_TTL_SECONDS = min(60, max(30, env_int("OPC_TEAM_WALL_CACHE_TTL", 45)))
+
 # Tool definitions aligned 100% with opc_s2_tool1/2/3_dify.yml
 TOOLS_SPEC = {
     "tool1": {

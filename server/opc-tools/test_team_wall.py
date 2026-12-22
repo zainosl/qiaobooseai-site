@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Unit & HTTP API tests for OPC Team Wall (/opc/api/team-wall/*)."""
+
+import http.client
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+THIS_DIR = Path(__file__).resolve().parent
+if str(THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(THIS_DIR))
+
+os.environ.setdefault("OPC_DATA_DIR", tempfile.mkdtemp(prefix="opc_tw_test_"))
+os.environ["OPC_ACCESS_CODE"] = "test_passcode_999"
+os.environ["OPC_SESSION_SECRET"] = "unit_test_secret_abc"
+os.environ["OPC_SERVE_STATIC"] = "1"
+
+import config  # noqa: E402
+import db  # noqa: E402
+import server  # noqa: E402
+import team_wall  # noqa: E402
+
+
+SAMPLE_RAW_MASTER = [
+    {
+        "record_id": "rec_pub_1",
+        "fields": {
+            "微信名（群昵称）": "鹏鹏",
+            "是否纳入公开墙": "是",
+            "方向状态": "已定方向",
+            "面向客群": "ToC",
+            "商业模式类型": "课程社群与知识产品",
+            "目标": "成就影响",
+            "预期下限": "1–2档(副业/个体)",
+            "预期上限": "3–4档",
+            "精确预期": "保1争4",
+            "核心能力": "复杂问题拆解与落地推进",
+            "第1关选定方向": "青少年PBL项目制实践课程",
+            "方向确认时间": "2026-12-19 12:45",
+            "个人背景与能提供": "",
+            "目前卡点与想找队友": "",
+            # Sensitive / private fields that MUST NEVER leak:
+            "模块1私密原文": "私密家庭收入细节绝不能泄露",
+            "实付费用底账": "2980元内部折扣",
+            "内部助教跟进备注": "高潜学员内部备注",
+        },
+    },
+    {
+        "record_id": "rec_pub_2",
+        "fields": {
+            "微信名（群昵称）": "李翔",
+            "是否纳入公开墙": "是",
+            "方向状态": "已定方向",
+            "面向客群": "ToB",
+            "商业模式类型": "AI工具与工作流产品",
+            "目标": "作品资产",
+            "预期下限": "1–2档(副业/个体)",
+            "预期上限": "3–4档",
+            "精确预期": "保1争4",
+            "核心能力": "线下成交与AI工作流可控交付",
+            "第1关选定方向": "为非技术老板搭建AI工作流",
+            "方向确认时间": "2026-12-19 16:15",
+            "个人背景与能提供": "老背景",
+            "目前卡点与想找队友": "老卡点",
+            "私密红线": "绝对私密",
+        },
+    },
+    {
+        "record_id": "rec_private_excluded",
+        "fields": {
+            "微信名（群昵称）": "不公开船员",
+            "是否纳入公开墙": "否",
+            "方向状态": "已定方向",
+            "面向客群": "ToB",
+            "商业模式类型": "咨询诊断与定制服务",
+            "目标": "务实创收",
+            "预期下限": "3–4档(小成/工作室)",
+            "预期上限": "5档+",
+            "精确预期": "保3争5",
+            "核心能力": "绝不该出现在公开墙",
+            "第1关选定方向": "绝不该出现在公开墙",
+            "方向确认时间": "2026-12-20 10:00",
+        },
+    },
+]
+
+SAMPLE_RAW_PROFILES = [
+    {
+        "record_id": "prof_old",
+        "fields": {
+            "微信群昵称": " 鹏鹏 ",
+            "个人背景与能提供": "旧版背景",
+            "目前卡点与想找队友": "旧版卡点",
+            "补充时间": "2026-12-21 10:00:00",
+        },
+    },
+    {
+        "record_id": "prof_new",
+        "fields": {
+            "微信群昵称": "鹏鹏",
+            "个人背景与能提供": "新版背景：10年项目设计经验",
+            "目前卡点与想找队友": "新版卡点：想找获客搭子",
+            "补充时间": "2026-12-22 09:30:00",
+        },
+    },
+    {
+        "record_id": "prof_partial",
+        "fields": {
+            "微信群昵称": "李翔",
+            "个人背景与能提供": "新背景覆盖",
+            "目前卡点与想找队友": "",  # empty should NOT wipe Base 1's existing value
+            "补充时间": "2026-12-22 11:00:00",
+        },
+    },
+]
+
+SAMPLE_RAW_TEAMS = [
+    {
+        "record_id": "team_rec_1",
+        "fields": {
+            "队名": "AI落地互助队",
+            "队长微信群昵称": "李翔",
+            "面向客群": "ToB",
+            "商业模式类型": "AI工具与工作流产品",
+            "预期偏好": "1–2档(副业/个体)",
+            "目标人数": "4",
+            "队伍目的": "死磕第2-3关市场预判与首单",
+            "队伍机制": "每周日晚互评，正式作业回大群，官方不进小群托管",
+            "招募船员偏好": "优先ToB/AI方向",
+            "招募正文": "招2位同频伙伴，队长仅做节奏提醒不代做。",
+            "已确认成员昵称": "鹏鹏， 未知昵称X、李翔; 未知昵称Y\n鹏鹏",
+            "招募状态": "招募中",
+            "创建时间": "2026-12-22 10:00:00",
+        },
+    }
+]
+
+
+class TestTeamWallUnit(unittest.TestCase):
+    def setUp(self):
+        team_wall.invalidate_cache()
+
+    def test_whitelist_and_public_gate(self):
+        crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
+        self.assertEqual(len(crew), 2)
+        names = [c["微信名（群昵称）"] for c in crew]
+        self.assertEqual(names, ["鹏鹏", "李翔"])
+        expected_keys = set(team_wall.MASTER_PUBLIC_WHITELIST)
+        self.assertEqual(len(expected_keys), 13)
+        for rec in crew:
+            self.assertEqual(set(rec.keys()), expected_keys)
+        dumped = json.dumps(crew, ensure_ascii=False)
+        self.assertNotIn("私密家庭收入", dumped)
+        self.assertNotIn("2980元内部折扣", dumped)
+        self.assertNotIn("不公开船员", dumped)
+
+    def test_profile_latest_merge(self):
+        crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
+        latest = team_wall.extract_latest_profiles(SAMPLE_RAW_PROFILES)
+        merged = team_wall.merge_profiles_into_crew(crew, latest)
+        by_name = {c["微信名（群昵称）"]: c for c in merged}
+        self.assertEqual(by_name["鹏鹏"]["个人背景与能提供"], "新版背景：10年项目设计经验")
+        self.assertEqual(by_name["鹏鹏"]["目前卡点与想找队友"], "新版卡点：想找获客搭子")
+        # Partial non-empty override keeps existing non-empty value for empty field
+        self.assertEqual(by_name["李翔"]["个人背景与能提供"], "新背景覆盖")
+        self.assertEqual(by_name["李翔"]["目前卡点与想找队友"], "老卡点")
+        for rec in merged:
+            self.assertEqual(set(rec.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
+
+    def test_team_member_splitting_autolink_and_fallback(self):
+        crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
+        teams = team_wall.enrich_teams(SAMPLE_RAW_TEAMS, crew)
+        self.assertEqual(len(teams), 1)
+        t = teams[0]
+        # Captain 李翔 + 鹏鹏 + 未知昵称X + 未知昵称Y (deduped 李翔 & 鹏鹏)
+        self.assertEqual([m["name"] for m in t["members"]], ["李翔", "鹏鹏", "未知昵称X", "未知昵称Y"])
+        self.assertEqual([m["role"] for m in t["members"]], ["队长", "队员", "队员", "队员"])
+        self.assertTrue(t["members"][0]["matched"])
+        self.assertEqual(t["members"][0]["面向客群"], "ToB")
+        self.assertTrue(t["members"][1]["matched"])
+        self.assertEqual(t["members"][1]["商业模式类型"], "课程社群与知识产品")
+        # Unmatched graceful fallback
+        self.assertFalse(t["members"][2]["matched"])
+        self.assertEqual(t["members"][2]["核心能力"], "")
+        self.assertFalse(t["members"][3]["matched"])
+
+    def test_validation_and_forbidden_words(self):
+        # Legitimate disclaimers must PASS
+        ok_body = {
+            "队名": "合规实操队",
+            "队长微信群昵称": "鹏鹏",
+            "面向客群": "ToC",
+            "商业模式类型": "课程社群与知识产品",
+            "预期偏好": "1-2档(副业/个体)",  # ASCII hyphen normalized to en-dash
+            "目标人数": 4,
+            "队伍目的": "冲刺第2关预判与首单验证",
+            "队伍机制": "每周互评，正式作业回大群，官方不进小群托管",
+            "招募船员偏好": "同频实干伙伴",
+            "招募正文": "队长仅做节奏提醒，不代做不兜底，欢迎私聊。",
+        }
+        fields = team_wall.validate_team_input(ok_body)
+        self.assertEqual(fields["预期偏好"], "1–2档(副业/个体)")
+        self.assertEqual(fields["目标人数"], "4")
+        self.assertEqual(fields["招募状态"], "招募中")
+
+        # Forbidden term must FAIL
+        bad_body = dict(ok_body, 招募正文="加入我们付费进群，保底变现稳赚不赔")
+        with self.assertRaises(team_wall.TeamWallValidationError):
+            team_wall.validate_team_input(bad_body)
+
+        bad_ctx = dict(ok_body, 队伍机制="承诺官方托管带队，助教进小群代做作业")
+        with self.assertRaises(team_wall.TeamWallValidationError):
+            team_wall.validate_team_input(bad_ctx)
+
+        # Length cap must FAIL
+        too_long = dict(ok_body, 招募正文="字" * 141)
+        with self.assertRaises(team_wall.TeamWallValidationError):
+            team_wall.validate_team_input(too_long)
+
+        # Profile empty both fields must FAIL
+        with self.assertRaises(team_wall.TeamWallValidationError):
+            team_wall.validate_profile_input({"微信群昵称": "鹏鹏", "个人背景与能提供": "", "目前卡点与想找队友": ""})
+
+
+class TestTeamWallHTTP(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        db.init_db()
+        cls.httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.OpcToolsHandler)
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def setUp(self):
+        team_wall.invalidate_cache()
+        self.written_teams = []
+        self.written_profiles = []
+
+    def _req(self, method, path, body=None, headers=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        hdrs = dict(headers or {})
+        raw = None
+        if body is not None:
+            raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            hdrs["Content-Type"] = "application/json"
+        conn.request(method, path, body=raw, headers=hdrs)
+        resp = conn.getresponse()
+        resp_body = resp.read().decode("utf-8", errors="replace")
+        resp_headers = dict(resp.getheaders())
+        conn.close()
+        return resp.status, resp_headers, resp_body
+
+    def _fake_feishu_req(self, path, method="GET", body=None, token="", timeout=18):
+        if method == "GET":
+            if config.TEAM_WALL_MASTER_TABLE_ID in path:
+                return {"code": 0, "data": {"items": SAMPLE_RAW_MASTER, "has_more": False}}
+            if config.TEAM_WALL_TEAMS_TABLE_ID in path:
+                return {"code": 0, "data": {"items": SAMPLE_RAW_TEAMS + self.written_teams, "has_more": False}}
+            if config.TEAM_WALL_PROFILES_TABLE_ID in path:
+                return {"code": 0, "data": {"items": SAMPLE_RAW_PROFILES + self.written_profiles, "has_more": False}}
+        if method == "POST":
+            # Guard: NEVER allow any write to Base 1
+            self.assertNotIn(config.TEAM_WALL_MASTER_APP_TOKEN, path)
+            self.assertNotIn(config.TEAM_WALL_MASTER_TABLE_ID, path)
+            rec = {"record_id": f"rec_new_{len(self.written_teams) + len(self.written_profiles) + 1}", "fields": body["fields"]}
+            if config.TEAM_WALL_TEAMS_TABLE_ID in path:
+                self.written_teams.append(rec)
+            elif config.TEAM_WALL_PROFILES_TABLE_ID in path:
+                self.written_profiles.append(rec)
+            return {"code": 0, "data": {"record": rec}}
+        raise AssertionError(f"Unexpected Feishu call: {method} {path}")
+
+    def test_auth_rejection_and_cookie_flow(self):
+        # 1. No auth -> 401 on GET and POST
+        st, _, raw = self._req("GET", "/opc/api/team-wall/data")
+        self.assertEqual(st, 401)
+        self.assertNotIn("鹏鹏", raw)
+
+        st, _, _ = self._req("POST", "/opc/api/team-wall/teams", body={"队名": "未授权队"})
+        self.assertEqual(st, 401)
+
+        st, _, _ = self._req("POST", "/opc/api/team-wall/profile", body={"微信群昵称": "鹏鹏", "个人背景与能提供": "x"})
+        self.assertEqual(st, 401)
+
+        # 2. Wrong passcode -> 401
+        st, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"X-OPC-Access-Code": "wrong_code"})
+        self.assertEqual(st, 401)
+
+        st, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "wrong_code"})
+        self.assertEqual(st, 401)
+
+        # 3. Valid auth -> sets HttpOnly cookie -> GET /data succeeds
+        st, hdrs, raw = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "test_passcode_999"})
+        self.assertEqual(st, 200)
+        cookie_hdr = hdrs.get("Set-Cookie") or hdrs.get("set-cookie") or ""
+        self.assertIn("qb_opc_team_wall=", cookie_hdr)
+        self.assertIn("HttpOnly", cookie_hdr)
+        cookie_kv = cookie_hdr.split(";", 1)[0]
+
+        with mock.patch("feishu_client.get_tenant_token", return_value="fake_tok"), \
+             mock.patch("feishu_client._feishu_req", side_effect=self._fake_feishu_req):
+            st, _, raw = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": cookie_kv})
+            self.assertEqual(st, 200)
+            self.assertNotIn("WX0dwJJSviUXwgksZO8caEK1ndb", raw)
+            data = json.loads(raw)
+            self.assertTrue(data["ok"])
+            self.assertEqual(len(data["crew"]), 2)
+            self.assertFalse(data["cached"])
+            self.assertEqual(data["feishu_team_base_url"], config.TEAM_WALL_PUBLIC_BASE_URL)
+            for c in data["crew"]:
+                self.assertEqual(set(c.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
+
+            # Second call hits cache
+            st2, _, raw2 = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": cookie_kv})
+            self.assertEqual(st2, 200)
+            self.assertTrue(json.loads(raw2)["cached"])
+
+            # ?refresh=1 bypasses cache
+            st3, _, raw3 = self._req("GET", "/opc/api/team-wall/data?refresh=1", headers={"Cookie": cookie_kv})
+            self.assertEqual(st3, 200)
+            self.assertFalse(json.loads(raw3)["cached"])
+
+            # POST /teams writes to Base 2 Table 1, invalidates cache, returns enriched team
+            st4, _, raw4 = self._req(
+                "POST",
+                "/opc/api/team-wall/teams",
+                headers={"Cookie": cookie_kv},
+                body={
+                    "队名": "新建测试队",
+                    "队长微信群昵称": "鹏鹏",
+                    "面向客群": "ToC",
+                    "商业模式类型": "课程社群与知识产品",
+                    "预期偏好": "1–2档(副业/个体)",
+                    "目标人数": "4",
+                    "队伍目的": "一起跑通第2关市场预判",
+                    "队伍机制": "每周互评1次，作业回大群交",
+                    "招募船员偏好": "ToC方向优先",
+                    "招募正文": "再招3位同频伙伴，队长不代做。",
+                    "已确认成员昵称": "未上墙新伙伴",
+                },
+            )
+            self.assertEqual(st4, 200)
+            res4 = json.loads(raw4)
+            self.assertTrue(res4["ok"])
+            self.assertEqual(res4["team"]["队名"], "新建测试队")
+            self.assertEqual(len(res4["team"]["members"]), 2)
+            self.assertTrue(res4["team"]["members"][0]["matched"])
+            self.assertFalse(res4["team"]["members"][1]["matched"])
+
+            # POST /profile writes to Base 2 Table 2, invalidates cache, merges into crew
+            st5, _, raw5 = self._req(
+                "POST",
+                "/opc/api/team-wall/profile",
+                headers={"Cookie": cookie_kv},
+                body={
+                    "微信群昵称": "鹏鹏",
+                    "个人背景与能提供": "最新实测背景",
+                    "目前卡点与想找队友": "最新实测卡点",
+                },
+            )
+            self.assertEqual(st5, 200)
+            res5 = json.loads(raw5)
+            self.assertTrue(res5["ok"])
+            self.assertTrue(res5["matched_in_wall"])
+            self.assertEqual(res5["crew_record"]["个人背景与能提供"], "最新实测背景")
+
+
+if __name__ == "__main__":
+    unittest.main()
