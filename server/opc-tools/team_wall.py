@@ -56,7 +56,6 @@ VALID_EXPECT_PREFS = (
     "5档+(团队化)",
     "不限",
 )
-VALID_TARGET_SIZES = ("3", "4", "5")
 VALID_RECRUIT_STATUSES = ("招募中", "已满员")
 
 # Normalization helpers for common ASCII hyphen variants -> Feishu exact en-dash options
@@ -195,18 +194,6 @@ def split_member_nicknames(raw: str) -> List[str]:
         seen.add(key)
         out.append(nick)
     return out
-
-
-def _normalize_target_size(raw: Any) -> Optional[str]:
-    if raw is None or isinstance(raw, bool):
-        return None
-    s = str(raw).strip()
-    m = re.search(r"([345])", s)
-    if s in VALID_TARGET_SIZES:
-        return s
-    if m and s in ("3人", "4人", "5人", "5人(上限)", "4人（推荐）", "5人（硬上限）"):
-        return m.group(1)
-    return None
 
 
 def _normalize_expect_pref(raw: Any) -> str:
@@ -382,14 +369,11 @@ def enrich_team_record(
         seen_keys.add(k)
         members.append(_build_member_card(nick, "队员", exact_map, lower_map))
 
-    raw_size = feishu_client._cell_to_text(fields.get("目标人数"))
-    norm_size = _normalize_target_size(raw_size) or "4"
-    target_size_int = int(norm_size)
-
     status = feishu_client._cell_to_text(fields.get("招募状态"))
     if status not in VALID_RECRUIT_STATUSES:
         status = "招募中"
 
+    member_count = max(1, len(members))
     created_at = feishu_client._cell_to_text(fields.get("创建时间"))
     return {
         "record_id": str(rec.get("record_id") or ""),
@@ -398,7 +382,7 @@ def enrich_team_record(
         "面向客群": feishu_client._cell_to_text(fields.get("面向客群")),
         "商业模式类型": feishu_client._cell_to_text(fields.get("商业模式类型")),
         "预期偏好": _normalize_expect_pref(feishu_client._cell_to_text(fields.get("预期偏好"))),
-        "目标人数": target_size_int,
+        "member_count": member_count,
         "队伍目的": feishu_client._cell_to_text(fields.get("队伍目的")),
         "队伍机制": feishu_client._cell_to_text(fields.get("队伍机制")),
         "招募船员偏好": feishu_client._cell_to_text(fields.get("招募船员偏好")),
@@ -530,14 +514,9 @@ def validate_team_input(body: Dict[str, Any]) -> Dict[str, str]:
     if expect_pref not in VALID_EXPECT_PREFS:
         raise TeamWallValidationError("「预期偏好」请选择有效的预期档位或「不限」")
 
-    target_size = _normalize_target_size(body.get("目标人数"))
-    if not target_size:
-        raise TeamWallValidationError("「目标人数」仅支持 3、4 或 5 人")
-
     fields["面向客群"] = audience
     fields["商业模式类型"] = model
     fields["预期偏好"] = expect_pref
-    fields["目标人数"] = target_size
     fields["招募状态"] = "招募中"
     fields["创建时间"] = bj_now_str()
     return fields

@@ -128,11 +128,10 @@ SAMPLE_RAW_TEAMS = [
             "面向客群": "ToB",
             "商业模式类型": "AI工具与工作流产品",
             "预期偏好": "1–2档(副业/个体)",
-            "目标人数": "4",
             "队伍目的": "死磕第2-3关市场预判与首单",
             "队伍机制": "每周日晚互评，正式作业回大群，官方不进小群托管",
             "招募船员偏好": "优先ToB/AI方向",
-            "招募正文": "招2位同频伙伴，队长仅做节奏提醒不代做。",
+            "招募正文": "招募同频伙伴，队长仅做节奏提醒不代做。",
             "已确认成员昵称": "鹏鹏， 未知昵称X、李翔; 未知昵称Y\n鹏鹏",
             "招募状态": "招募中",
             "创建时间": "2026-12-22 10:00:00",
@@ -180,6 +179,11 @@ class TestTeamWallUnit(unittest.TestCase):
         # Captain 李翔 + 鹏鹏 + 未知昵称X + 未知昵称Y (deduped 李翔 & 鹏鹏)
         self.assertEqual([m["name"] for m in t["members"]], ["李翔", "鹏鹏", "未知昵称X", "未知昵称Y"])
         self.assertEqual([m["role"] for m in t["members"]], ["队长", "队员", "队员", "队员"])
+        self.assertEqual(t["member_count"], 4)
+        self.assertEqual(t["招募状态"], "招募中")
+        self.assertNotIn("目标人数", t)
+        self.assertNotIn("target_size", t)
+        self.assertNotIn("missing_count", t)
         self.assertTrue(t["members"][0]["matched"])
         self.assertEqual(t["members"][0]["面向客群"], "ToB")
         self.assertTrue(t["members"][1]["matched"])
@@ -189,15 +193,79 @@ class TestTeamWallUnit(unittest.TestCase):
         self.assertEqual(t["members"][2]["核心能力"], "")
         self.assertFalse(t["members"][3]["matched"])
 
+    def test_no_target_size_compat_and_min_member_count(self):
+        self.assertFalse(hasattr(team_wall, "VALID_TARGET_SIZES"))
+        crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
+        raw_cases = [
+            # Case 1: Feishu table already dropped 目标人数 column, only captain
+            {
+                "record_id": "team_no_col",
+                "fields": {
+                    "队名": "无上限单人发起队",
+                    "队长微信群昵称": "鹏鹏",
+                    "面向客群": "ToC",
+                    "商业模式类型": "课程社群与知识产品",
+                    "预期偏好": "不限",
+                    "队伍目的": "一起推进第2关验证",
+                    "队伍机制": "每周互评，正式作业回大群",
+                    "招募船员偏好": "同频伙伴",
+                    "招募正文": "欢迎申请，队长不代做。",
+                    "已确认成员昵称": "",
+                    "招募状态": "招募中",
+                    "创建时间": "2026-12-22 12:00:00",
+                },
+            },
+            # Case 2: Legacy Feishu row still carries 目标人数 column -> ignored cleanly
+            {
+                "record_id": "team_legacy_col",
+                "fields": {
+                    "队名": "存量兼容队",
+                    "队长微信群昵称": "李翔",
+                    "面向客群": "ToB",
+                    "商业模式类型": "AI工具与工作流产品",
+                    "预期偏好": "不限",
+                    "目标人数": "5",
+                    "队伍目的": "一起推进第2关验证",
+                    "队伍机制": "每周互评，正式作业回大群",
+                    "招募船员偏好": "同频伙伴",
+                    "招募正文": "欢迎申请，队长不代做。",
+                    "已确认成员昵称": "鹏鹏",
+                    "招募状态": "已满员",
+                    "创建时间": "2026-12-22 11:00:00",
+                },
+            },
+            # Case 3: Team name present but empty captain -> member_count floors at 1
+            {
+                "record_id": "team_min_floor",
+                "fields": {
+                    "队名": "保底计数队",
+                    "队长微信群昵称": "",
+                    "已确认成员昵称": "",
+                    "招募状态": "招募中",
+                    "创建时间": "2026-12-22 09:00:00",
+                },
+            },
+        ]
+        teams = team_wall.enrich_teams(raw_cases, crew)
+        by_id = {t["record_id"]: t for t in teams}
+        self.assertEqual(by_id["team_no_col"]["member_count"], 1)
+        self.assertEqual(by_id["team_no_col"]["招募状态"], "招募中")
+        self.assertEqual(by_id["team_legacy_col"]["member_count"], 2)
+        self.assertEqual(by_id["team_legacy_col"]["招募状态"], "已满员")
+        self.assertEqual(by_id["team_min_floor"]["member_count"], 1)
+        for t in teams:
+            self.assertNotIn("目标人数", t)
+            self.assertNotIn("target_size", t)
+            self.assertNotIn("missing_count", t)
+
     def test_validation_and_forbidden_words(self):
-        # Legitimate disclaimers must PASS
+        # Legitimate disclaimers must PASS without 目标人数
         ok_body = {
             "队名": "合规实操队",
             "队长微信群昵称": "鹏鹏",
             "面向客群": "ToC",
             "商业模式类型": "课程社群与知识产品",
             "预期偏好": "1-2档(副业/个体)",  # ASCII hyphen normalized to en-dash
-            "目标人数": 4,
             "队伍目的": "冲刺第2关预判与首单验证",
             "队伍机制": "每周互评，正式作业回大群，官方不进小群托管",
             "招募船员偏好": "同频实干伙伴",
@@ -205,8 +273,13 @@ class TestTeamWallUnit(unittest.TestCase):
         }
         fields = team_wall.validate_team_input(ok_body)
         self.assertEqual(fields["预期偏好"], "1–2档(副业/个体)")
-        self.assertEqual(fields["目标人数"], "4")
+        self.assertNotIn("目标人数", fields)
         self.assertEqual(fields["招募状态"], "招募中")
+
+        # Legacy client passing 目标人数 (even arbitrary value) is silently ignored and omitted from Feishu payload
+        legacy_body = dict(ok_body, 目标人数="99")
+        legacy_fields = team_wall.validate_team_input(legacy_body)
+        self.assertNotIn("目标人数", legacy_fields)
 
         # Forbidden term must FAIL
         bad_body = dict(ok_body, 招募正文="加入我们付费进群，保底变现稳赚不赔")
@@ -319,6 +392,12 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertEqual(data["feishu_team_base_url"], config.TEAM_WALL_PUBLIC_BASE_URL)
             for c in data["crew"]:
                 self.assertEqual(set(c.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
+            self.assertEqual(len(data["teams"]), 1)
+            self.assertEqual(data["teams"][0]["member_count"], 4)
+            self.assertEqual(data["teams"][0]["招募状态"], "招募中")
+            self.assertNotIn("目标人数", data["teams"][0])
+            self.assertNotIn("target_size", data["teams"][0])
+            self.assertNotIn("missing_count", data["teams"][0])
 
             # Second call hits cache
             st2, _, raw2 = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": cookie_kv})
@@ -330,7 +409,7 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertEqual(st3, 200)
             self.assertFalse(json.loads(raw3)["cached"])
 
-            # POST /teams writes to Base 2 Table 1, invalidates cache, returns enriched team
+            # POST /teams without 目标人数 writes to Base 2 Table 1 without 目标人数, invalidates cache, returns enriched team
             st4, _, raw4 = self._req(
                 "POST",
                 "/opc/api/team-wall/teams",
@@ -341,11 +420,10 @@ class TestTeamWallHTTP(unittest.TestCase):
                     "面向客群": "ToC",
                     "商业模式类型": "课程社群与知识产品",
                     "预期偏好": "1–2档(副业/个体)",
-                    "目标人数": "4",
                     "队伍目的": "一起跑通第2关市场预判",
                     "队伍机制": "每周互评1次，作业回大群交",
                     "招募船员偏好": "ToC方向优先",
-                    "招募正文": "再招3位同频伙伴，队长不代做。",
+                    "招募正文": "欢迎同频伙伴加入，队长不代做。",
                     "已确认成员昵称": "未上墙新伙伴",
                 },
             )
@@ -353,9 +431,40 @@ class TestTeamWallHTTP(unittest.TestCase):
             res4 = json.loads(raw4)
             self.assertTrue(res4["ok"])
             self.assertEqual(res4["team"]["队名"], "新建测试队")
+            self.assertEqual(res4["team"]["member_count"], 2)
+            self.assertEqual(res4["team"]["招募状态"], "招募中")
+            self.assertNotIn("目标人数", res4["team"])
+            self.assertNotIn("target_size", res4["team"])
+            self.assertNotIn("missing_count", res4["team"])
+            self.assertNotIn("目标人数", self.written_teams[-1]["fields"])
             self.assertEqual(len(res4["team"]["members"]), 2)
             self.assertTrue(res4["team"]["members"][0]["matched"])
             self.assertFalse(res4["team"]["members"][1]["matched"])
+
+            # Legacy client passing 目标人数 still succeeds and does not send 目标人数 to Feishu
+            st4b, _, raw4b = self._req(
+                "POST",
+                "/opc/api/team-wall/teams",
+                headers={"Cookie": cookie_kv},
+                body={
+                    "队名": "旧客户端兼容队",
+                    "队长微信群昵称": "李翔",
+                    "面向客群": "ToB",
+                    "商业模式类型": "AI工具与工作流产品",
+                    "预期偏好": "不限",
+                    "目标人数": "5",
+                    "队伍目的": "验证旧客户端字段兼容",
+                    "队伍机制": "每周互评，正式作业回大群",
+                    "招募船员偏好": "同频伙伴",
+                    "招募正文": "欢迎加入，队长不代做。",
+                },
+            )
+            self.assertEqual(st4b, 200)
+            res4b = json.loads(raw4b)
+            self.assertTrue(res4b["ok"])
+            self.assertEqual(res4b["team"]["member_count"], 1)
+            self.assertNotIn("目标人数", res4b["team"])
+            self.assertNotIn("目标人数", self.written_teams[-1]["fields"])
 
             # POST /profile writes to Base 2 Table 2, invalidates cache, merges into crew
             st5, _, raw5 = self._req(

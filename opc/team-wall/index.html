@@ -694,9 +694,6 @@
     font-weight: 700;
     color: #334155;
   }
-  .progress-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 999px; background: #10b981; }
-  .team-card.is-full .progress-fill { background: #94a3b8; }
 
   .member-list { display: flex; flex-direction: column; gap: 7px; }
   .member-profile {
@@ -716,16 +713,6 @@
   .mp-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
   .mp-line { font-size: 12px; color: #334155; line-height: 1.48; word-break: break-word; }
   .mp-line strong { color: #64748b; font-weight: 600; }
-  .slot-row {
-    border: 1px dashed #6ee7b7;
-    background: #f0fdf4;
-    color: #047857;
-    border-radius: 9px;
-    padding: 7px 11px;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
-  }
 
   .team-foot {
     margin-top: auto;
@@ -1102,14 +1089,14 @@
     <section id="view-hall" class="hidden">
       <div class="notice-bar hall-notice" id="hall-notice">
         <span><strong>组队公约与同步机制：</strong>点「+ 创建新队伍」将直接写入独立飞书《自由组队招募表》实时同步；小群只晒作业与互提问题，正式作业统一回大群提交，官方不进小群托管。</span>
-        <span class="notice-sub">队长确认新队员入队或满员封队时，请点击右上角「队长加人 / 改满员（去飞书表）」追加成员昵称或切换招募状态，本页将自动联表带出每位队员的能力与商业模式。</span>
+        <span class="notice-sub">队伍不设硬性人数上限，按实际节奏由队长随时开启或暂停招募；点击右上角「队长加人 / 改满员（去飞书表）」即可追加成员昵称或切换招募状态，本页将自动联表带出每位队员的能力与商业模式。</span>
       </div>
 
       <div class="kpi-strip" id="hall-kpis">
         <div class="kpi"><div class="kpi-num" id="kpi-team-total">0</div><div class="kpi-label">大厅队伍总数</div></div>
         <div class="kpi"><div class="kpi-num green" id="kpi-team-open">0</div><div class="kpi-label">招募中（可申请）</div></div>
         <div class="kpi"><div class="kpi-num" id="kpi-team-full">0</div><div class="kpi-label">已满员</div></div>
-        <div class="kpi"><div class="kpi-num blue">3–4 人</div><div class="kpi-label">建议每队规模（上限 5 人）</div></div>
+        <div class="kpi"><div class="kpi-num blue">不限人数</div><div class="kpi-label">不设人数上限 · 队长自主控状态</div></div>
       </div>
 
       <div class="filter-panel" id="hall-filter-panel">
@@ -1146,7 +1133,7 @@
           <ol>
             <li>点击右侧按钮打开独立飞书《自由组队招募表》，找到你创建的队伍行。</li>
             <li>在「已确认成员昵称」列用逗号、顿号或换行追加队员的微信群昵称，系统自动从《船员信息墙》关联带出队员的客群、商业模式、预期、核心能力与第 1 关方向。</li>
-            <li>满员后把「招募状态」切为「已满员」，回到本页点「🔄 刷新同步」即可即时更新。</li>
+            <li>队伍不设硬性人数上限，如需按实际节奏暂停招募，把「招募状态」切为「已满员」，回到本页点「🔄 刷新同步」即可即时更新。</li>
           </ol>
           <a
             id="link-feishu-manage-bottom"
@@ -1360,7 +1347,7 @@
         }))
       : [];
 
-    const sizeNum = Number(raw['目标人数']) || 4;
+    const memberCount = Math.max(1, Number(raw.member_count) || members.length || 1);
     return {
       id: String(raw.record_id || ('team-' + idx)),
       name: String(raw['队名'] || '').trim(),
@@ -1368,7 +1355,7 @@
       audience: String(raw['面向客群'] || '').trim(),
       model: String(raw['商业模式类型'] || '').trim(),
       low: String(raw['预期偏好'] || '').trim(),
-      targetSize: sizeNum,
+      memberCount,
       purpose: String(raw['队伍目的'] || '').trim(),
       mechanism: String(raw['队伍机制'] || '').trim(),
       preference: String(raw['招募船员偏好'] || '').trim(),
@@ -2034,14 +2021,8 @@
 
   function renderTeamCard(team) {
     const isFull = team.status === '已满员';
-    const filled = team.members.length;
-    const slotsLeft = Math.max(0, team.targetSize - filled);
-    const pct = Math.min(100, Math.round((filled / Math.max(1, team.targetSize)) * 100));
-    const statusText = isFull ? '已满员' : `招募中 · 缺 ${slotsLeft} 人`;
-
-    const openSlotHtml = (!isFull && slotsLeft > 0)
-      ? `<div class="slot-row">+ 剩余 ${slotsLeft} 个名额 · 欢迎同频或能力互补的船员私聊队长申请</div>`
-      : '';
+    const memberCount = team.memberCount;
+    const statusText = isFull ? '已满员' : '招募中';
 
     const audPill = team.audience ? `<span class="pill pill-aud-${esc(team.audience)}">${esc(team.audience)}</span>` : '';
     const modPill = team.model ? `<span class="pill pill-model">${esc(team.model)}</span>` : '';
@@ -2053,7 +2034,10 @@
           <div class="team-title-area">
             <h3 class="team-name">${esc(team.name)}</h3>
           </div>
-          <span class="recruit-badge ${isFull ? 'recruit-full' : 'recruit-open'}">${statusText}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span class="pill pill-low" style="font-weight:700;">当前 ${memberCount} 人</span>
+            <span class="recruit-badge ${isFull ? 'recruit-full' : 'recruit-open'}">${statusText}</span>
+          </div>
         </div>
 
         <div class="pills">${audPill}${modPill}${lowPill}</div>
@@ -2067,13 +2051,11 @@
 
         <div class="roster-section">
           <div class="roster-head">
-            <span>👥 队员能力与商业模式档案（${filled} / ${team.targetSize} 人）</span>
-            <span style="font-weight:500;color:#64748b;">${isFull ? '已封队' : `还缺 ${slotsLeft} 人`}</span>
+            <span>👥 队员能力与商业模式档案（当前 ${memberCount} 人）</span>
+            <span style="font-weight:500;color:#64748b;">${isFull ? '已满员 · 暂停招募' : '招募中 · 欢迎申请'}</span>
           </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="member-list">
             ${team.members.map(renderMemberProfile).join('')}
-            ${openSlotHtml}
           </div>
         </div>
 
@@ -2102,7 +2084,7 @@
         <div class="empty-state">
           <p class="empty-state-title">招募大厅还没有队伍，欢迎发起第一支小队</p>
           <p class="empty-state-sub">
-            先去「船员信息墙」看看同频或能力互补的伙伴，也可以直接点下方按钮发布你的招募卡片（建议 3–4 人小队，上限 5 人），提交后实时同步到大厅。
+            先去「船员信息墙」看看同频或能力互补的伙伴，也可以直接点下方按钮发布你的招募卡片（队伍不设硬性人数上限，按实际节奏由队长随时开启或暂停招募），提交后实时同步到大厅。
           </p>
           <button type="button" class="action-btn blue" id="btn-empty-create">+ 创建新队伍</button>
         </div>
@@ -2133,10 +2115,10 @@
   function openApplyModal(teamId) {
     const team = TEAM_DATA.find(t => t.id === teamId);
     if (!team) return;
-    const slotsLeft = Math.max(0, team.targetSize - team.members.length);
     const bodyHtml = `
       <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span class="recruit-badge recruit-open" style="font-size:11px;padding:2px 8px;">招募中 · 缺 ${slotsLeft} 人</span>
+        <span class="pill pill-low" style="font-weight:700;">当前 ${team.memberCount} 人</span>
+        <span class="recruit-badge recruit-open" style="font-size:11px;padding:2px 8px;">招募中</span>
       </div>
       <div class="modal-captain-row">
         <div>
@@ -2148,7 +2130,7 @@
       <div class="charter-item pitch" style="font-size:12.5px;"><strong>招募正文：</strong>${esc(team.pitch)}</div>
       <ol class="modal-steps">
         <li><strong>第 1 步 · 微信大群私聊申请：</strong>复制上方队长昵称，去微信实战大群搜索私聊申请（附上你的一句话方向，或让队长查看你在「船员信息墙」的名片）。</li>
-        <li><strong>第 2 步 · 队长确认并飞书同步：</strong>双方确认入队并拉小群后，队长前往独立飞书《自由组队招募表》把你的微信群昵称填入「已确认成员昵称」，系统自动关联带出你的能力与商业模式；满员后切换「已满员」封队。小群不做情绪树洞，正式作业回大群交。</li>
+        <li><strong>第 2 步 · 队长确认并飞书同步：</strong>双方确认入队并拉小群后，队长前往独立飞书《自由组队招募表》把你的微信群昵称填入「已确认成员昵称」，系统自动关联带出你的能力与商业模式；如需暂停招募，队长可随时将状态切换为「已满员」。小群不做情绪树洞，正式作业回大群交。</li>
       </ol>
     `;
     openModal(`申请加入「${team.name}」`, bodyHtml, '<button type="button" class="btn-ghost" data-close-modal="1">关闭</button>');
@@ -2161,7 +2143,7 @@
   function openCreateTeamModal() {
     const bodyHtml = `
       <div class="form-helper-bar">
-        <span>提交后将实时写入飞书《自由组队招募表》并在大厅展示；如需参考写法可点右侧填入示例后修改为你的真实信息。</span>
+        <span>提交后将实时写入飞书《自由组队招募表》并在大厅展示；队伍不设硬性人数上限，按实际节奏由队长随时开启或暂停招募。</span>
         <div style="display:flex;gap:6px;">
           <button type="button" class="action-btn blue" id="btn-fill-sample" style="padding:4px 10px;font-size:11.8px;">✨ 一键填入参考示例</button>
           <button type="button" class="btn-ghost" id="btn-reset-form" style="padding:4px 9px;font-size:11.8px;">清空</button>
@@ -2201,24 +2183,17 @@
           </div>
         </div>
 
-        <div class="form-row-2">
-          <div class="field">
-            <label>预期偏好 <span class="req">*</span></label>
-            <select id="f-low" required>
-              <option value="1–2档(副业/个体)">1–2档(副业/个体)</option>
-              <option value="3–4档(小成/工作室)">3–4档(小成/工作室)</option>
-              <option value="5档+(团队化)">5档+(团队化)</option>
-              <option value="不限">不限</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>目标人数 <span class="req">*</span></label>
-            <select id="f-size" required>
-              <option value="3">3 人</option>
-              <option value="4" selected>4 人（推荐）</option>
-              <option value="5">5 人（硬上限）</option>
-            </select>
-          </div>
+        <div class="field">
+          <label>
+            <span>预期偏好 <span class="req">*</span></span>
+            <span class="hint-inline">队伍不设硬性人数上限，可随时在飞书表切换招募状态</span>
+          </label>
+          <select id="f-low" required>
+            <option value="1–2档(副业/个体)">1–2档(副业/个体)</option>
+            <option value="3–4档(小成/工作室)">3–4档(小成/工作室)</option>
+            <option value="5档+(团队化)">5档+(团队化)</option>
+            <option value="不限">不限</option>
+          </select>
         </div>
 
         <div class="field">
@@ -2230,7 +2205,7 @@
         <div class="field">
           <label>队伍机制 <span class="req">*</span></label>
           <input type="text" id="f-mechanism" required maxlength="300" placeholder="写清互评节奏与边界约定" />
-          <div class="field-example">参考：3–4 人小群，每周三/周日晚晒进展并互提 1 条可改问题；正式作业回大群交，不做情绪树洞</div>
+          <div class="field-example">参考：轻自治互助小群，每周三/周日晚晒进展并互提 1 条可改问题；正式作业回大群交，不做情绪树洞，官方不进小群托管</div>
         </div>
 
         <div class="field">
@@ -2244,8 +2219,8 @@
             <span>招募正文 <span class="req">*</span></span>
             <span class="hint-inline" id="pitch-counter">0 / 100 字</span>
           </label>
-          <textarea id="f-pitch" required maxlength="140" placeholder="精简说明招募人数、互评节奏与队长免责声明（建议 ≤100 字，上限 140 字）"></textarea>
-          <div class="field-example">参考：招 2–3 位做 B 端服务或 AI 落地的伙伴组成 4 人轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。</div>
+          <textarea id="f-pitch" required maxlength="140" placeholder="精简说明招募方向、互评节奏与队长免责声明（建议 ≤100 字，上限 140 字）"></textarea>
+          <div class="field-example">参考：招募做 B 端服务或 AI 落地的同频伙伴组建轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。</div>
         </div>
 
         <div class="field">
@@ -2296,11 +2271,10 @@
       $('f-audience').value = 'ToB';
       $('f-model').value = '咨询诊断与定制服务';
       $('f-low').value = '3–4档(小成/工作室)';
-      $('f-size').value = '4';
       $('f-purpose').value = '死磕第 2–3 关验证与首单破零，每周互相盯进度防拖延';
-      $('f-mechanism').value = '3–4 人小群，每周三/周日晚晒进展并互提 1 条可改问题；正式作业回大群交，不做情绪树洞';
+      $('f-mechanism').value = '轻自治互助小群，每周三/周日晚晒进展并互提 1 条可改问题；正式作业回大群交，不做情绪树洞，官方不进小群托管';
       $('f-preference').value = '优先 ToB 咨询/AI 落地、下限 2–4 档、每周能稳定投入 5 小时以上，技能互补更佳';
-      $('f-pitch').value = '招 3 位做 B 端服务或 AI 落地的伙伴组成 4 人轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。';
+      $('f-pitch').value = '招募做 B 端服务或 AI 落地的同频伙伴组建轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。';
       updateCounter();
       updateCapPreview();
       $('f-captain').focus();
@@ -2328,7 +2302,6 @@
         '面向客群': $('f-audience').value,
         '商业模式类型': $('f-model').value,
         '预期偏好': $('f-low').value,
-        '目标人数': $('f-size').value,
         '队伍目的': $('f-purpose').value.trim(),
         '队伍机制': $('f-mechanism').value.trim(),
         '招募船员偏好': $('f-preference').value.trim(),
