@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pure-stdlib, Python 3.6 compatible multi-channel evidence collector for POST /opc/api/evidence-pack."""
 
+import ast
 import concurrent.futures
 from datetime import datetime, timezone
 import json
@@ -34,12 +35,12 @@ SOURCE_LABELS: Dict[str, str] = {
     "douyin": "抖音",
     "wechat": "微信",
     "bocha": "博查网页",
-    "tavily": "Tavily",
+    "tavily": "全网深搜",
 }
 
 CHANNEL_LABELS: Dict[str, str] = {
     "bocha": "博查网页",
-    "tavily": "Tavily",
+    "tavily": "全网深搜",
     "tikhub_xhs": "小红书",
     "tikhub_douyin": "抖音",
     "tikhub_wechat": "微信",
@@ -66,9 +67,45 @@ _AD_PATTERNS = re.compile(
     r"主页看|看我主页|加我免费领|免费送资料|招代理|兼职日结|日入过千|日入过万|"
     r"私信发你|滴滴我|已回关|互粉|互赞|扫码进群|加v领|vx同号|加微领|"
     r"点击下方链接领取|限时免费领取|代理加盟招商|躺赚|无门槛月入|"
-    r"源头厂家批发|一件代发加微|免费领课加|领取全套资料请私信"
+    r"源头厂家批发|一件代发加微|免费领课加|领取全套资料请私信|"
+    r"加盟热线|免费咨询热线|全国招商|招商电话|客服热线|400-\d{3,4}-\d{3,4}|"
+    r"详情请咨询|点击咨询官网|官网入口|百科seo|代写代发|软文推广|霸屏推广|全网推广|"
+    r"免费领资料|免费领取资料|加微信领取|私信领取|评论区扣|扣1领取|扣666|诚招代理|诚邀加盟"
     r")"
 )
+
+_FRANCHISE_AD_PATTERNS = re.compile(
+    r"(?i)("
+    r"招商加盟|加盟费|加盟条件|加盟政策|加盟优势|加盟流程|加盟扶持|加盟支持|"
+    r"品牌加盟|连锁加盟|整店输出|总部扶持|官网加盟|免费考察|预约考察|加盟哪家好|加盟多少钱"
+    r")"
+)
+
+_DRIFT_PROXY_PATERNITY_RE = re.compile(
+    r"(?i)(代理\s*ip|ip\s*代理|动态\s*ip|静态\s*ip|住宅\s*ip|独享\s*ip|高匿\s*ip|拨号\s*ip|换\s*ip\s*软件|爬虫\s*ip|"
+    r"亲子鉴定|dna\s*鉴定|司法鉴定|隐私亲子鉴定|落户鉴定)"
+)
+_SEED_PROXY_PATERNITY_RE = re.compile(r"(?i)(代理\s*ip|ip\s*代理|住宅\s*ip|爬虫|亲子鉴定|dna|司法鉴定)")
+
+_DRIFT_ONLINE_SCHOOL_SAAS_RE = re.compile(
+    r"(?i)(网校系统|网校软件|知识付费系统|知识付费软件|知识付费平台搭建|在线教育系统开发|"
+    r"网校搭建报价|小鹅通收费标准|小鹅通一年多少钱|创客匠人收费)"
+)
+_SEED_ONLINE_SCHOOL_SAAS_RE = re.compile(
+    r"(?i)(网校|知识付费系统|知识付费软件|小鹅通|创客匠人|短书|saas|教育系统)"
+)
+
+_HASHTAG_RE = re.compile(r"#[^\s#]{1,32}")
+_DOUYIN_FACT_RE = re.compile(r"(?:\d|元|块|万|折|坑|骗|退|贵|便宜|体验|报价|收费|成本|利润|转化|复购|获客|交付)")
+_SNIPPET_PREFIX_RE = re.compile(r"^(?:(?:赞:\d+(?:/藏:\d+)?/评:\d+｜)|(?:【[^】]{1,40}】))+")
+_PORTAL_ROOT_DOMAINS = (
+    "sohu.com", "163.com", "toutiao.com", "sina.com.cn", "qq.com",
+    "baidu.com", "ifeng.com", "jiameng.com", "3158.cn", "jmw.com.cn",
+)
+_GENERIC_SITE_TAGS: Set[str] = {
+    "知乎", "36氪", "搜狐", "搜狐网", "网易", "今日头条", "头条", "百度",
+    "百家号", "腾讯网", "新浪", "凤凰网", "行业一线复盘", "商业复盘",
+}
 
 _STOP_BIGRAMS: Set[str] = {
     "帮助", "解决", "问题", "服务", "产品", "公司", "企业", "个人", "用户",
@@ -80,15 +117,65 @@ _TRACKING_PARAM_PREFIXES = ("utm_", "spm", "share_", "xsec_", "source", "from", 
 
 
 def scrub_text(text: Any) -> str:
-    """Strip HTML tags, scrub PII (phone/email/WeChat/QQ), and collapse whitespace."""
+    """Strip HTML tags, scrub PII (phone/email/WeChat/QQ), prevent raw dict/list leakage, and collapse whitespace."""
     if text is None:
         return ""
+    if isinstance(text, dict):
+        extracted = (
+            text.get("title") or text.get("name") or text.get("text")
+            or text.get("content") or text.get("desc") or ""
+        )
+        if not extracted or isinstance(extracted, (dict, list)):
+            return ""
+        text = extracted
+    elif isinstance(text, list):
+        parts = [scrub_text(x) for x in text if isinstance(x, (str, int, float))]
+        text = " ".join(p for p in parts if p)
     s = _HTML_TAG_RE.sub(" ", str(text))
     s = _PHONE_RE.sub("[已脱敏手机号]", s)
     s = _EMAIL_RE.sub("[已脱敏邮箱]", s)
     s = _CONTACT_RE.sub(r"\1:[已脱敏账号]", s)
     s = _WHITESPACE_RE.sub(" ", s).strip()
     return s
+
+
+def _parse_wechat_source(raw_src: Any) -> Tuple[str, str]:
+    """Safely parse TikHub WeChat `source` field (dict, JSON/dict string, or plain string) into (title, YYYY-MM-DD)."""
+    if raw_src is None or raw_src == "":
+        return "", ""
+    if isinstance(raw_src, dict):
+        title = scrub_text(
+            raw_src.get("title") or raw_src.get("name") or raw_src.get("account")
+            or raw_src.get("nickname") or raw_src.get("author") or ""
+        )
+        dt_raw = (
+            raw_src.get("dateTime") or raw_src.get("datetime") or raw_src.get("publish_time")
+            or raw_src.get("time") or raw_src.get("date") or ""
+        )
+        return title, normalize_date(dt_raw)
+    if isinstance(raw_src, list):
+        for item in raw_src:
+            t, d = _parse_wechat_source(item)
+            if t or d:
+                return t, d
+        return "", ""
+    s = str(raw_src).strip()
+    if not s:
+        return "", ""
+    if s.startswith("{") and s.endswith("}"):
+        parsed_dict: Any = None
+        try:
+            parsed_dict = json.loads(s)
+        except Exception:
+            try:
+                parsed_dict = ast.literal_eval(s)
+            except Exception:
+                parsed_dict = None
+        if isinstance(parsed_dict, dict):
+            return _parse_wechat_source(parsed_dict)
+        # Never leak raw dict repr into snippet even if malformed
+        return "", normalize_date(s)
+    return scrub_text(s), ""
 
 
 def normalize_date(raw: Any) -> str:
@@ -191,8 +278,8 @@ def _jaccard_similarity(a: Set[str], b: Set[str]) -> float:
     return float(inter) / float(union) if union else 0.0
 
 
-def is_ad_or_noise(title: str, snippet: str) -> bool:
-    """Return True if an evidence candidate is empty, spam, or obvious ad/traffic-bait."""
+def is_ad_or_noise(title: str, snippet: str, allow_franchise: bool = False) -> bool:
+    """Return True if an evidence candidate is empty, spam, franchise promo, or obvious ad/traffic-bait."""
     combined = ((title or "") + " " + (snippet or "")).strip()
     if not combined:
         return True
@@ -203,7 +290,60 @@ def is_ad_or_noise(title: str, snippet: str) -> bool:
         return True
     if _AD_PATTERNS.search(combined):
         return True
+    if (not allow_franchise) and _FRANCHISE_AD_PATTERNS.search(combined):
+        return True
     return False
+
+
+def _is_semantic_drift(combined: str, seed_text: str) -> bool:
+    """Block well-known off-topic semantic drift (e.g. proxy IP / paternity test / online-school SaaS)."""
+    if not combined:
+        return False
+    seed = seed_text or ""
+    if _DRIFT_PROXY_PATERNITY_RE.search(combined) and not _SEED_PROXY_PATERNITY_RE.search(seed):
+        return True
+    if _DRIFT_ONLINE_SCHOOL_SAAS_RE.search(combined) and not _SEED_ONLINE_SCHOOL_SAAS_RE.search(seed):
+        return True
+    return False
+
+
+def _is_low_info_douyin(source: str, title: str, snippet: str) -> bool:
+    """Detect Douyin items that are mostly #hashtags with <25 effective CJK chars and no price/fact signal."""
+    if source != "douyin":
+        return False
+    body = _SNIPPET_PREFIX_RE.sub("", (snippet or "").strip())
+    if not body:
+        body = title or ""
+    no_tags = _HASHTAG_RE.sub(" ", body)
+    cjk_chars = re.findall(r"[\u4e00-\u9fff]", no_tags)
+    if len(cjk_chars) < 25 and not _DOUYIN_FACT_RE.search(no_tags):
+        return True
+    return False
+
+
+def _extract_domain_brand_keys(source: str, url: str, snippet: str) -> Tuple[str, str]:
+    """Return (host_cap_key, brand_cap_key) to prevent a single portal/brand from dominating results."""
+    host_key = ""
+    if source in ("bocha", "tavily") and url:
+        try:
+            host = (urllib.parse.urlparse(url).netloc or "").lower()
+            host = re.sub(r"^(?:www|m|wap)\.", "", host)
+            for root in _PORTAL_ROOT_DOMAINS:
+                if host == root or host.endswith("." + root):
+                    host = root
+                    break
+            if host:
+                host_key = "%s:%s" % (source, host)
+        except Exception:
+            host_key = ""
+
+    brand_key = ""
+    m = re.match(r"^【(?:来源：)?([^】]{2,30})】", (snippet or "").strip())
+    if m:
+        tag = m.group(1).strip()
+        if tag and tag not in _GENERIC_SITE_TAGS:
+            brand_key = "%s:%s" % (source, tag.lower())
+    return host_key, brand_key
 
 
 def _http_json(
@@ -323,7 +463,12 @@ def _build_channel_queries(
     }
 
 
-def _fetch_bocha(queries: List[str], timeout: int) -> Tuple[bool, List[Dict[str, Any]]]:
+def _fetch_bocha(
+    queries: List[str],
+    timeout: int,
+    topic_bigrams: Optional[Set[str]] = None,
+    eng_terms: Optional[Set[str]] = None,
+) -> Tuple[bool, List[Dict[str, Any]]]:
     if not config.BOCHA_API_KEY:
         return False, []
     headers = {"Authorization": "Bearer %s" % config.BOCHA_API_KEY}
@@ -346,6 +491,9 @@ def _fetch_bocha(queries: List[str], timeout: int) -> Tuple[bool, List[Dict[str,
                 title = scrub_text(p.get("name") or "")
                 site = scrub_text(p.get("siteName") or "")
                 snip = scrub_text(p.get("summary") or p.get("snippet") or "")
+                combined = ("%s %s" % (title, snip)).strip()
+                if (topic_bigrams or eng_terms) and _relevance_score(combined, topic_bigrams or set(), eng_terms or set()) == 0:
+                    continue
                 if site and snip and site not in snip[:24]:
                     snip = "【%s】%s" % (site, snip)
                 url = _clean_public_url(p.get("url") or p.get("displayUrl") or "")
@@ -441,7 +589,12 @@ def _fetch_tikhub_xhs(short_kw: str, topic_bigrams: Set[str], eng_terms: Set[str
     return any_ok, items
 
 
-def _fetch_tikhub_douyin(dy_kw: str, timeout: int) -> Tuple[bool, List[Dict[str, Any]]]:
+def _fetch_tikhub_douyin(
+    dy_kw: str,
+    timeout: int,
+    topic_bigrams: Optional[Set[str]] = None,
+    eng_terms: Optional[Set[str]] = None,
+) -> Tuple[bool, List[Dict[str, Any]]]:
     if not config.TIKHUB_API_KEY or not dy_kw:
         return False, []
     headers = {"Authorization": "Bearer %s" % config.TIKHUB_API_KEY}
@@ -475,6 +628,8 @@ def _fetch_tikhub_douyin(dy_kw: str, timeout: int) -> Tuple[bool, List[Dict[str,
         desc = scrub_text(aw.get("desc") or "")
         if not desc:
             continue
+        if (topic_bigrams or eng_terms) and _relevance_score(desc, topic_bigrams or set(), eng_terms or set()) == 0:
+            continue
         aid = str(aw.get("aweme_id") or aw.get("item_id") or inner.get("aweme_id") or "").strip()
         dy_share = aw.get("share_info") if isinstance(aw.get("share_info"), dict) else {}
         raw_dy_link = aw.get("share_url") or dy_share.get("share_url") or aw.get("url") or ""
@@ -494,7 +649,12 @@ def _fetch_tikhub_douyin(dy_kw: str, timeout: int) -> Tuple[bool, List[Dict[str,
     return True, items
 
 
-def _fetch_tikhub_wechat(wx_kw: str, timeout: int) -> Tuple[bool, List[Dict[str, Any]]]:
+def _fetch_tikhub_wechat(
+    wx_kw: str,
+    timeout: int,
+    topic_bigrams: Optional[Set[str]] = None,
+    eng_terms: Optional[Set[str]] = None,
+) -> Tuple[bool, List[Dict[str, Any]]]:
     if not config.TIKHUB_API_KEY or not wx_kw:
         return False, []
     headers = {"Authorization": "Bearer %s" % config.TIKHUB_API_KEY}
@@ -520,13 +680,21 @@ def _fetch_tikhub_wechat(wx_kw: str, timeout: int) -> Tuple[bool, List[Dict[str,
                 continue
             title = scrub_text(it.get("title") or "")
             desc = scrub_text(it.get("desc") or "")
-            src = scrub_text(it.get("source") or "")
+            src_title, src_pub = _parse_wechat_source(it.get("source"))
+            combined = ("%s %s" % (title, desc)).strip()
+            if (topic_bigrams or eng_terms) and _relevance_score(combined, topic_bigrams or set(), eng_terms or set()) == 0:
+                continue
             url = _clean_public_url(
                 it.get("doc_url") or it.get("url") or it.get("link")
                 or it.get("article_url") or it.get("content_url") or ""
             )
-            pub = normalize_date(it.get("publish_time") or it.get("date") or it.get("time") or "")
-            snippet = ("【%s】%s" % (src, desc)) if (src and desc) else (desc or title)
+            pub = normalize_date(it.get("publish_time") or it.get("date") or it.get("time") or "") or src_pub
+            if src_title and desc:
+                snippet = "【来源：%s】%s" % (src_title, desc)
+            elif src_title and title:
+                snippet = "【来源：%s】%s" % (src_title, title)
+            else:
+                snippet = desc or title
             items.append({
                 "source": "wechat",
                 "title": title or desc[:42],
@@ -542,7 +710,12 @@ def _fetch_tikhub_wechat(wx_kw: str, timeout: int) -> Tuple[bool, List[Dict[str,
     return True, items
 
 
-def _fetch_tavily(query: str, timeout: int) -> Tuple[bool, List[Dict[str, Any]]]:
+def _fetch_tavily(
+    query: str,
+    timeout: int,
+    topic_bigrams: Optional[Set[str]] = None,
+    eng_terms: Optional[Set[str]] = None,
+) -> Tuple[bool, List[Dict[str, Any]]]:
     if not config.TAVILY_API_KEY or not query:
         return False, []
     headers = {"Authorization": "Bearer %s" % config.TAVILY_API_KEY}
@@ -568,6 +741,11 @@ def _fetch_tavily(query: str, timeout: int) -> Tuple[bool, List[Dict[str, Any]]]
             continue
         title = scrub_text(r.get("title") or "")
         content = scrub_text(r.get("content") or "")
+        combined = ("%s %s" % (title, content)).strip()
+        cjk_count = len(re.findall(r"[\u4e00-\u9fff]", combined))
+        if cjk_count >= 6 and (topic_bigrams or eng_terms):
+            if _relevance_score(combined, topic_bigrams or set(), eng_terms or set()) == 0:
+                continue
         url = _clean_public_url(r.get("url") or "")
         pub = normalize_date(r.get("published_date") or "")
         items.append({
@@ -653,16 +831,19 @@ def _clean_dedupe_rank(
     topic_bigrams: Set[str],
     eng_terms: Set[str],
     max_items: int,
+    seed_text: str = "",
 ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
-    """Filter ads/spam, deduplicate URLs and near-duplicate titles, balance channels, and assign E01..En."""
+    """Filter ads/franchise promos/drift, deduplicate URLs/titles/snippets, cap domains, and assign E01..En."""
     total_raw = len(raw_items)
     ad_filtered = 0
     deduped = 0
+    allow_franchise = ("加盟" in (seed_text or "")) or ("招商" in (seed_text or ""))
 
     seen_urls: Set[str] = set()
     seen_fps: Set[str] = set()
     kept_title_bigrams: List[Set[str]] = []
-    candidates: List[Dict[str, Any]] = []
+    kept_snippet_bigrams: List[Set[str]] = []
+    prelim: List[Dict[str, Any]] = []
 
     for raw in raw_items:
         source = str(raw.get("source") or "bocha").strip()
@@ -672,7 +853,8 @@ def _clean_dedupe_rank(
         pub = normalize_date(raw.get("published_at") or "")
         engagement = int(raw.get("engagement") or 0)
 
-        if is_ad_or_noise(title, snippet):
+        combined = ("%s %s" % (title, snippet)).strip()
+        if is_ad_or_noise(title, snippet, allow_franchise=allow_franchise) or _is_semantic_drift(combined, seed_text):
             ad_filtered += 1
             continue
 
@@ -699,6 +881,16 @@ def _clean_dedupe_rank(
                 if _jaccard_similarity(cur_bg, prev_bg) >= 0.72:
                     is_similar_dup = True
                     break
+
+        snip_body = _SNIPPET_PREFIX_RE.sub("", snippet).strip()
+        snip_core = _core_alnum_cjk(snip_body)[:160]
+        cur_snip_bg = _bigrams(snip_core) if len(snip_core) >= 24 else set()
+        if (not is_similar_dup) and cur_snip_bg:
+            for prev_sbg in kept_snippet_bigrams:
+                if _jaccard_similarity(cur_snip_bg, prev_sbg) >= 0.75:
+                    is_similar_dup = True
+                    break
+
         if is_similar_dup:
             deduped += 1
             continue
@@ -708,18 +900,54 @@ def _clean_dedupe_rank(
         seen_fps.add(fp)
         if len(title_core) >= 8:
             kept_title_bigrams.append(cur_bg)
+        if cur_snip_bg:
+            kept_snippet_bigrams.append(cur_snip_bg)
 
-        rel = _relevance_score("%s %s" % (title, snippet), topic_bigrams, eng_terms)
-        candidates.append({
+        rel = _relevance_score(combined, topic_bigrams, eng_terms)
+        is_eng_tavily = (source == "tavily") and (len(re.findall(r"[\u4e00-\u9fff]", combined)) < 6)
+        low_info = _is_low_info_douyin(source, title, snippet)
+        host_key, brand_key = _extract_domain_brand_keys(source, url, snippet)
+
+        prelim.append({
             "source": source,
             "title": title[:80],
             "url": url,
             "snippet": snippet[:260] + ("…" if len(snippet) > 260 else ""),
             "published_at": pub,
-            "_score": (1 if url else 0, rel, engagement, len(snippet)),
+            "_rel": rel,
+            "_is_eng_tavily": is_eng_tavily,
+            "_low_info": low_info,
+            "_host_key": host_key,
+            "_brand_key": brand_key,
+            "_engagement": engagement,
+            "_snip_len": len(snippet),
         })
 
-    # Channel-balanced round-robin selection up to max_items (keeps diverse high-SNR evidence)
+    # Intercept off-topic (rel == 0) Chinese items when topic tokens exist and same channel has relevant evidence
+    has_topic = bool(topic_bigrams or eng_terms)
+    source_has_rel: Dict[str, bool] = {}
+    for c in prelim:
+        if c["_rel"] > 0:
+            source_has_rel[c["source"]] = True
+
+    candidates: List[Dict[str, Any]] = []
+    for c in prelim:
+        if has_topic and c["_rel"] == 0 and (not c["_is_eng_tavily"]):
+            if c["_low_info"] or source_has_rel.get(c["source"], False):
+                ad_filtered += 1
+                continue
+        rel_tier = 2 if c["_rel"] > 0 else (1 if c["_is_eng_tavily"] else 0)
+        c["_score"] = (
+            rel_tier,
+            0 if c["_low_info"] else 1,
+            1 if c["url"] else 0,
+            c["_rel"],
+            c["_engagement"],
+            c["_snip_len"],
+        )
+        candidates.append(c)
+
+    # Channel-balanced round-robin selection up to max_items with per-host / per-brand cap (max 2)
     by_source: Dict[str, List[Dict[str, Any]]] = {}
     for c in candidates:
         by_source.setdefault(c["source"], []).append(c)
@@ -734,17 +962,32 @@ def _clean_dedupe_rank(
     selected: List[Dict[str, Any]] = []
     cap = max(1, int(max_items))
     idx_map = {s: 0 for s in source_order}
+    host_counts: Dict[str, int] = {}
+    brand_counts: Dict[str, int] = {}
+    max_per_host_brand = 2
+
     while len(selected) < cap:
         progressed = False
         for src in source_order:
             arr = by_source.get(src) or []
-            pos = idx_map[src]
-            if pos < len(arr):
-                selected.append(arr[pos])
-                idx_map[src] = pos + 1
+            while idx_map[src] < len(arr):
+                cand = arr[idx_map[src]]
+                idx_map[src] += 1
+                hk = cand.get("_host_key") or ""
+                bk = cand.get("_brand_key") or ""
+                if hk and host_counts.get(hk, 0) >= max_per_host_brand:
+                    continue
+                if bk and brand_counts.get(bk, 0) >= max_per_host_brand:
+                    continue
+                if hk:
+                    host_counts[hk] = host_counts.get(hk, 0) + 1
+                if bk:
+                    brand_counts[bk] = brand_counts.get(bk, 0) + 1
+                selected.append(cand)
                 progressed = True
-                if len(selected) >= cap:
-                    break
+                break
+            if len(selected) >= cap:
+                break
         if not progressed:
             break
 
@@ -759,11 +1002,13 @@ def _clean_dedupe_rank(
             "published_at": item["published_at"],
         })
 
+    truncated_by_cap = max(0, len(candidates) - len(items_out))
     return items_out, {
         "total_raw": total_raw,
         "total_kept": len(items_out),
         "deduped": deduped,
         "ad_filtered": ad_filtered,
+        "truncated_by_cap": truncated_by_cap,
     }
 
 
@@ -809,13 +1054,16 @@ def format_evidence_markdown(
         lines.append("- 地域范围：%s" % region)
     if focus:
         lines.append("- 补充聚焦：%s" % focus)
+    trunc_n = int(stats.get("truncated_by_cap") or 0)
+    trunc_part = ("，封顶截断 %d 条" % trunc_n) if trunc_n > 0 else ""
     lines.append(
-        "- 有效证据：%d 条（已去重与去广告；原始 %d 条，去重 %d 条，过滤广告/低质 %d 条）"
+        "- 有效证据：%d 条（已去重与去广告；原始 %d 条，去重 %d 条，过滤广告/低质 %d 条%s）"
         % (
             int(stats.get("total_kept") or 0),
             int(stats.get("total_raw") or 0),
             int(stats.get("deduped") or 0),
             int(stats.get("ad_filtered") or 0),
+            trunc_part,
         )
     )
     lines.append("- 覆盖通道：%s" % channels_ok_cn)
@@ -882,11 +1130,11 @@ def collect_evidence_pack(
         runners = {}
     else:
         runners = {
-            "bocha": lambda: _fetch_bocha(queries["bocha_queries"], timeout),
-            "tavily": lambda: _fetch_tavily(queries["tavily_query"], timeout),
+            "bocha": lambda: _fetch_bocha(queries["bocha_queries"], timeout, topic_bigrams, eng_terms),
+            "tavily": lambda: _fetch_tavily(queries["tavily_query"], timeout, topic_bigrams, eng_terms),
             "tikhub_xhs": lambda: _fetch_tikhub_xhs(queries["short_kw"], topic_bigrams, eng_terms, timeout),
-            "tikhub_douyin": lambda: _fetch_tikhub_douyin(queries["dy_kw"], timeout),
-            "tikhub_wechat": lambda: _fetch_tikhub_wechat(queries["wx_kw"], timeout),
+            "tikhub_douyin": lambda: _fetch_tikhub_douyin(queries["dy_kw"], timeout, topic_bigrams, eng_terms),
+            "tikhub_wechat": lambda: _fetch_tikhub_wechat(queries["wx_kw"], timeout, topic_bigrams, eng_terms),
         }
 
     if runners:
@@ -925,12 +1173,14 @@ def collect_evidence_pack(
         else:
             channels_failed.append(cname)
 
-    items, counts = _clean_dedupe_rank(raw_items, topic_bigrams, eng_terms, cap)
+    seed_text = " ".join(keywords + comps + ([focus] if focus else []))
+    items, counts = _clean_dedupe_rank(raw_items, topic_bigrams, eng_terms, cap, seed_text=seed_text)
     stats: Dict[str, Any] = {
         "total_raw": counts["total_raw"],
         "total_kept": counts["total_kept"],
         "deduped": counts["deduped"],
         "ad_filtered": counts["ad_filtered"],
+        "truncated_by_cap": counts["truncated_by_cap"],
         "channels_ok": channels_ok,
         "channels_failed": channels_failed,
     }

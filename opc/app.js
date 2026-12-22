@@ -9,11 +9,11 @@
     douyin: '抖音',
     wechat: '微信',
     bocha: '博查网页',
-    tavily: 'Tavily',
+    tavily: '全网深搜',
   };
   const CHANNEL_CN = {
     bocha: '博查网页',
-    tavily: 'Tavily',
+    tavily: '全网深搜',
     tikhub_xhs: '小红书',
     tikhub_douyin: '抖音',
     tikhub_wechat: '微信',
@@ -1095,7 +1095,9 @@
     if (!quota || !quota.stage) return;
     const tag = $(`ep-stage-q-${quota.stage}`);
     if (tag) {
-      tag.textContent = quota.unlimited ? '测试账号不限次' : `剩 ${quota.remaining}/${quota.limit} 次`;
+      tag.textContent = quota.unlimited
+        ? '不限次（白名单）'
+        : `剩 ${quota.remaining ?? 0}/${quota.limit ?? state.epStageLimit} 次`;
     }
   }
 
@@ -1122,7 +1124,8 @@
 
     const qPill = $('ep-res-quota');
     if (quota.unlimited) {
-      qPill.textContent = `第 ${quota.stage || st} 档 · 测试账号不限次（已跑 ${quota.used ?? 0} 次）`;
+      const displayText = quota.display_text || `不限次（白名单，累计已用 ${quota.used ?? 0} 次）`;
+      qPill.textContent = `第 ${quota.stage || st} 档 · ${displayText}`;
       qPill.className = 'quota-pill';
     } else {
       qPill.textContent = `第 ${quota.stage || st} 档剩余 ${quota.remaining ?? 0} / ${quota.limit ?? state.epStageLimit} 次`;
@@ -1333,9 +1336,15 @@
 
         if (!resp.ok || !data.ok) {
           const msg = data.message || data.error || `请求失败 (${resp.status})`;
-          const extra = data.quota && data.quota.charged === false
-            ? `（本次未扣次；第 ${data.quota.stage} 档剩余 ${data.quota.remaining}/${data.quota.limit} 次）`
-            : '';
+          let extra = '';
+          if (data.quota && data.quota.charged === false) {
+            if (data.quota.unlimited) {
+              const displayText = data.quota.display_text || `不限次（白名单，累计已用 ${data.quota.used ?? 0} 次）`;
+              extra = `（本次未扣次；第 ${data.quota.stage} 档 · ${displayText}）`;
+            } else {
+              extra = `（本次未扣次；第 ${data.quota.stage} 档剩余 ${data.quota.remaining ?? 0}/${data.quota.limit ?? state.epStageLimit} 次）`;
+            }
+          }
           errEl.textContent = msg.includes('不扣次') || msg.includes('未扣次') ? msg : `${msg}${extra}`;
           errEl.classList.remove('hidden');
           return;

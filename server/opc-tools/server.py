@@ -717,15 +717,27 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             "remaining": limit,
             "charged": False,
         }
-        q_out: Dict[str, Any] = {
-            "stage": int(q_obj.get("stage", st)),
-            "limit": int(q_obj.get("limit", limit)),
-            "used": int(q_obj.get("used", 0)),
-            "remaining": int(q_obj.get("remaining", limit)),
-            "charged": False,
-        }
         if q_obj.get("unlimited"):
-            q_out["unlimited"] = True
+            used_val = int(q_obj.get("used") or 0)
+            q_out: Dict[str, Any] = {
+                "stage": int(q_obj.get("stage", st)),
+                "limit": None,
+                "used": used_val,
+                "remaining": None,
+                "charged": False,
+                "unlimited": True,
+                "display_text": str(q_obj.get("display_text") or ("不限次（白名单，累计已用 %d 次）" % used_val)),
+            }
+        else:
+            raw_lim = q_obj.get("limit")
+            raw_rem = q_obj.get("remaining")
+            q_out = {
+                "stage": int(q_obj.get("stage", st)),
+                "limit": int(raw_lim) if raw_lim is not None else limit,
+                "used": int(q_obj.get("used") or 0),
+                "remaining": int(raw_rem) if raw_rem is not None else limit,
+                "charged": False,
+            }
         self._send_json(status, {
             "ok": False,
             "error_code": error_code,

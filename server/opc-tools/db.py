@@ -831,11 +831,12 @@ def get_evidence_quota(nickname: str, stage: int) -> Dict[str, Any]:
     if unlimited:
         return {
             "stage": st,
-            "limit": limit,
+            "limit": None,
             "used": used,
-            "remaining": 999,
+            "remaining": None,
             "charged": False,
             "unlimited": True,
+            "display_text": "不限次（白名单，累计已用 %d 次）" % used,
         }
     remaining = max(0, limit - used)
     return {
@@ -933,11 +934,12 @@ def record_evidence_run_atomic(
             if unlimited:
                 return True, {
                     "stage": st,
-                    "limit": limit,
+                    "limit": None,
                     "used": new_used,
-                    "remaining": 999,
+                    "remaining": None,
                     "charged": bool(charge),
                     "unlimited": True,
+                    "display_text": "不限次（白名单，累计已用 %d 次）" % new_used,
                 }
             return True, {
                 "stage": st,

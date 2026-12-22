@@ -213,7 +213,8 @@ class TestEvidenceCleaningAndFormatting(unittest.TestCase):
         self.assertIn("- 来源：小红书", md)
         self.assertIn("- 来源：微信", md)
         self.assertIn("- 来源：博查网页", md)
-        self.assertIn("- 来源：Tavily", md)
+        self.assertIn("- 来源：全网深搜", md)
+        self.assertNotIn("- 来源：Tavily", md)
 
     def test_direct_url_cleaning_and_synthesis_all_channels(self) -> None:
         # _clean_public_url handles protocol-relative, http upgrade, and rejects invalid strings
@@ -327,9 +328,208 @@ class TestEvidenceCleaningAndFormatting(unittest.TestCase):
             ok_wx, wx_items = evidence_collector._fetch_tikhub_wechat("一人公司", 10)
             self.assertTrue(ok_wx)
             self.assertEqual(wx_items[0]["url"], "https://mp.weixin.qq.com/s/wx998877")
+            self.assertIn("【来源：商业观察】", wx_items[0]["snippet"])
         finally:
             evidence_collector._http_json = orig_http
             config.TIKHUB_API_KEY = orig_tik
+
+    def test_wechat_dict_source_parsing_no_raw_dict_leak(self) -> None:
+        orig_http = evidence_collector._http_json
+        orig_tik = config.TIKHUB_API_KEY
+        config.TIKHUB_API_KEY = "dummy_tik_key"
+        try:
+            def _fake_wechat_http(method: str, url: str, headers: Dict[str, str], params=None, json_body=None, timeout: int = 20):
+                return {
+                    "data": {
+                        "results": {
+                            "data": [
+                                {
+                                    "items": [
+                                        {
+                                            "title": "企业资金体检如何做首单交付",
+                                            "desc": "一线财务顾问分享企业资金体检定价与复盘经验",
+                                            "source": {
+                                                "dateTime": "2026/05/18",
+                                                "tag": ["财务", "实操"],
+                                                "title": "财务一线笔记",
+                                            },
+                                            "doc_url": "https://mp.weixin.qq.com/s/wx_dict_01",
+                                        },
+                                        {
+                                            "title": "企业现金流诊断常见三大误区",
+                                            "desc": "拆解小微企业资金体检报告的真实成交案例",
+                                            "source": "{'dateTime': '2026/06/02', 'title': '现金流观察室'}",
+                                            "doc_url": "http://mp.weixin.qq.com/s/wx_dict_02",
+                                        },
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }
+
+            evidence_collector._http_json = _fake_wechat_http
+            ok, wx_items = evidence_collector._fetch_tikhub_wechat("企业资金体检", 10)
+            self.assertTrue(ok)
+            self.assertEqual(len(wx_items), 2)
+
+            it1, it2 = wx_items[0], wx_items[1]
+            self.assertEqual(it1["published_at"], "2026-05-18")
+            self.assertEqual(it1["url"], "https://mp.weixin.qq.com/s/wx_dict_01")
+            self.assertIn("【来源：财务一线笔记】", it1["snippet"])
+            self.assertNotIn("{", it1["snippet"])
+            self.assertNotIn("dateTime", it1["snippet"])
+
+            self.assertEqual(it2["published_at"], "2026-06-02")
+            self.assertEqual(it2["url"], "https://mp.weixin.qq.com/s/wx_dict_02")
+            self.assertIn("【来源：现金流观察室】", it2["snippet"])
+            self.assertNotIn("{", it2["snippet"])
+            self.assertNotIn("dateTime", it2["snippet"])
+        finally:
+            evidence_collector._http_json = orig_http
+            config.TIKHUB_API_KEY = orig_tik
+
+    def test_franchise_ad_filter_body_dedupe_domain_cap_drift_and_url_preservation(self) -> None:
+        shared_body = (
+            "这是一段关于自媒体个人IP私域获客诊断的深度复盘正文，详细记录了客户客单价、老客复购率与交付SOP。"
+        )
+        fake_runners = {
+            "bocha": lambda: (True, [
+                # Valid article 1 from sohu
+                {
+                    "source": "bocha",
+                    "title": "自媒体个人IP私域获客诊断实战报价复盘",
+                    "url": "https://www.sohu.com/a/valid_01",
+                    "snippet": shared_body,
+                    "published_at": "2026-12-10",
+                    "engagement": 50,
+                },
+                # Syndicated reprint with rewritten title but identical body -> body Jaccard dedupe
+                {
+                    "source": "bocha",
+                    "title": "2026做私域复购一定要看的避坑经验总结",
+                    "url": "https://www.toutiao.com/article/reprint_01",
+                    "snippet": "【今日头条】" + shared_body,
+                    "published_at": "2026-12-11",
+                    "engagement": 40,
+                },
+                # Valid article 2 from sohu (allowed, count=2)
+                {
+                    "source": "bocha",
+                    "title": "个人IP私域转化率低的三个结构性原因",
+                    "url": "https://m.sohu.com/a/valid_02",
+                    "snippet": "针对高客单服务型个人IP，购后30天防失联机制比盲目追新流量更关键。",
+                    "published_at": "2026-12-12",
+                    "engagement": 45,
+                },
+                # Valid article 3 from sohu -> truncated by per-host cap (max 2 per base_host)
+                {
+                    "source": "bocha",
+                    "title": "个人IP老客转介绍话术与复购节点设计",
+                    "url": "https://www.sohu.com/a/valid_03",
+                    "snippet": "通过固定节点复盘与老带新激励清单，客单3980元以上主理人复购率提升明显。",
+                    "published_at": "2026-12-13",
+                    "engagement": 30,
+                },
+                # Franchise promo soft-ad -> filtered
+                {
+                    "source": "bocha",
+                    "title": "某教育品牌全国招商加盟费多少钱？整店输出总部扶持",
+                    "url": "https://www.sohu.com/a/franchise_ad_1",
+                    "snippet": "品牌加盟条件简单，欢迎免费考察，加盟热线 400-888-9999。",
+                    "published_at": "2026-12-14",
+                    "engagement": 100,
+                },
+                # Semantic drift: proxy IP -> filtered
+                {
+                    "source": "bocha",
+                    "title": "个人动态IP代理收费价格表：高匿住宅IP独享套餐",
+                    "url": "https://proxy.example.com/price",
+                    "snippet": "全国动态代理IP按量计费，支持一键换IP软件与爬虫IP稳定线路。",
+                    "published_at": "2026-12-14",
+                    "engagement": 90,
+                },
+                # Semantic drift: paternity test -> filtered
+                {
+                    "source": "bocha",
+                    "title": "上海个人亲子鉴定收费价格与司法鉴定流程",
+                    "url": "https://dna.example.com/guide",
+                    "snippet": "隐私亲子鉴定2000元起，DNA鉴定3天出报告。",
+                    "published_at": "2026-12-14",
+                    "engagement": 80,
+                },
+                # Semantic drift: online-school SaaS pricing -> filtered
+                {
+                    "source": "bocha",
+                    "title": "知识付费系统哪家好？小鹅通收费标准与网校搭建报价",
+                    "url": "https://saas.example.com/school",
+                    "snippet": "对比多家网校软件与知识付费平台搭建费用，附SaaS年费明细。",
+                    "published_at": "2026-12-14",
+                    "engagement": 70,
+                },
+                # Completely off-topic item in same channel (rel == 0) -> filtered
+                {
+                    "source": "bocha",
+                    "title": "冬季滑雪场雪板保养与护具选购基础指南",
+                    "url": "https://ski.example.com/gear",
+                    "snippet": "滑雪新手第一次买单板要注意板长和固定器硬度匹配。",
+                    "published_at": "2026-12-14",
+                    "engagement": 60,
+                },
+            ]),
+            "tikhub_douyin": lambda: (True, [
+                # Low-info hashtag-only Douyin item -> filtered
+                {
+                    "source": "douyin",
+                    "title": "#创业 #副业 #搞钱 每天加油",
+                    "url": "https://www.douyin.com/video/lowinfo01",
+                    "snippet": "赞:5/评:0｜#创业 #副业 #搞钱 每天努力一点点",
+                    "published_at": "2026-12-14",
+                    "engagement": 5,
+                },
+                # Valid Douyin item with real https URL
+                {
+                    "source": "douyin",
+                    "title": "个人IP私域获客诊断真实客单3980元怎么谈",
+                    "url": "https://www.douyin.com/video/valid_dy_01",
+                    "snippet": "赞:520/评:48｜实测个人IP私域诊断先收699元诊断费，再转3980元四周复盘转化率最高。",
+                    "published_at": "2026-12-15",
+                    "engagement": 664,
+                },
+            ]),
+        }
+
+        res = evidence_collector.collect_evidence_pack(
+            stage=1,
+            keywords=["自媒体个人IP", "私域获客诊断"],
+            channel_runners=fake_runners,
+        )
+        items = res["items"]
+        stats = res["stats"]
+
+        # Exact accounting identity
+        self.assertEqual(
+            stats["total_raw"],
+            stats["total_kept"] + stats["deduped"] + stats["ad_filtered"] + stats["truncated_by_cap"],
+        )
+        self.assertEqual(stats["total_raw"], 11)
+        self.assertEqual(stats["deduped"], 1)
+        self.assertEqual(stats["ad_filtered"], 6)
+        self.assertEqual(stats["truncated_by_cap"], 1)
+        self.assertEqual(stats["total_kept"], 3)
+
+        # Kept items preserve exact clickable https:// URLs
+        kept_urls = [it["url"] for it in items]
+        self.assertIn("https://www.sohu.com/a/valid_01", kept_urls)
+        self.assertIn("https://m.sohu.com/a/valid_02", kept_urls)
+        self.assertIn("https://www.douyin.com/video/valid_dy_01", kept_urls)
+        for u in kept_urls:
+            self.assertTrue(u.startswith("https://"))
+
+        # None of the polluted items remain
+        joined = json.dumps(items, ensure_ascii=False)
+        for bad in ("代理IP", "亲子鉴定", "小鹅通", "招商加盟", "滑雪场", "lowinfo01", "reprint_01"):
+            self.assertNotIn(bad, joined)
 
 
 class TestReportParserOneLineSummary(unittest.TestCase):
@@ -743,7 +943,7 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         self.assertEqual(st_bad, 401)
         self.assertEqual(b_bad["error_code"], "INVALID_AUTH")
 
-        # 2. Whitelisted account succeeds 6 consecutive times (past limit=5) with quota.unlimited=True
+        # 2. Whitelisted account succeeds 6 consecutive times (past limit=5) with clean unlimited quota (no 6/5)
         for i in range(1, 7):
             st, body = self._post("/opc/api/evidence-pack", {
                 "nickname": "钟蔚",
@@ -754,9 +954,37 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
             self.assertEqual(st, 200, "Whitelisted call %d failed: %r" % (i, body))
             self.assertTrue(body["ok"])
             self.assertTrue(body["quota"].get("unlimited"))
+            self.assertIsNone(body["quota"].get("limit"))
+            self.assertIsNone(body["quota"].get("remaining"))
             self.assertEqual(body["quota"]["used"], i)
-            self.assertGreaterEqual(body["quota"]["remaining"], 1)
             self.assertTrue(body["quota"]["charged"])
+            self.assertIn("不限次", body["quota"].get("display_text", ""))
+            self.assertIn(str(i), body["quota"].get("display_text", ""))
+            self.assertNotIn("/5", body["quota"].get("display_text", ""))
+
+        # 2b. Whitelisted account hitting upstream 502 error returns clean unlimited quota without crashing
+        orig_fn = evidence_collector.collect_evidence_pack
+        try:
+            evidence_collector.collect_evidence_pack = lambda **kwargs: self._orig_collect(
+                stage=kwargs["stage"],
+                keywords=kwargs["keywords"],
+                channel_runners={"bocha": lambda: (False, [])},
+            )
+            st_err, body_err = self._post("/opc/api/evidence-pack", {
+                "nickname": "钟蔚",
+                "access_code": "test_camp_code_2026",
+                "stage": 1,
+                "keywords": ["一人公司"],
+            })
+            self.assertEqual(st_err, 502)
+            self.assertFalse(body_err["ok"])
+            self.assertTrue(body_err["quota"].get("unlimited"))
+            self.assertIsNone(body_err["quota"].get("limit"))
+            self.assertIsNone(body_err["quota"].get("remaining"))
+            self.assertFalse(body_err["quota"].get("charged"))
+            self.assertIn("不限次", body_err["quota"].get("display_text", ""))
+        finally:
+            evidence_collector.collect_evidence_pack = orig_fn
 
         # 3. Non-whitelisted regular student is STILL strictly capped at 5 (6th -> 429 QUOTA_EXCEEDED)
         for i in range(1, 6):
@@ -790,6 +1018,34 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         self.assertEqual(st7, 429)
         self.assertEqual(body7["error_code"], "QUOTA_EXCEEDED")
 
+    def test_no_result_caching_consecutive_identical_requests_run_fresh(self) -> None:
+        call_counter = {"count": 0}
+        inner = self._make_success_collect()
+
+        def _counting_collect(*args, **kwargs):
+            call_counter["count"] += 1
+            return inner(*args, **kwargs)
+
+        evidence_collector.collect_evidence_pack = _counting_collect
+
+        sample_text = "【模块3】最终我先选择【企业资金体检】方向。"
+        st1, b1 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "stage1_text": sample_text,
+        })
+        st2, b2 = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "stage1_text": sample_text,
+        })
+        self.assertEqual(st1, 200)
+        self.assertEqual(st2, 200)
+        self.assertEqual(call_counter["count"], 2)
+        self.assertNotEqual(b1["request_id"], b2["request_id"])
+
 
 class TestQuerySplitter(unittest.TestCase):
     """Unit tests for query_splitter anti-drift, redline exclusion, and stage differentiation."""
@@ -815,6 +1071,58 @@ class TestQuerySplitter(unittest.TestCase):
                 self.assertNotIn(bad, joined)
             for kw in r["keywords"]:
                 self.assertLessEqual(len(kw), 16)
+
+    def test_layer2_dirty_word_purification_and_semantic_disambiguation(self) -> None:
+        # 1. Self-coined book title + M2 vague description + M1 generic asset
+        case_story = (
+            "【模块1】核心资产是【个人品牌与IP】，硬红线是【不卖人情】。\n"
+            "【模块2】擅长解决【杂乱现状根据结果贴合实际落地】，核心通用能力是【把复杂事做成标准件】。\n"
+            "【模块3】有意向且有真实需求的方向是：1. 《家书集》长者人生故事整理服务（机构增值服务化）；最终我先选择【1】方向。"
+        )
+        r_story = query_splitter.split_stage1_deterministic(case_story, stage=1)
+        j_story = " ".join(r_story["keywords"])
+        self.assertIn("长者人生故事", j_story)
+        for bad in ("家书集", "杂乱现状", "个人品牌", "增值服务化", "不卖人情"):
+            self.assertNotIn(bad, j_story)
+
+        # 2. Cashflow checkup: strips 个人版 prefix & M2 信息乱 / 风险看不清时 noise
+        case_cash = (
+            "【模块2】擅长解决【信息乱、风险看不清时，一次接触讲透处境的线上诊断力】，"
+            "能力负债是【融资撮合执行】。\n"
+            "【模块3】最终我先选择【个人版企业资金体检（一次性报告+线上解读，不碰融资撮合）】方向。"
+        )
+        r_cash = query_splitter.split_stage1_deterministic(case_cash, stage=1)
+        j_cash = " ".join(r_cash["keywords"])
+        self.assertIn("企业资金体检", j_cash)
+        for bad in ("个人版", "信息乱", "风险看不清", "融资撮合", "一次性报告"):
+            self.assertNotIn(bad, j_cash)
+
+        # 3. Hardware knowledge-payment -> avoids bare 知识付费 / 网校软件报价 drift
+        case_hw = (
+            "【模块2】擅长解决【信息多、判断少，把散乱材料理成能拍板的结构】，"
+            "核心能力是【十年硬件一线PM方法论】。\n"
+            "【模块3】最终我先选择【硬件产品知识付费（目标：硬件PM里的一堂）】方向。"
+        )
+        r_hw = query_splitter.split_stage1_deterministic(case_hw, stage=2)
+        j_hw = " ".join(r_hw["keywords"])
+        self.assertIn("硬件产品", j_hw)
+        self.assertTrue(any("硬件产品经理" in k or "课程培训" in k for k in r_hw["keywords"]))
+        for bad in ("信息多", "判断少", "知识付费", "散乱材料"):
+            self.assertNotIn(bad, j_hw)
+
+        # 4. Personal IP disambiguation -> avoids bare 个人IP / 代理IP / 亲子鉴定 drift
+        case_ip_short = "【模块3】最终我先选择【个人IP诊断】方向。"
+        r_ip = query_splitter.split_stage1_deterministic(case_ip_short, stage=1)
+        self.assertGreaterEqual(len(r_ip["keywords"]), 3)
+        for kw in r_ip["keywords"]:
+            self.assertIn("自媒体个人IP", kw)
+            self.assertLessEqual(len(kw), 16)
+
+        # 5. Niche hobby -> avoids bare generic 体验课 standalone query
+        case_hobby = "【模块3】最终我先选择【给小众兴趣入坑新手做低成本试错体验规划】方向。"
+        r_hobby = query_splitter.split_stage1_deterministic(case_hobby, stage=1)
+        self.assertNotIn("体验课", r_hobby["keywords"])
+        self.assertTrue(all("小众兴趣" in k for k in r_hobby["keywords"]))
 
 
 if __name__ == "__main__":
