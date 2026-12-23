@@ -1040,6 +1040,8 @@
     padding: 6px 9px;
     margin-top: 3px;
     line-height: 1.45;
+    max-width: 100%;
+    white-space: normal;
     overflow-wrap: anywhere;
     word-break: break-word;
   }
@@ -1052,35 +1054,6 @@
     background: #f8fafc;
     border-color: #cbd5e1;
     color: #334155;
-  }
-  .captain-label-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
-  }
-  .host-quick-btn {
-    appearance: none;
-    border: 1px solid #f59e0b;
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    color: #92400e;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.14s ease;
-    white-space: nowrap;
-    max-width: 100%;
-    line-height: 1.35;
-  }
-  .host-quick-btn:hover {
-    background: #fef3c7;
-    border-color: #d97706;
-    color: #78350f;
   }
   .captain-combo {
     position: relative;
@@ -1275,7 +1248,6 @@
   @media (max-width: 420px) {
     .action-btn { white-space: normal; text-align: center; }
     .copy-nick-btn { white-space: normal; text-align: center; }
-    .host-quick-btn { white-space: normal; text-align: left; }
   }
 </style>
 </head>
@@ -2577,10 +2549,7 @@
         </div>
 
         <div class="field">
-          <div class="captain-label-row">
-            <label for="f-captain">队长微信群昵称 <span class="req">*</span></label>
-            <button type="button" class="host-quick-btn" id="btn-use-official-host">★ 以案主「乔不不斯」身份建队</button>
-          </div>
+          <label for="f-captain">队长微信群昵称 <span class="req">*</span></label>
           <div class="captain-combo" id="captain-combo">
             <input
               type="text"
@@ -2834,13 +2803,6 @@
         ev.stopPropagation();
         closeCaptainDropdown();
       }
-    });
-
-    $('btn-use-official-host').addEventListener('click', () => {
-      capInput.value = OFFICIAL_HOST_CANONICAL;
-      closeCaptainDropdown();
-      updateCapPreview();
-      showToast(`已填入官方案主身份「${OFFICIAL_HOST_CANONICAL}」`);
     });
 
     $('btn-fill-sample').addEventListener('click', () => {
