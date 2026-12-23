@@ -282,6 +282,20 @@ jobs:
                   proxy_set_header X-Forwarded-Proto $scheme;
               }
 
+              location ^~ /opc/api/w02/ {
+                  client_max_body_size 50m;
+                  proxy_pass http://127.0.0.1:8792;
+                  proxy_http_version 1.1;
+                  proxy_read_timeout 180s;
+                  proxy_send_timeout 120s;
+                  proxy_buffering off;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+                  add_header X-Robots-Tag "noindex, nofollow" always;
+              }
+
               location ^~ /opc/api/ {
                   client_max_body_size 2m;
                   proxy_pass http://127.0.0.1:8792;
@@ -462,11 +476,11 @@ jobs:
           fi
           ssh -i ~/.ssh/aliyun_deploy_key "$dest" "bash -s -- $archive" <<'REMOTE'
           set -eu
-          mkdir -p /opt/qiaoboose-opc-tools /var/lib/qiaoboose-opc-tools
+          mkdir -p /opt/qiaoboose-opc-tools /var/lib/qiaoboose-opc-tools /var/lib/qiaoboose-opc-tools/w02
           cd /opt/qiaoboose-opc-tools
           tar -xzf "$1"
           rm -f "$1"
-          python3 -m py_compile config.py db.py feishu_client.py provider_balances.py report_parser.py docx_builder.py dify_runner.py query_splitter.py evidence_collector.py team_wall.py server.py
+          python3 -m py_compile config.py db.py feishu_client.py provider_balances.py report_parser.py docx_builder.py dify_runner.py query_splitter.py evidence_collector.py team_wall.py w02/__init__.py w02/feishu_api.py w02/auth.py w02/stage_config.py w02/service.py w02/router.py w02/unbind.py server.py
           install -m 0644 qiaoboose-opc-tools.service /etc/systemd/system/qiaoboose-opc-tools.service
           systemctl daemon-reload
           systemctl enable qiaoboose-opc-tools.service

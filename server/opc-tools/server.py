@@ -29,6 +29,8 @@ import provider_balances
 import query_splitter
 import report_parser
 import team_wall
+from w02 import router as w02_router
+from w02 import service as w02_service
 
 COOKIE_NAME = "qb_opc_session"
 TEAM_WALL_COOKIE_NAME = "qb_opc_team_wall"
@@ -375,6 +377,11 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
 
+        w02_sub = w02_router.match_w02_subpath(path)
+        if w02_sub is not None:
+            w02_router.handle_get(self, w02_sub, qs)
+            return
+
         if path in ("/opc/api/team-wall/data", "/opc-api/team-wall/data"):
             self._handle_team_wall_get_data(qs)
             return
@@ -613,6 +620,11 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        w02_sub = w02_router.match_w02_subpath(path)
+        if w02_sub is not None:
+            w02_router.handle_post(self, w02_sub)
+            return
 
         if path in ("/opc/api/evidence-pack", "/opc-api/evidence-pack"):
             self._handle_evidence_pack()
@@ -1313,6 +1325,11 @@ def main() -> None:
     def _bg_roster_sync() -> None:
         count, err = feishu_client.sync_roster_from_feishu(force=True)
         print(f"[startup] roster synced={count}, err={err or 'none'}, mock={config.DIFY_MOCK_MODE}", flush=True)
+        try:
+            w02_names = w02_service.list_names()
+            print(f"[startup] w02 names warmed={len(w02_names)}", flush=True)
+        except Exception as w02_err:
+            print(f"[startup] w02 names warm skipped={type(w02_err).__name__}", flush=True)
 
     threading.Thread(target=_bg_roster_sync, daemon=True).start()
     print(f"[startup] Qiaoboose OPC Tools listening on http://{config.HOST}:{config.PORT}", flush=True)
