@@ -2576,11 +2576,22 @@
           try {
             res = await apiFetch('/submit', { method: 'POST', body: formData });
           } catch (e) {
-            throw new Error('无法连接服务端，请检查网络后重试');
+            const netErr = new Error('无法连接服务端，请检查网络后重试');
+            netErr.isNetworkError = true;
+            throw netErr;
           }
           let data = null;
           try { data = await res.json(); } catch (e) {}
-          if (!data) throw new Error('服务器返回异常（HTTP ' + res.status + '）');
+          if (!data) {
+            const httpErr = new Error('服务器返回异常（HTTP ' + res.status + '），请稍后重试');
+            httpErr.isServerError = true;
+            throw httpErr;
+          }
+          if (!res.ok || data.ok === false) {
+            const apiErr = new Error(data.error || ('服务器返回异常（HTTP ' + res.status + '）'));
+            apiErr.isBusinessError = Boolean(data.error);
+            throw apiErr;
+          }
           return data;
         }
       };
@@ -2627,7 +2638,7 @@
         apiFetch('/skill?stage=' + stage)
           .then((res) => {
             if (!res.ok) {
-              return res.json().then((d) => {
+              return res.json().catch(() => null).then((d) => {
                 throw new Error((d && d.error) || ('HTTP ' + res.status));
               });
             }
@@ -3348,7 +3359,11 @@
           fd.append('image_file', state.draft.rawImage, state.draft.rawImage.name || ('five-step-' + stageNum + '.png'));
 
           const result = await API.submit(fd);
-          if (!result.ok) throw new Error(result.error || '提交失败');
+          if (!result.ok) {
+            const apiErr = new Error(result.error || '提交失败');
+            apiErr.isBusinessError = Boolean(result.error);
+            throw apiErr;
+          }
 
           const ts = nowFormatted();
           state.submissions[stageNum] = {
@@ -3406,9 +3421,19 @@
             showToast('🏆 恭喜通关第 2 站全部三档' + docNote);
           }
         } catch (err) {
-          els.formErrorMsg.textContent = '提交失败：' + (err.message || '网络错误') + '。请检查网络后重试。';
+          const msg = (err && err.message) ? String(err.message).trim() : '';
+          let detail;
+          if (err && err.isNetworkError) {
+            detail = msg || '无法连接服务端，请检查网络后重试';
+          } else if (msg) {
+            detail = msg;
+          } else {
+            detail = '网络连接异常，请检查网络后重试';
+          }
+          const hasEndPunct = /[。！？!?]$/.test(detail);
+          els.formErrorMsg.textContent = '提交失败：' + detail + (hasEndPunct ? '' : '。');
           els.formErrorMsg.classList.add('visible');
-          showToast('✗ 提交失败：' + (err.message || '网络错误'));
+          showToast('✗ 提交失败：' + detail);
         } finally {
           els.btnSubmitMain.disabled = false;
           els.btnSubmitMain.innerHTML = '<span id="submitBtnText"></span>';
