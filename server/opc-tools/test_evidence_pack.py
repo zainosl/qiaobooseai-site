@@ -668,17 +668,30 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         return _fake_collect
 
     def test_auth_failure_does_not_charge(self) -> None:
-        # Wrong access_code
-        st, body = self._post("/opc/api/evidence-pack", {
+        # Wrong, empty, and whitespace-only access_code all return 401 INVALID_AUTH without charging
+        for bad_code in ("wrong_code", "", "   ", "\t\r\n\u3000\u00a0 ", None, True, ["test_camp_code_2026"]):
+            st, body = self._post("/opc/api/evidence-pack", {
+                "nickname": "测试船员A",
+                "access_code": bad_code,
+                "stage": 1,
+                "keywords": ["一人公司"],
+            })
+            self.assertEqual(st, 401, "Expected 401 for access_code=%r, got %s %r" % (bad_code, st, body))
+            self.assertFalse(body["ok"])
+            self.assertEqual(body["error_code"], "INVALID_AUTH")
+            self.assertFalse(body["quota"]["charged"])
+
+        # Wrong access_code fails with 401 BEFORE empty stage1_text/keywords param validation
+        st_bad_empty, body_bad_empty = self._post("/opc/api/evidence-pack", {
             "nickname": "测试船员A",
             "access_code": "wrong_code",
             "stage": 1,
-            "keywords": ["一人公司"],
+            "stage1_text": "",
+            "keywords": [],
         })
-        self.assertEqual(st, 401)
-        self.assertFalse(body["ok"])
-        self.assertEqual(body["error_code"], "INVALID_AUTH")
-        self.assertFalse(body["quota"]["charged"])
+        self.assertEqual(st_bad_empty, 401)
+        self.assertEqual(body_bad_empty["error_code"], "INVALID_AUTH")
+        self.assertFalse(body_bad_empty["quota"]["charged"])
         self.assertEqual(db.get_evidence_quota("测试船员A", 1)["used"], 0)
 
         # Nickname not in Feishu roster
@@ -691,6 +704,92 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
         self.assertEqual(st2, 401)
         self.assertEqual(body2["error_code"], "INVALID_AUTH")
         self.assertFalse(body2["quota"]["charged"])
+
+    def test_access_code_case_insensitive_and_whitespace_normalization(self) -> None:
+        # Direct helper checks
+        self.assertEqual(server.normalize_access_code(" \t\u3000\u00a0TeSt_Code\u00a0\u3000\n "), "test_code")
+        self.assertEqual(server.normalize_access_code(" \t\u3000\u00a0 "), "")
+        self.assertFalse(server.verify_access_code("", expected=""))
+        self.assertFalse(server.verify_access_code(" \u3000 ", expected=" \u3000 "))
+        self.assertFalse(server.verify_access_code("test_camp_code_2026", expected=" \u3000 "))
+
+        evidence_collector.collect_evidence_pack = self._make_success_collect()
+
+        # 1. Lowercase, uppercase, mixed case, and edge ASCII/tab/full-width/NBSP whitespace all succeed
+        valid_variants = [
+            "test_camp_code_2026",
+            "TEST_CAMP_CODE_2026",
+            "TeSt_CaMp_CoDe_2026",
+            "  \tTEST_CAMP_CODE_2026\t  ",
+            "\u3000TEST_CAMP_CODE_2026\u3000",
+            "\u00a0 \u3000TeSt_CaMp_CoDe_2026\u3000 \u00a0\n",
+        ]
+        for idx, code_variant in enumerate(valid_variants):
+            # Use whitelisted instructor nickname so we can verify >5 variants without hitting stage cap
+            st, body = self._post("/opc/api/evidence-pack", {
+                "nickname": "钟蔚",
+                "access_code": code_variant,
+                "stage": 1,
+                "keywords": ["一人公司"],
+            })
+            self.assertEqual(st, 200, "Variant %d (%r) failed: %r" % (idx, code_variant, body))
+            self.assertTrue(body["ok"])
+
+        # 2. Valid uppercase + full-width space passes 401 auth and hits 400 INVALID_PARAMS (zero-side-effect check)
+        st_zse, body_zse = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "\u3000TEST_CAMP_CODE_2026\u3000",
+            "stage": 1,
+            "stage1_text": "",
+            "keywords": [],
+        })
+        self.assertEqual(st_zse, 400)
+        self.assertFalse(body_zse["ok"])
+        self.assertEqual(body_zse["error_code"], "INVALID_PARAMS")
+        self.assertFalse(body_zse["quota"]["charged"])
+        self.assertEqual(db.get_evidence_quota("测试船员A", 1)["used"], 0)
+
+        # 3. Server-configured ACCESS_CODE containing uppercase + ASCII/full-width spaces normalizes cleanly
+        config.ACCESS_CODE = " \u3000TeSt_CaMp_CoDe_2026\t\u00a0 "
+        for code_variant in ("test_camp_code_2026", "TEST_CAMP_CODE_2026", "\u3000tEsT_cAmP_cOdE_2026\u3000"):
+            st_cfg, body_cfg = self._post("/opc/api/evidence-pack", {
+                "nickname": "钟蔚",
+                "access_code": code_variant,
+                "stage": 2,
+                "keywords": ["一人公司"],
+            })
+            self.assertEqual(st_cfg, 200, "Expected 200 with mixed config.ACCESS_CODE for %r, got %s %r" % (code_variant, st_cfg, body_cfg))
+
+        # 4. /opc-api/auth/login student login uses the exact same normalized verification
+        for code_variant in ("test_camp_code_2026", "TEST_CAMP_CODE_2026", " \t\u3000TeSt_CaMp_CoDe_2026\u3000\u00a0 "):
+            st_login, body_login = self._post("/opc-api/auth/login", {
+                "mode": "student",
+                "nickname": "测试船员A",
+                "access_code": code_variant,
+            })
+            self.assertEqual(st_login, 200, "Expected 200 on /opc-api/auth/login for %r, got %s %r" % (code_variant, st_login, body_login))
+            self.assertTrue(body_login["ok"])
+
+        for bad_code in ("wrong_code", "", " \t\u3000\u00a0 "):
+            st_bad_login, body_bad_login = self._post("/opc-api/auth/login", {
+                "mode": "student",
+                "nickname": "测试船员A",
+                "access_code": bad_code,
+            })
+            self.assertEqual(st_bad_login, 403, "Expected 403 on /opc-api/auth/login for %r" % (bad_code,))
+            self.assertFalse(body_bad_login["ok"])
+
+        # 5. Empty/whitespace-only server ACCESS_CODE rejects all requests with 401
+        config.ACCESS_CODE = " \u3000 "
+        st_empty_srv, body_empty_srv = self._post("/opc/api/evidence-pack", {
+            "nickname": "钟蔚",
+            "access_code": " \u3000 ",
+            "stage": 1,
+            "keywords": ["一人公司"],
+        })
+        self.assertEqual(st_empty_srv, 401)
+        self.assertEqual(body_empty_srv["error_code"], "INVALID_AUTH")
+        self.assertFalse(body_empty_srv["quota"]["charged"])
 
     def test_param_validation_failure_does_not_charge(self) -> None:
         # Invalid JSON
@@ -706,7 +805,6 @@ class TestEvidencePackHTTPEndpoint(unittest.TestCase):
             {"nickname": "测试船员A", "access_code": "test_camp_code_2026", "stage": 1, "keywords": []},
             {"nickname": "测试船员A", "access_code": "test_camp_code_2026", "stage": 1, "keywords": ["1", "2", "3", "4", "5", "6", "7"]},
             {"nickname": "", "access_code": "test_camp_code_2026", "stage": 1, "keywords": ["a"]},
-            {"nickname": "测试船员A", "access_code": "", "stage": 1, "keywords": ["a"]},
         ]
         for case in invalid_cases:
             st, body = self._post("/opc/api/evidence-pack", case)

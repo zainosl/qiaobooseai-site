@@ -511,6 +511,97 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertTrue(res5["matched_in_wall"])
             self.assertEqual(res5["crew_record"]["个人背景与能提供"], "最新实测背景")
 
+    def test_access_code_case_insensitive_whitespace_and_cookie_compat(self):
+        orig_code = config.ACCESS_CODE
+        try:
+            config.ACCESS_CODE = "test_passcode_999"
+
+            # 1. Existing cookie issued under lowercase passcode stays valid (identical fingerprint)
+            legacy_cookie_tok = server.sign_team_wall_session()
+            legacy_cookie_kv = f"{server.TEAM_WALL_COOKIE_NAME}={legacy_cookie_tok}"
+
+            # 2. Wrong / empty / pure-whitespace passcodes return 401 on auth and header checks
+            for bad_code in ("wrong_code", "", "   ", "\t\u3000\u00a0 "):
+                st_a, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": bad_code})
+                self.assertEqual(st_a, 401, f"Expected 401 on /auth for {bad_code!r}")
+                st_b, _, _ = self._req("POST", "/opc/api/team-wall/teams", body={"access_code": bad_code, "队名": "x"})
+                self.assertEqual(st_b, 401, f"Expected 401 on /teams for {bad_code!r}")
+                st_p, _, _ = self._req("POST", "/opc/api/team-wall/profile", body={"access_code": bad_code, "微信群昵称": "鹏鹏"})
+                self.assertEqual(st_p, 401, f"Expected 401 on /profile for {bad_code!r}")
+
+            for bad_hdr in ("wrong_code", "", "   ", "\t  "):
+                st_h, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"X-OPC-Access-Code": bad_hdr})
+                self.assertEqual(st_h, 401, f"Expected 401 on header for {bad_hdr!r}")
+
+            # 3. Lowercase, uppercase, mixed case, and ASCII/tab/full-width/NBSP whitespace pass /auth
+            valid_variants = [
+                "test_passcode_999",
+                "TEST_PASSCODE_999",
+                "TeSt_PaSsCoDe_999",
+                "  \tTEST_PASSCODE_999\t ",
+                "\u3000TEST_PASSCODE_999\u3000",
+                "\u00a0 \u3000TeSt_PaSsCoDe_999\u3000 \u00a0",
+            ]
+            issued_cookies = []
+            for variant in valid_variants:
+                st, hdrs, raw = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": variant})
+                self.assertEqual(st, 200, f"Expected 200 on /auth for {variant!r}, got {st} {raw}")
+                c_hdr = hdrs.get("Set-Cookie") or hdrs.get("set-cookie") or ""
+                self.assertIn(f"{server.TEAM_WALL_COOKIE_NAME}=", c_hdr)
+                issued_cookies.append(c_hdr.split(";", 1)[0])
+
+            with mock.patch("feishu_client.get_tenant_token", return_value="fake_tok"), \
+                 mock.patch("feishu_client._feishu_req", side_effect=self._fake_feishu_req):
+                # Legacy lowercase cookie & newly issued uppercase/padded cookie both unlock /data
+                for c_kv in (legacy_cookie_kv, issued_cookies[-1]):
+                    st, _, raw = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": c_kv})
+                    self.assertEqual(st, 200)
+                    self.assertEqual(len(json.loads(raw)["crew"]), 2)
+
+                # Direct headers (X-OPC-Access-Code, X-Access-Code, Authorization Bearer) with uppercase/mixed/spaces
+                header_cases = [
+                    {"X-OPC-Access-Code": "  TEST_PASSCODE_999  "},
+                    {"X-Access-Code": "\tTeSt_PaSsCoDe_999\t"},
+                    {"Authorization": "Bearer   TEST_PASSCODE_999  "},
+                    # Simulate UTF-8 full-width space bytes decoded as latin-1 by HTTP server
+                    {"X-OPC-Access-Code": "\u3000TEST_PASSCODE_999\u3000".encode("utf-8").decode("latin-1")},
+                ]
+                for hdrs in header_cases:
+                    st, _, raw = self._req("GET", "/opc/api/team-wall/data", headers=hdrs)
+                    self.assertEqual(st, 200, f"Expected 200 for headers {hdrs!r}, got {st} {raw}")
+
+                # POST body access_code with uppercase + full-width spaces passes auth into validation (400, not 401)
+                st_t, _, raw_t = self._req(
+                    "POST",
+                    "/opc/api/team-wall/teams",
+                    body={"access_code": "\u3000TEST_PASSCODE_999\u3000", "队名": ""},
+                )
+                self.assertEqual(st_t, 400, f"Expected 400 validation error after passing auth, got {st_t} {raw_t}")
+
+                # 4. Server config.ACCESS_CODE containing uppercase & full-width spaces normalizes cleanly
+                config.ACCESS_CODE = " \u3000TeSt_PaSsCoDe_999\t\u00a0 "
+                # Existing lowercase cookie STILL stays valid
+                st_compat, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": legacy_cookie_kv})
+                self.assertEqual(st_compat, 200)
+                st_auth2, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "test_passcode_999"})
+                self.assertEqual(st_auth2, 200)
+                st_hdr2, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"X-OPC-Access-Code": "TEST_PASSCODE_999"})
+                self.assertEqual(st_hdr2, 200)
+
+                # 5. Rotating config.ACCESS_CODE invalidates old cookies immediately
+                config.ACCESS_CODE = "rotated_camp_code_2027"
+                st_rot, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": legacy_cookie_kv})
+                self.assertEqual(st_rot, 401)
+
+                # 6. Empty / whitespace-only server ACCESS_CODE rejects cookie and auth
+                config.ACCESS_CODE = " \u3000 "
+                st_emp1, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": " \u3000 "})
+                self.assertEqual(st_emp1, 401)
+                st_emp2, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": legacy_cookie_kv})
+                self.assertEqual(st_emp2, 401)
+        finally:
+            config.ACCESS_CODE = orig_code
+
 
 if __name__ == "__main__":
     unittest.main()

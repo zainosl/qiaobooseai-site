@@ -87,8 +87,38 @@ def verify_session(token: str) -> Optional[Dict[str, Any]]:
     return {"nickname": nick, "is_admin": bool(data.get("a"))}
 
 
+_ACCESS_CODE_STRIP_CHARS = " \t\r\n\v\f\u3000\u00a0"
+
+
+def normalize_access_code(value: Any) -> str:
+    """Normalize camp access code: strip ASCII/full-width/NBSP edge whitespace and lowercase."""
+    if value is None or isinstance(value, (dict, list, bool)):
+        return ""
+    return str(value).strip(_ACCESS_CODE_STRIP_CHARS).lower()
+
+
+def verify_access_code(provided: Any, expected: Optional[str] = None) -> bool:
+    """Case-insensitive, edge-whitespace-tolerant, constant-time camp access code comparison."""
+    provided_norm = normalize_access_code(provided)
+    expected_norm = normalize_access_code(config.ACCESS_CODE if expected is None else expected)
+    if not provided_norm or not expected_norm:
+        return False
+    return hmac.compare_digest(provided_norm, expected_norm)
+
+
+def _decode_header_value(raw: Optional[str]) -> str:
+    """Recover UTF-8 header bytes decoded as latin-1 by BaseHTTPRequestHandler."""
+    s = raw or ""
+    if not s:
+        return ""
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except Exception:
+        return s
+
+
 def _access_code_fingerprint() -> str:
-    return hashlib.sha256(f"tw_v1:{config.ACCESS_CODE}".encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(f"tw_v1:{normalize_access_code(config.ACCESS_CODE)}".encode("utf-8")).hexdigest()[:16]
 
 
 def sign_team_wall_session() -> str:
@@ -103,7 +133,7 @@ def sign_team_wall_session() -> str:
 
 
 def verify_team_wall_session(token: str) -> bool:
-    if not token or "." not in token:
+    if not token or "." not in token or not normalize_access_code(config.ACCESS_CODE):
         return False
     parts = token.split(".", 1)
     if len(parts) != 2:
@@ -294,22 +324,20 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         if self._get_session() is not None:
             return True
         # 3. Direct access code via header (or POST body)
-        candidates: List[str] = []
+        candidates: List[Any] = []
         for hdr in ("X-OPC-Access-Code", "X-Access-Code"):
-            v = (self.headers.get(hdr) or "").strip()
+            v = _decode_header_value(self.headers.get(hdr))
             if v:
                 candidates.append(v)
-        auth_hdr = (self.headers.get("Authorization") or "").strip()
+        auth_hdr = _decode_header_value(self.headers.get("Authorization")).strip()
         if auth_hdr.lower().startswith("bearer "):
-            tok = auth_hdr[7:].strip()
+            tok = auth_hdr[7:]
             if tok:
                 candidates.append(tok)
-        if isinstance(body, dict):
-            raw_code = body.get("access_code")
-            if isinstance(raw_code, str) and raw_code.strip():
-                candidates.append(raw_code.strip())
+        if isinstance(body, dict) and "access_code" in body:
+            candidates.append(body.get("access_code"))
         for cand in candidates:
-            if config.ACCESS_CODE and hmac.compare_digest(cand, config.ACCESS_CODE):
+            if verify_access_code(cand):
                 return True
         return False
 
@@ -646,11 +674,10 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 return
 
             # Student login: verify access code + Feishu roster whitelist
-            code = str(body.get("access_code") or "").strip()
             if not nickname:
                 self._send_json(400, {"ok": False, "error": "请输入你在实战群里的微信名（群昵称）"})
                 return
-            if not code or not hmac.compare_digest(code, config.ACCESS_CODE):
+            if not verify_access_code(body.get("access_code")):
                 self._send_json(403, {"ok": False, "error": "营期通行口令不正确，请查看实战群公告"})
                 return
 
@@ -899,12 +926,13 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 return
 
             nickname = str(body.get("nickname") or "").strip() if not isinstance(body.get("nickname"), (dict, list, bool)) else ""
-            access_code = str(body.get("access_code") or "").strip() if not isinstance(body.get("access_code"), (dict, list, bool)) else ""
             if not nickname:
                 self._send_evidence_error(400, "INVALID_PARAMS", "请先填写你在实战群里的微信群昵称。", stage=stage)
                 return
-            if not access_code:
-                self._send_evidence_error(400, "INVALID_PARAMS", "请先填写营期口令。", stage=stage)
+
+            # Auth check: camp access_code (before query validation / Feishu / upstream calls)
+            if not verify_access_code(body.get("access_code")):
+                self._send_evidence_error(401, "INVALID_AUTH", "营期口令不正确，请核对实战群公告后重试（本次不扣次）。", stage=stage)
                 return
 
             raw_stage1 = body.get("stage1_text")
@@ -946,11 +974,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             region = (raw_region or "").strip()[:60]
             focus = (raw_focus or "").strip()[:300]
 
-            # Auth check: access_code + 68-person Feishu roster whitelist
-            if not hmac.compare_digest(access_code, config.ACCESS_CODE):
-                self._send_evidence_error(401, "INVALID_AUTH", "营期口令不正确，请核对实战群公告后重试（本次不扣次）。", stage=stage)
-                return
-
+            # Auth check: 68-person Feishu roster whitelist
             feishu_client.sync_roster_from_feishu(force=False)
             member = db.find_roster_member(nickname)
             if not member and db.roster_cache_age() > 20:
@@ -1111,9 +1135,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         if err or body is None:
             self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
             return
-        raw_code = body.get("access_code")
-        code = raw_code.strip() if isinstance(raw_code, str) else ""
-        if not code or not config.ACCESS_CODE or not hmac.compare_digest(code, config.ACCESS_CODE):
+        if not verify_access_code(body.get("access_code")):
             self._send_json(
                 401,
                 {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令不正确，请核对实战群公告后重试"},
