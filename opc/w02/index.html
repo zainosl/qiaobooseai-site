@@ -639,6 +639,10 @@
       margin-bottom: 16px;
     }
 
+    .celeb-actions:empty {
+      display: none;
+    }
+
     .btn-celeb-primary {
       background: var(--brand);
       color: #FFFFFF;
@@ -2964,7 +2968,6 @@
           els.celebActions.innerHTML = `
             ${dlBtn}
             ${guideBtn}
-            <button type="button" class="btn-celeb-secondary" data-celeb-act="copy-checkin" data-stage="${sCfg.num}">📋 一键复制大群打卡文案</button>
             <button type="button" class="btn-celeb-amber" data-celeb-act="goto-next" data-stage="${nextCfg.num}">进入${escapeHtml(nextCfg.shortLabel)}继续提交 →</button>
           `;
           if (nextCfg.guideUrl && nextCfg.guidePassword) {
@@ -2980,17 +2983,13 @@
           els.celebIcon.textContent = '🏆';
           els.celebTitle.textContent = '恭喜通关！你已完成第 2 站《做预判》全部三档深度推演';
           els.celebSub.textContent = '三档完整报告、商业模式五步法图与交作业一段话均已归档至你的个人飞书文档与进度总表。';
-          els.celebActions.innerHTML = `
-            <button type="button" class="btn-celeb-primary" data-celeb-act="copy-checkin" data-stage="3">📋 一键复制通关大群打卡文案</button>
-          `;
+          els.celebActions.innerHTML = '';
           progressLabel = '已完成第 1–3 档 → 第 2 站全关通关';
         } else {
           els.celebIcon.textContent = '✅';
           els.celebTitle.textContent = `已覆盖更新${sCfg.shortLabel}作业，并同步飞书`;
           els.celebSub.textContent = `你的${sCfg.shortLabel}完整报告、五步法图片与总结一段话已重新归档，解锁进度保持不变。`;
-          els.celebActions.innerHTML = `
-            <button type="button" class="btn-celeb-primary" data-celeb-act="copy-checkin" data-stage="${sCfg.num}">📋 一键复制大群打卡文案</button>
-          `;
+          els.celebActions.innerHTML = '';
           progressLabel = `已更新${sCfg.shortLabel} · 当前已解锁 ${state.unlockedMax} / 3 档`;
         }
 
@@ -3586,10 +3585,6 @@
           downloadSkillPack(st);
         } else if (act === 'copy-pwd' && STAGES[st] && STAGES[st].guidePassword) {
           copyToClipboard(STAGES[st].guidePassword, `🔑 已复制 ${STAGES[st].skillName} 飞书行动指南密码`);
-        } else if (act === 'copy-checkin') {
-          const rec = state.submissions[st];
-          const text = rec ? `【第 2 站《做预判》· ${STAGES[st].officialName}】\n${rec.summary}\n（附：商业模式五步法图）` : '';
-          copyToClipboard(text, '📋 已复制大群打卡文案，可直接去微信群配五步法图发送');
         } else if (act === 'goto-next') {
           activateStage(st);
           renderAll();
