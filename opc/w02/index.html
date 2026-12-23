@@ -2196,7 +2196,7 @@
           <span>2026 一堂 AI 大航海 · OPC 0～1 孵化实战营</span>
         </div>
         <h1 class="hero-title">第 2 站《做预判》· 作业提交与阶梯解锁</h1>
-        <p class="hero-subtitle">提交本档完整分析报告（.md）、商业模式五步法图与交作业一段话，自动写入你的个人飞书文档与进度总表，并立即解锁下一档标准 Skill 技能包入口。</p>
+        <p class="hero-subtitle">提交本档完整分析报告（.md）、商业模式五步法图与交作业一段话，自动同步至船员总表（三件套）、进度跟踪表与你的个人飞书文档，并立即解锁下一档标准 Skill 技能包入口。</p>
       </div>
 
       <div class="sailor-pill">
@@ -2224,7 +2224,7 @@
           <span class="workflow-step-num">2</span>
           <div>
             <div class="workflow-step-title">在本页提交三件套并解锁下一档</div>
-            <div class="workflow-step-desc">上传完整 .md 报告与图文留档，系统先归档个人飞书文档再更新进度表，自动解锁下一档 Skill 入口。</div>
+            <div class="workflow-step-desc">上传完整 .md 报告与图文留档，系统同步归档至船员总表（三件套）、进度跟踪表与个人飞书文档，自动解锁下一档 Skill 入口。</div>
           </div>
         </div>
       </div>
@@ -2311,7 +2311,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
             </div>
             <div class="dropzone-title">拖拽或点击上传 Skill 生成的完整 .md 报告</div>
-            <div class="dropzone-sub">支持 .md / .markdown，不设字数上限（≤ 5MB），提交后自动作为附件归档到你的个人飞书文档</div>
+            <div class="dropzone-sub">支持 .md / .markdown，不设字数上限（≤ 5MB），提交后自动作为附件归档至船员总表与你的个人飞书文档</div>
           </div>
 
           <div class="file-uploaded-card" id="mdFileCard">
@@ -2412,7 +2412,7 @@
           <button type="button" class="btn-submit-main" id="btnSubmitMain">
             <span id="submitBtnText">提交第 1 档作业，更新总表并解锁 Skill 2 →</span>
           </button>
-          <div class="submit-sync-note">提交时严格先写入个人飞书文档，成功后再更新进度总表（只更新不新增记录，重交本档安全覆盖）</div>
+          <div class="submit-sync-note">提交时依次同步至个人飞书文档、船员总表（一句话 + 五步法图 + md 报告）与进度跟踪表（只更新不新增记录，重交本档安全覆盖）</div>
         </div>
 
       </div>
@@ -2510,7 +2510,7 @@
           guidePassword: '',
           nextSkillName: '',
           nextStageNum: null,
-          pacingNote: '恭喜通关！你的第 2 站三档完整预判、五步法图与核心取舍已全部同步归档至个人飞书文档与大航海进度表。'
+          pacingNote: '恭喜通关！你的第 2 站三档完整预判、五步法图与核心取舍已全部同步归档至船员总表、进度跟踪表与个人飞书文档。'
         }
       };
 
@@ -2958,7 +2958,7 @@
         if (mode === 'unlock' && nextCfg) {
           els.celebIcon.textContent = '🎉';
           els.celebTitle.textContent = `恭喜提交成功！${nextCfg.shortLabel}（${nextCfg.officialName}）已为你自动解锁`;
-          els.celebSub.textContent = `你的${sCfg.shortLabel}完整报告、五步法图片与总结一段话已同步至个人飞书文档与进度总表。`;
+          els.celebSub.textContent = `你的${sCfg.shortLabel}完整报告、五步法图片与总结一段话已同步至船员总表、进度跟踪表与个人飞书文档。`;
           const dlBtn = nextCfg.skillReady
             ? `<button type="button" class="btn-celeb-primary" data-celeb-act="download-next" data-stage="${nextCfg.num}">📥 下载 ${escapeHtml(nextCfg.skillName)} 压缩包</button>`
             : `<button type="button" class="btn-celeb-secondary" data-celeb-act="download-next" data-stage="${nextCfg.num}">⏳ ${escapeHtml(nextCfg.skillName)} 压缩包即将开放</button>`;
@@ -2982,7 +2982,7 @@
         } else if (mode === 'pass') {
           els.celebIcon.textContent = '🏆';
           els.celebTitle.textContent = '恭喜通关！你已完成第 2 站《做预判》全部三档深度推演';
-          els.celebSub.textContent = '三档完整报告、商业模式五步法图与交作业一段话均已归档至你的个人飞书文档与进度总表。';
+          els.celebSub.textContent = '三档完整报告、商业模式五步法图与交作业一段话均已归档至船员总表、进度跟踪表与个人飞书文档。';
           els.celebActions.innerHTML = '';
           progressLabel = '已完成第 1–3 档 → 第 2 站全关通关';
         } else {
@@ -2996,6 +2996,10 @@
         els.celebGuideWrap.innerHTML = guideHtml;
 
         els.receiptGrid.innerHTML = `
+          <div class="receipt-row full-span">
+            <span class="receipt-key">飞书同步去向</span>
+            <span class="receipt-val ok">✓ 已同步至：船员总表（三件套：一句话 + 五步法图 + md 报告）· 进度跟踪表 · 个人飞书文档</span>
+          </div>
           <div class="receipt-row">
             <span class="receipt-key">第 2 站进度（自动流转）</span>
             <span class="receipt-val ok">✓ ${escapeHtml(progressLabel)}</span>
@@ -3005,15 +3009,15 @@
             <span class="receipt-val">${escapeHtml(info.timestamp)}</span>
           </div>
           <div class="receipt-row">
-            <span class="receipt-key">完整报告附件</span>
-            <span class="receipt-val ok">✓ 已存档（${escapeHtml(info.fileName)} · ${escapeHtml(info.fileSize)}）</span>
+            <span class="receipt-key">完整报告附件（.md）</span>
+            <span class="receipt-val ok">✓ 已同步至船员总表 & 个人飞书文档（${escapeHtml(info.fileName)} · ${escapeHtml(info.fileSize)}）</span>
           </div>
           <div class="receipt-row">
             <span class="receipt-key">商业模式五步法图</span>
-            <span class="receipt-val ok">✓ 已存档至个人飞书文档</span>
+            <span class="receipt-val ok">✓ 已同步至船员总表 & 个人飞书文档</span>
           </div>
           <div class="receipt-row full-span">
-            <span class="receipt-key">交作业一段话（同步写入进度总表）</span>
+            <span class="receipt-key">交作业一段话（同步写入船员总表 & 进度跟踪表）</span>
             <span class="receipt-val ok">✓ 已回写（${info.charCount} 字符）${subRecord ? ' — “' + escapeHtml(subRecord.summary.slice(0, 42)) + '…”' : ''}</span>
           </div>
         `;

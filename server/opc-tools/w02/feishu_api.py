@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import config
 
 FEISHU_BASE = "https://open.feishu.cn/open-apis"
+DEFAULT_BITABLE_APP = "QgYdb1dN4ae7kIsq4RvcZ0I9np7"
+MASTER_TABLE_ID = "tblvPBcPTZXR0ulX"
 DOC_TITLE_TEMPLATE = "实战船员：{name}的成长记录"
 TEXT_KEYS = (
     "text",
@@ -356,6 +358,170 @@ def _mime_for_image_ext(path: str) -> str:
     if ext == ".gif":
         return "image/gif"
     return "image/png"
+
+
+def _mime_for_bitable_filename(filename: str) -> str:
+    ext = os.path.splitext(filename or "")[1].lower()
+    if ext == ".png":
+        return "image/png"
+    if ext in (".jpg", ".jpeg"):
+        return "image/jpeg"
+    if ext == ".webp":
+        return "image/webp"
+    if ext == ".gif":
+        return "image/gif"
+    if ext in (".md", ".markdown"):
+        return "text/markdown"
+    return "application/octet-stream"
+
+
+def _bitable_field_text(v: Any) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, str):
+        return v.strip()
+    if isinstance(v, list):
+        return "".join(str(x.get("text", "")) if isinstance(x, dict) else str(x) for x in v).strip()
+    return str(v).strip()
+
+
+def upload_bitable_media(
+    client: Any,
+    file_bytes: bytes,
+    filename: str,
+    parent_node: str = DEFAULT_BITABLE_APP,
+    content_type: str = "",
+    timeout: int = 60,
+) -> str:
+    """Upload bytes to Feishu Bitable media store (parent_type=bitable_file) and return file_token."""
+    if not file_bytes:
+        raise RuntimeError("上传多维表附件失败：文件内容为空")
+    safe_name = (filename or "attachment").replace("\\", "/").split("/")[-1]
+    safe_name = safe_name.replace('"', "_").replace("\r", "").replace("\n", "").strip() or "attachment"
+    ctype = (content_type or "").strip() or _mime_for_bitable_filename(safe_name)
+    return client.upload_media(
+        "bitable_file",
+        parent_node,
+        safe_name,
+        file_bytes,
+        content_type=ctype,
+        timeout=timeout,
+    )
+
+
+def find_bitable_record_by_field(
+    client: Any,
+    app_token: str,
+    table_id: str,
+    field_name: str,
+    field_value: str,
+    return_fields: Optional[List[str]] = None,
+    label: str = "多维表",
+) -> Optional[Dict[str, Any]]:
+    """Find a single Bitable record by exact field value via records/search."""
+    want = (field_value or "").strip()
+    if not want:
+        return None
+    fields_to_get = list(return_fields) if return_fields else [field_name]
+    if field_name not in fields_to_get:
+        fields_to_get.append(field_name)
+    body = {
+        "field_names": fields_to_get,
+        "filter": {
+            "conjunction": "and",
+            "conditions": [
+                {
+                    "field_name": field_name,
+                    "operator": "is",
+                    "value": [want],
+                }
+            ],
+        },
+    }  # type: Dict[str, Any]
+    page_token = ""
+    while True:
+        path = "/bitable/v1/apps/%s/tables/%s/records/search?page_size=500" % (
+            urllib.parse.quote(app_token, safe=""),
+            urllib.parse.quote(table_id, safe=""),
+        )
+        if page_token:
+            path += "&page_token=" + urllib.parse.quote(page_token, safe="")
+        _, d = client.req("POST", path, body)
+        if d.get("code") != 0:
+            raise RuntimeError("查询%s失败 %s %s" % (label, d.get("code"), d.get("msg")))
+        data = d.get("data") or {}
+        for rec in data.get("items") or []:
+            if _bitable_field_text((rec.get("fields") or {}).get(field_name)) == want:
+                return rec
+        if not data.get("has_more"):
+            break
+        page_token = data.get("page_token") or ""
+        if not page_token:
+            break
+    return None
+
+
+def find_master_record_id(
+    client: Any,
+    name: str,
+    app_token: str = DEFAULT_BITABLE_APP,
+    table_id: str = MASTER_TABLE_ID,
+    name_field: str = "微信名（群昵称）",
+) -> Optional[str]:
+    """Lookup crew member's record_id on 船员总表 (tblvPBcPTZXR0ulX) by exact nickname."""
+    rec = find_bitable_record_by_field(
+        client,
+        app_token,
+        table_id,
+        name_field,
+        name,
+        return_fields=[name_field],
+        label="船员总表",
+    )
+    if not rec or not rec.get("record_id"):
+        return None
+    return str(rec["record_id"])
+
+
+def update_bitable_record(
+    client: Any,
+    app_token: str,
+    table_id: str,
+    record_id: str,
+    fields: Dict[str, Any],
+    label: str = "多维表",
+) -> Dict[str, Any]:
+    """Strictly PUT-update an existing Bitable record (NEVER insert via POST)."""
+    rid = (record_id or "").strip()
+    if not rid:
+        raise RuntimeError("更新%s失败：缺少 record_id（禁止新增记录）" % label)
+    path = "/bitable/v1/apps/%s/tables/%s/records/%s" % (
+        urllib.parse.quote(app_token, safe=""),
+        urllib.parse.quote(table_id, safe=""),
+        urllib.parse.quote(rid, safe=""),
+    )
+    _, d = client.req("PUT", path, {"fields": fields})
+    if d.get("code") != 0:
+        raise RuntimeError("更新%s失败 %s %s" % (label, d.get("code"), d.get("msg")))
+    return (d.get("data") or {}).get("record") or {"record_id": rid}
+
+
+def update_master_record(
+    client: Any,
+    record_id: str,
+    fields: Dict[str, Any],
+    app_token: str = DEFAULT_BITABLE_APP,
+    table_id: str = MASTER_TABLE_ID,
+) -> Dict[str, Any]:
+    """Strictly PUT-update an existing record on 船员总表 (tblvPBcPTZXR0ulX)."""
+    return update_bitable_record(
+        client,
+        app_token,
+        table_id,
+        record_id,
+        fields,
+        label="船员总表",
+    )
 
 
 def insert_image_block(

@@ -98,6 +98,33 @@ class MockFeishuClient(object):
                 },
             },
         }
+        # Separate 船员总表 (tblvPBcPTZXR0ulX) with distinct record_ids and team-wall fields
+        self.master_records = {
+            "mrec_alice": {
+                "record_id": "mrec_alice",
+                "fields": {
+                    w02_service.FIELD_NAME: "测试甲",
+                    "预期下限": "1–2档(副业/个体)",
+                    "预期上限": "3–4档",
+                    "精确预期": "1→4",
+                },
+            },
+            "mrec_bob": {
+                "record_id": "mrec_bob",
+                "fields": {
+                    w02_service.FIELD_NAME: "测试乙",
+                    "预期下限": "1–2档(副业/个体)",
+                    "预期上限": "5档+",
+                    "精确预期": "2→5+",
+                },
+            },
+            "mrec_nodoc": {
+                "record_id": "mrec_nodoc",
+                "fields": {
+                    w02_service.FIELD_NAME: "无文档船员",
+                },
+            },
+        }
         self.wiki_nodes = [
             {"node_token": "nod_alice", "obj_token": "doc_alice", "title": "实战船员：测试甲的成长记录", "obj_type": "docx"},
             {"node_token": "nod_bob", "obj_token": "doc_bob", "title": "实战船员：测试乙的成长记录", "obj_type": "docx"},
@@ -108,9 +135,12 @@ class MockFeishuClient(object):
         }
         self.media = {}
         self.media_names = {}
+        self.media_uploads = []
         self.calls = []
         self.fail_doc_write = False
         self.fail_bitable_put = False
+        self.fail_master_put = False
+        self.fail_bitable_upload = False
         self.fail_download_once = set()
         self.fail_download_always = set()
         self._seq = 0
@@ -138,13 +168,15 @@ class MockFeishuClient(object):
                 raise AssertionError("STRICT VIOLATION: Bitable insert (POST /records) is forbidden!")
 
             if method == "POST" and "/records/search" in path:
+                is_master = ("/tables/%s/" % w02_service.MASTER_TABLE) in path
+                store = self.master_records if is_master else self.records
                 filt = (body or {}).get("filter") or {}
                 want_name = None
                 for cond in filt.get("conditions") or []:
                     if cond.get("field_name") == w02_service.FIELD_NAME and cond.get("value"):
                         want_name = cond["value"][0]
                 items = []
-                for rec in self.records.values():
+                for rec in store.values():
                     if want_name is None or rec["fields"].get(w02_service.FIELD_NAME) == want_name:
                         items.append({
                             "record_id": rec["record_id"],
@@ -153,10 +185,14 @@ class MockFeishuClient(object):
                 return 200, {"code": 0, "data": {"items": items, "has_more": False}}
 
             if method == "PUT" and "/bitable/v1/apps/" in path and "/records/" in path:
-                if self.fail_bitable_put:
+                is_master = ("/tables/%s/" % w02_service.MASTER_TABLE) in path
+                if is_master and self.fail_master_put:
+                    return 500, {"code": 9998, "msg": "injected_master_put_error"}
+                if (not is_master) and self.fail_bitable_put:
                     return 500, {"code": 9999, "msg": "injected_put_error"}
+                store = self.master_records if is_master else self.records
                 rid = path.rsplit("/", 1)[-1]
-                rec = self.records.get(rid)
+                rec = store.get(rid)
                 if not rec:
                     return 404, {"code": 1254043, "msg": "record not found"}
                 rec["fields"].update((body or {}).get("fields") or {})
@@ -231,9 +267,19 @@ class MockFeishuClient(object):
 
     def upload_media(self, parent_type, parent_node, file_name, file_bytes, content_type="application/octet-stream", timeout=60):
         with self.lock:
+            if parent_type == "bitable_file" and self.fail_bitable_upload:
+                raise RuntimeError("injected_bitable_upload_error")
             tok = self._next_id("media")
             self.media[tok] = bytes(file_bytes)
             self.media_names[tok] = file_name
+            self.media_uploads.append({
+                "token": tok,
+                "parent_type": parent_type,
+                "parent_node": parent_node,
+                "file_name": file_name,
+                "size": len(file_bytes),
+                "content_type": content_type,
+            })
             return tok
 
     def download_media(self, file_token, attempts=3, timeout=60):
@@ -472,6 +518,11 @@ class TestW02Homework(unittest.TestCase):
         # Status reflects updated expect (cache invalidated)
         st_s, _, raw_s = _http_req(self.base_url, "GET", "/opc/api/w02/status", headers={"Cookie": c1})
         self.assertEqual(json.loads(raw_s.decode("utf-8"))["expect"], "2→5+")
+        # Master table team-wall expect columns MUST remain untouched
+        m_fields = self.mock.master_records["mrec_alice"]["fields"]
+        self.assertEqual(m_fields["预期下限"], "1–2档(副业/个体)")
+        self.assertEqual(m_fields["预期上限"], "3–4档")
+        self.assertEqual(m_fields["精确预期"], "1→4")
 
     def test_05_submit_validations_ladder_doc_first_and_idempotency(self):
         c1, _, _ = self._bind_device("测试甲")
@@ -523,11 +574,11 @@ class TestW02Homework(unittest.TestCase):
         self.assertEqual(self.mock.records["rec_alice"]["fields"][w02_service.MODULE_FIELDS[1]], "")
         self.mock.fail_doc_write = False
 
-        # 6) Valid module 1 submit -> unlocks stage 2, writes doc + Bitable
+        # 6) Valid module 1 submit -> unlocks stage 2, writes doc + 船员总表 3 cols + 进度跟踪表
         st, _, d = self._submit_multipart(
             c1,
             {"name": "测试乙", "module": "1", "summary": SAMPLE_SUMMARY},  # forged name ignored!
-            {"md_file": ("stage1.md", SAMPLE_MD, "text/markdown"), "image_file": ("l1.png", SAMPLE_PNG, "image/png")},
+            {"md_file": ("第2站_模块1报告.md", SAMPLE_MD, "text/markdown"), "image_file": ("模块1_五步法.png", SAMPLE_PNG, "image/png")},
         )
         self.assertEqual(st, 200)
         self.assertTrue(d["ok"])
@@ -535,8 +586,23 @@ class TestW02Homework(unittest.TestCase):
         self.assertEqual(d["unlockedMax"], 2)
         self.assertFalse(d["passed"])
         self.assertEqual(self.mock.records["rec_alice"]["fields"][w02_service.MODULE_FIELDS[1]], SAMPLE_SUMMARY)
+        # Verify 船员总表 (tblvPBcPTZXR0ulX) synced all 3 columns with real bitable_file tokens
+        m_alice = self.mock.master_records["mrec_alice"]["fields"]
+        self.assertEqual(m_alice["W02-模块1-一句话"], SAMPLE_SUMMARY)
+        self.assertEqual(len(m_alice["W02-模块1-五步法图"]), 1)
+        self.assertEqual(len(m_alice["W02-模块1-完整报告md"]), 1)
+        m1_img_tok_v1 = m_alice["W02-模块1-五步法图"][0]["file_token"]
+        m1_md_tok_v1 = m_alice["W02-模块1-完整报告md"][0]["file_token"]
+        self.assertEqual(self.mock.media[m1_img_tok_v1], SAMPLE_PNG)
+        self.assertEqual(self.mock.media[m1_md_tok_v1], SAMPLE_MD)
+        bitable_uploads = [u for u in self.mock.media_uploads if u["parent_type"] == "bitable_file"]
+        self.assertEqual(len(bitable_uploads), 2)
+        self.assertTrue(all(u["parent_node"] == w02_service.APP for u in bitable_uploads))
+        self.assertEqual(d["master"]["record_id"], "mrec_alice")
+        self.assertEqual(d["master"]["image_token"], m1_img_tok_v1)
+        self.assertEqual(d["master"]["report_token"], m1_md_tok_v1)
 
-        # 7) Idempotent overwrite resubmit of module 1 does NOT duplicate blocks
+        # 7) Idempotent overwrite resubmit of module 1 does NOT duplicate blocks and updates master col 1
         root_id, kids_before, _, _, _ = feishu_api.snap_doc(self.mock, "doc_alice")
         st_re, _, d_re = self._submit_multipart(
             c1,
@@ -548,23 +614,51 @@ class TestW02Homework(unittest.TestCase):
         self.assertEqual(len(kids_after), len(kids_before))
         self.assertIn("W02 做预判", texts_after)
         self.assertIn("模块1", texts_after)
+        self.assertEqual(m_alice["W02-模块1-一句话"], SAMPLE_SUMMARY + "（修订版）")
+        m1_img_tok_v2 = m_alice["W02-模块1-五步法图"][0]["file_token"]
+        m1_md_tok_v2 = m_alice["W02-模块1-完整报告md"][0]["file_token"]
+        self.assertNotEqual(m1_img_tok_v2, m1_img_tok_v1)
+        self.assertNotEqual(m1_md_tok_v2, m1_md_tok_v1)
 
-        # 8) Module 2 (WebP image) -> unlocks 3; Module 3 -> passed=True
+        # 8) Module 2 (WebP image) -> unlocks 3; Module 3 -> passed=True; resubmit M1 leaves M2/M3 intact
         st2, _, d2 = self._submit_multipart(
             c1,
-            {"module": "2", "summary": SAMPLE_SUMMARY},
-            {"md_file": ("stage2.md", SAMPLE_MD, "text/markdown"), "image_file": ("l2.webp", SAMPLE_WEBP, "image/webp")},
+            {"module": "2", "summary": SAMPLE_SUMMARY + "【M2】"},
+            {"md_file": ("stage2.md", SAMPLE_MD + b"\nM2\n", "text/markdown"), "image_file": ("l2.webp", SAMPLE_WEBP, "image/webp")},
         )
         self.assertEqual(st2, 200)
         self.assertEqual(d2["unlockedMax"], 3)
+        self.assertEqual(m_alice["W02-模块2-一句话"], SAMPLE_SUMMARY + "【M2】")
+        m2_img_tok = m_alice["W02-模块2-五步法图"][0]["file_token"]
+        m2_md_tok = m_alice["W02-模块2-完整报告md"][0]["file_token"]
 
         st3, _, d3 = self._submit_multipart(
             c1,
-            {"module": "3", "summary": SAMPLE_SUMMARY},
-            {"md_file": ("stage3.md", SAMPLE_MD, "text/markdown"), "image_file": ("l3.png", SAMPLE_PNG, "image/png")},
+            {"module": "3", "summary": SAMPLE_SUMMARY + "【M3】"},
+            {"md_file": ("stage3.md", SAMPLE_MD + b"\nM3\n", "text/markdown"), "image_file": ("l3.png", SAMPLE_PNG, "image/png")},
         )
         self.assertEqual(st3, 200)
         self.assertTrue(d3["passed"])
+        self.assertEqual(m_alice["W02-模块3-一句话"], SAMPLE_SUMMARY + "【M3】")
+        m3_img_tok = m_alice["W02-模块3-五步法图"][0]["file_token"]
+        m3_md_tok = m_alice["W02-模块3-完整报告md"][0]["file_token"]
+
+        # Re-submitting module 1 MUST NOT overwrite module 2 or module 3 columns on 船员总表
+        st_re2, _, _ = self._submit_multipart(
+            c1,
+            {"module": "1", "summary": SAMPLE_SUMMARY + "（修订版2）"},
+            {"md_file": ("stage1_v3.md", SAMPLE_MD + b"\nV2\nV3\n", "text/markdown"), "image_file": ("l1_v3.jpg", SAMPLE_JPG, "image/jpeg")},
+        )
+        self.assertEqual(st_re2, 200)
+        self.assertEqual(m_alice["W02-模块1-一句话"], SAMPLE_SUMMARY + "（修订版2）")
+        self.assertEqual(m_alice["W02-模块2-一句话"], SAMPLE_SUMMARY + "【M2】")
+        self.assertEqual(m_alice["W02-模块2-五步法图"][0]["file_token"], m2_img_tok)
+        self.assertEqual(m_alice["W02-模块2-完整报告md"][0]["file_token"], m2_md_tok)
+        self.assertEqual(m_alice["W02-模块3-一句话"], SAMPLE_SUMMARY + "【M3】")
+        self.assertEqual(m_alice["W02-模块3-五步法图"][0]["file_token"], m3_img_tok)
+        self.assertEqual(m_alice["W02-模块3-完整报告md"][0]["file_token"], m3_md_tok)
+        # Other crew member's master record MUST remain completely untouched
+        self.assertNotIn("W02-模块1-一句话", self.mock.master_records["mrec_bob"]["fields"])
 
         # 9) Lazy history fetch returns data URL + full report text; error is NOT cached
         st_h, _, raw_h = _http_req(self.base_url, "GET", "/opc/api/w02/history", headers={"Cookie": c1})
@@ -587,6 +681,53 @@ class TestW02Homework(unittest.TestCase):
         self.mock.fail_download_always.remove(img_tok_1)
         h_ok = w02_service.get_history("测试甲")
         self.assertTrue(h_ok["modules"]["1"]["hasImage"])
+
+    def test_05b_master_table_error_propagation_no_silent_swallow(self):
+        c1, _, _ = self._bind_device("测试甲")
+
+        # 1) Bitable media upload failure -> explicit 400 error, neither master nor tracking updated
+        self.mock.fail_bitable_upload = True
+        st, _, d = self._submit_multipart(
+            c1,
+            {"module": "1", "summary": SAMPLE_SUMMARY},
+            {"md_file": ("r1.md", SAMPLE_MD, "text/markdown"), "image_file": ("f1.png", SAMPLE_PNG, "image/png")},
+        )
+        self.assertEqual(st, 400)
+        self.assertFalse(d["ok"])
+        self.assertIn("同步船员总表失败", d["error"])
+        self.assertIn("injected_bitable_upload_error", d["error"])
+        self.assertNotIn("W02-模块1-一句话", self.mock.master_records["mrec_alice"]["fields"])
+        self.assertEqual(self.mock.records["rec_alice"]["fields"][w02_service.MODULE_FIELDS[1]], "")
+        self.mock.fail_bitable_upload = False
+
+        # 2) Master table PUT failure -> explicit 400 error, tracking table NOT updated
+        self.mock.fail_master_put = True
+        st2, _, d2 = self._submit_multipart(
+            c1,
+            {"module": "1", "summary": SAMPLE_SUMMARY},
+            {"md_file": ("r1.md", SAMPLE_MD, "text/markdown"), "image_file": ("f1.png", SAMPLE_PNG, "image/png")},
+        )
+        self.assertEqual(st2, 400)
+        self.assertFalse(d2["ok"])
+        self.assertIn("同步船员总表失败", d2["error"])
+        self.assertIn("injected_master_put_error", d2["error"])
+        self.assertEqual(self.mock.records["rec_alice"]["fields"][w02_service.MODULE_FIELDS[1]], "")
+        self.mock.fail_master_put = False
+
+        # 3) Missing crew row in 船员总表 -> explicit 400 error (strictly never inserts!)
+        saved_master = self.mock.master_records.pop("mrec_alice")
+        try:
+            st3, _, d3 = self._submit_multipart(
+                c1,
+                {"module": "1", "summary": SAMPLE_SUMMARY},
+                {"md_file": ("r1.md", SAMPLE_MD, "text/markdown"), "image_file": ("f1.png", SAMPLE_PNG, "image/png")},
+            )
+            self.assertEqual(st3, 400)
+            self.assertFalse(d3["ok"])
+            self.assertIn("船员总表中未找到", d3["error"])
+            self.assertEqual(self.mock.records["rec_alice"]["fields"][w02_service.MODULE_FIELDS[1]], "")
+        finally:
+            self.mock.master_records["mrec_alice"] = saved_master
 
     def test_06_concurrent_submits_isolated(self):
         c1, _, _ = self._bind_device("测试甲")
@@ -671,6 +812,7 @@ class TestW02Homework(unittest.TestCase):
         self.assertIn("Codex", html)
         self.assertIn("Cursor", html)
         self.assertIn("/opc/api/w02", html)
+        self.assertIn("船员总表（三件套：一句话 + 五步法图 + md 报告）", html)
 
         # Forbidden tokens must have 0 matches
         forbidden = [

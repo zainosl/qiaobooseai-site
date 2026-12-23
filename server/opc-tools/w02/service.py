@@ -3,8 +3,12 @@
 
 Strict invariants:
   1) ONLY update (PUT) existing Bitable records, NEVER insert (POST).
-  2) On submit: write personal Feishu docx FIRST (W02 -> 模块N -> 一句话 + 图 + md 附件),
-     and ONLY update the Bitable progress cell after the docx write succeeds.
+  2) On submit:
+     - Step 1: write personal Feishu docx (W02 -> 模块N -> 一句话 + 图 + md 附件);
+     - Step 2: upload five-step image + .md file to Bitable media store and PUT-update
+       船员总表 (tblvPBcPTZXR0ulX) for the current module's 3 columns (idempotent overwrite);
+     - Step 3: PUT-update 实战船员 进度跟踪 (tbl7e2OzKaxug2dw) W02-模块N cell.
+     Any error in Step 1/2/3 is surfaced explicitly without silent swallowing.
   3) Isolated temp directory per submit; cleaned up in finally.
   4) History cache ONLY stores results when all downloaded modules succeeded (zero errors).
 """
@@ -25,11 +29,29 @@ from w02 import feishu_api
 
 APP = "QgYdb1dN4ae7kIsq4RvcZ0I9np7"
 TABLE = "tbl7e2OzKaxug2dw"  # 实战船员 进度跟踪
+MASTER_TABLE = "tblvPBcPTZXR0ulX"  # 船员总表
 FIELD_NAME = "微信名（群昵称）"
 MODULE_FIELDS = {
     1: "W02-模块1-找口子与6张保命牌",
     2: "W02-模块2-全职放量与轻合伙人",
     3: "W02-模块3-市场与AI双变化及双天花板",
+}
+MASTER_MODULE_FIELDS = {
+    1: {
+        "summary": "W02-模块1-一句话",
+        "image": "W02-模块1-五步法图",
+        "report": "W02-模块1-完整报告md",
+    },
+    2: {
+        "summary": "W02-模块2-一句话",
+        "image": "W02-模块2-五步法图",
+        "report": "W02-模块2-完整报告md",
+    },
+    3: {
+        "summary": "W02-模块3-一句话",
+        "image": "W02-模块3-五步法图",
+        "report": "W02-模块3-完整报告md",
+    },
 }
 FIELD_EXPECT = "预期档位"
 SPACE_ID = "7711215800908008441"
@@ -224,6 +246,18 @@ def _safe_filename(name: Optional[str], default: str, max_len: int = 120) -> str
     return base
 
 
+def _safe_image_filename(name: Optional[str], module: int, ext: str) -> str:
+    default_name = "W02-模块%d-五步法图%s" % (module, ext)
+    safe = _safe_filename(name, default_name)
+    stem, cur_ext = os.path.splitext(safe)
+    cur_lower = cur_ext.lower()
+    if cur_lower == ".jpeg" and ext == ".jpg":
+        return safe
+    if cur_lower != ext:
+        return (stem or ("W02-模块%d-五步法图" % module)) + ext
+    return safe
+
+
 def list_names() -> List[str]:
     with _NAMES_LOCK:
         now = time.time()
@@ -298,6 +332,8 @@ def set_expect(name: str, value: str) -> Dict[str, Any]:
     if not r:
         return {"ok": False, "error": "未找到昵称「%s」的进度表记录" % name}
     rid = r.get("record_id")
+    # 船员总表仅有自由组队字段（预期下限/预期上限/精确预期），无「预期档位」列；
+    # 此处仅更新进度跟踪表（tbl7e2OzKaxug2dw），严禁误改船员总表公开墙字段。
     _, d = c.req(
         "PUT",
         "/bitable/v1/apps/%s/tables/%s/records/%s" % (APP, TABLE, rid),
@@ -566,6 +602,67 @@ def _write_module_blocks(
     return {"image": "ok", "attachment": "ok"}
 
 
+def sync_master_module(
+    c: Any,
+    name: str,
+    module: int,
+    summary: str,
+    md_bytes: bytes,
+    md_filename: str,
+    img_bytes: bytes,
+    img_filename: str,
+) -> Dict[str, Any]:
+    """Upload image & md attachments to Bitable media store and PUT-update 船员总表 3 columns."""
+    if module not in MASTER_MODULE_FIELDS:
+        raise RuntimeError("无效档位 %r" % (module,))
+    master_rid = feishu_api.find_master_record_id(
+        c,
+        name,
+        app_token=APP,
+        table_id=MASTER_TABLE,
+        name_field=FIELD_NAME,
+    )
+    if not master_rid:
+        raise RuntimeError("船员总表中未找到昵称「%s」的记录，无法同步" % name)
+
+    img_token = feishu_api.upload_bitable_media(
+        c,
+        img_bytes,
+        img_filename,
+        parent_node=APP,
+        content_type=_image_mime(img_bytes),
+    )
+    md_token = feishu_api.upload_bitable_media(
+        c,
+        md_bytes,
+        md_filename,
+        parent_node=APP,
+        content_type="text/markdown",
+    )
+    fmap = MASTER_MODULE_FIELDS[module]
+    payload_fields = {
+        fmap["summary"]: (summary or "").strip(),
+        fmap["image"]: [{"file_token": img_token}],
+        fmap["report"]: [{"file_token": md_token}],
+    }
+    feishu_api.update_master_record(
+        c,
+        master_rid,
+        payload_fields,
+        app_token=APP,
+        table_id=MASTER_TABLE,
+    )
+    return {
+        "table_id": MASTER_TABLE,
+        "record_id": master_rid,
+        "fields": dict(fmap),
+        "summary": "ok",
+        "image_token": img_token,
+        "report_token": md_token,
+        "error": None,
+    }
+
+
 def submit(
     name: str,
     module: Any,
@@ -614,9 +711,12 @@ def submit(
     if not img_ext:
         return {"ok": False, "error": "图片格式不支持（仅支持 PNG / JPG / WebP / GIF）"}
 
+    safe_md_name = _safe_filename(md_name, "W02-模块%d-完整报告.md" % mod_int)
+    safe_img_name = _safe_image_filename(img_name, mod_int, img_ext)
+
     tmpdir = tempfile.mkdtemp(prefix="w02_%d_%s_" % (os.getpid(), uuid.uuid4().hex[:8]))
     try:
-        md_path = os.path.join(tmpdir, _safe_filename(md_name, "report.md"))
+        md_path = os.path.join(tmpdir, safe_md_name)
         img_path = os.path.join(tmpdir, "five_step" + img_ext)
         with open(md_path, "wb") as f:
             f.write(md_bytes)
@@ -637,19 +737,41 @@ def submit(
         except Exception as e:
             return {
                 "ok": False,
-                "error": "写入个人飞书文档失败：%s；进度表未更新，请稍后重试" % str(e)[:200],
+                "error": "写入个人飞书文档失败：%s；船员总表与进度跟踪表未更新，请稍后重试" % str(e)[:200],
             }
 
-        # Step 2: Update Bitable record (strictly PUT update, NEVER insert)
-        _, d = c.req(
-            "PUT",
-            "/bitable/v1/apps/%s/tables/%s/records/%s" % (APP, TABLE, rid),
-            {"fields": {field: summary}},
-        )
-        if d.get("code") != 0:
+        # Step 2: Upload media & PUT-update 船员总表 (tblvPBcPTZXR0ulX) current module's 3 columns
+        try:
+            master_res = sync_master_module(
+                c,
+                name,
+                mod_int,
+                summary,
+                md_bytes,
+                safe_md_name,
+                img_bytes,
+                safe_img_name,
+            )
+        except Exception as e:
             return {
                 "ok": False,
-                "error": "个人文档已更新，但写入进度表失败 %s %s；请重试提交" % (d.get("code"), d.get("msg")),
+                "error": "个人文档已更新，但同步船员总表失败：%s；进度跟踪表未更新，请重试提交" % str(e)[:200],
+            }
+
+        # Step 3: Update 实战船员 进度跟踪 (tbl7e2OzKaxug2dw) strictly via PUT
+        try:
+            feishu_api.update_bitable_record(
+                c,
+                APP,
+                TABLE,
+                str(rid),
+                {field: summary},
+                label="进度跟踪表",
+            )
+        except Exception as e:
+            return {
+                "ok": False,
+                "error": "个人文档与船员总表已更新，但同步进度跟踪表失败：%s；请重试提交" % str(e)[:200],
             }
         invalidate_status_cache(name)
         invalidate_history_cache(name)
@@ -663,6 +785,14 @@ def submit(
             "unlockedMax": _unlock_level(modules),
             "passed": all(modules[i] for i in (1, 2, 3)),
             "doc": {"summary": "ok", "image": "ok", "attachment": "ok", "error": None},
+            "master": master_res,
+            "tracking": {
+                "table_id": TABLE,
+                "record_id": str(rid),
+                "field": field,
+                "status": "ok",
+                "error": None,
+            },
         }
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
