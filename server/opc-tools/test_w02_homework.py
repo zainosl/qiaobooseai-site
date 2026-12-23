@@ -6,6 +6,7 @@ Pure stdlib + Mock Feishu client (ZERO writes to real Feishu!).
 """
 
 import ast
+import hashlib
 import io
 import json
 import os
@@ -372,7 +373,13 @@ class TestW02Homework(unittest.TestCase):
         self.assertEqual(cfg["stages"]["3"]["official_name"], "预期5+｜市场终局和天花板分析")
         self.assertTrue(cfg["stages"]["1"]["skill_ready"])
         self.assertTrue(cfg["stages"]["2"]["skill_ready"])
-        self.assertFalse(cfg["stages"]["3"]["skill_ready"])
+        self.assertTrue(cfg["stages"]["3"]["skill_ready"])
+        self.assertEqual(cfg["stages"]["1"]["skill_version"], "V1.8")
+        self.assertEqual(cfg["stages"]["2"]["skill_version"], "V2.5")
+        self.assertEqual(cfg["stages"]["3"]["skill_version"], "V2.4")
+        self.assertIn("I1Y6wcJ6ai5reYkpZDaci4VwnCc", cfg["stages"]["1"]["guide_url"])
+        self.assertIn("SHZhw6UUlizHKCkurvOcLqwUnFe", cfg["stages"]["2"]["guide_url"])
+        self.assertIn("FZSWw9c0EiNIiUkMko9cy7B8nCf", cfg["stages"]["3"]["guide_url"])
 
     def test_02_unbound_access_rejected_401(self):
         for path in ("/opc/api/w02/status?name=%E6%B5%8B%E8%AF%95%E7%94%B2", "/opc/api/w02/history?name=%E6%B5%8B%E8%AF%95%E7%94%B2"):
@@ -602,36 +609,42 @@ class TestW02Homework(unittest.TestCase):
         self.assertTrue(all(st == 200 and ok for st, ok in results))
 
     def test_07_skill_downloads_hot_swap_and_path_traversal(self):
-        # Stage 1 & 2 return valid zip
-        for st_num in ("1", "2"):
+        # All 3 final sealed Skill zips return HTTP 200 with exact expected SHA-256
+        expected_sha = {
+            "1": (92704, "19fd6daffdfdde0720ee84bb9905784d9a6b1e519119b86d9f020653b50ec1c6"),
+            "2": (145190, "c74d5fead46c289179e09c4e3df462458d78cf9109ad0e762f34d923894969d5"),
+            "3": (145202, "ac77d0c6aa4271cc1851d4d9b34ce6fa231820568c1fca7d629c57b9059a309c"),
+        }
+        for st_num, (exp_len, exp_hash) in expected_sha.items():
             st, hdrs, raw = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=" + st_num)
             self.assertEqual(st, 200)
             self.assertEqual(hdrs.get("Content-Type"), "application/zip")
+            self.assertEqual(len(raw), exp_len)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), exp_hash)
             zf = zipfile.ZipFile(io.BytesIO(raw))
             self.assertGreater(len(zf.namelist()), 0)
-
-        # Stage 3 unplaced returns friendly 404 JSON
-        st3, _, raw3 = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=3")
-        self.assertEqual(st3, 404)
-        d3 = json.loads(raw3.decode("utf-8"))
-        self.assertFalse(d3["ok"])
-        self.assertFalse(d3["skill_ready"])
 
         # Path traversal blocked with 400
         for bad in ("../config.py", "../../etc/passwd", "1/../server.py", "99"):
             st_bad, _, _ = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=" + urllib.parse.quote(bad))
             self.assertEqual(st_bad, 400)
 
-        # Hot-swap test: drop stage 3 zip in temp W02_SKILLS_DIR -> immediately live!
+        # Missing skill dir returns friendly 404 JSON + hot-swap immediately becomes 200
         hot_dir = os.path.join(_TEST_TMP, "hot_skills")
         os.makedirs(hot_dir, exist_ok=True)
-        z3_path = os.path.join(hot_dir, "opc-s2-stage3-ceiling.zip")
-        with zipfile.ZipFile(z3_path, "w") as zf:
-            zf.writestr("SKILL.md", "# Stage 3 Hot Swap Test")
         old_env = os.environ.get("W02_SKILLS_DIR")
         os.environ["W02_SKILLS_DIR"] = hot_dir
         try:
-            st_hot, _, raw_hot = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=3")
+            st_missing, _, raw_missing = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=3")
+            self.assertEqual(st_missing, 404)
+            d_miss = json.loads(raw_missing.decode("utf-8"))
+            self.assertFalse(d_miss["ok"])
+            self.assertFalse(d_miss["skill_ready"])
+
+            z3_path = os.path.join(hot_dir, "opc-s2-stage3-ceiling.zip")
+            with zipfile.ZipFile(z3_path, "w") as zf:
+                zf.writestr("SKILL.md", "# Stage 3 Hot Swap Test")
+            st_hot, _, _ = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=3")
             self.assertEqual(st_hot, 200)
             cfg_hot = stage_config.get_public_config()
             self.assertTrue(cfg_hot["stages"]["3"]["skill_ready"])
