@@ -939,7 +939,13 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             if raw_stage1 is not None and not isinstance(raw_stage1, str):
                 self._send_evidence_error(400, "INVALID_PARAMS", "stage1_text 必须为文本。", stage=stage)
                 return
+            raw_topic = body.get("topic")
+            if raw_topic is not None and not isinstance(raw_topic, str):
+                self._send_evidence_error(400, "INVALID_PARAMS", "topic 必须为文本。", stage=stage)
+                return
             stage1_text = (raw_stage1 or "").strip()[:query_splitter.MAX_STAGE1_CHARS]
+            if not stage1_text and raw_topic:
+                stage1_text = raw_topic.strip()[:query_splitter.MAX_STAGE1_CHARS]
 
             keywords, kw_err = self._parse_str_list(body.get("keywords"), max_len_each=60)
             if kw_err is not None or keywords is None:
@@ -1004,7 +1010,11 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 )
                 return
 
-            # Resolve search keywords: auto-split from stage1_text, manual keywords, or hybrid
+            # Resolve search keywords & deterministic Wave 2 plan: auto_split, hybrid, or manual
+            track_entity = ""
+            archetype = "general_vertical"
+            wave2_queries: Dict[str, Any] = {}
+
             if stage1_text and not keywords:
                 query_source = "auto_split"
                 split_res = query_splitter.split_stage1_text(stage1_text, stage=stage)
@@ -1024,6 +1034,18 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                     region = str(split_res.get("region") or "").strip()[:60]
                 if not focus:
                     focus = str(split_res.get("focus") or "").strip()[:300]
+                track_entity = str(split_res.get("track_entity") or "").strip()
+                archetype = str(split_res.get("archetype") or "general_vertical").strip()
+                wave2_queries = split_res.get("wave2_queries") or query_splitter.build_wave2_queries(
+                    stage=stage,
+                    track_entity=track_entity,
+                    secondary_entity=str(split_res.get("secondary_entity") or ""),
+                    keywords=keywords,
+                    audience=str(split_res.get("audience") or ""),
+                    offer=str(split_res.get("offer") or ""),
+                    archetype=archetype,
+                    is_low_ticket_2c=bool(split_res.get("is_low_ticket_2c")),
+                )
             elif stage1_text and keywords:
                 query_source = "hybrid"
                 split_res = query_splitter.split_stage1_text(stage1_text, stage=stage)
@@ -1033,16 +1055,29 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                     region = str(split_res.get("region") or "").strip()[:60]
                 if not focus:
                     focus = str(split_res.get("focus") or "").strip()[:300]
+                track_entity = str(split_res.get("track_entity") or "").strip()
+                archetype = str(split_res.get("archetype") or "general_vertical").strip()
+                wave2_queries = query_splitter.build_wave2_queries(
+                    stage=stage,
+                    track_entity=track_entity,
+                    secondary_entity=str(split_res.get("secondary_entity") or ""),
+                    keywords=keywords,
+                    audience=str(split_res.get("audience") or ""),
+                    offer=str(split_res.get("offer") or ""),
+                    archetype=archetype,
+                    is_low_ticket_2c=bool(split_res.get("is_low_ticket_2c")),
+                )
             else:
                 query_source = "manual"
-
-            extracted_query = {
-                "source": query_source,
-                "keywords": keywords,
-                "competitors": competitors,
-                "region": region,
-                "focus": focus,
-            }
+                manual_meta = query_splitter.analyze_manual_keywords(
+                    stage=stage,
+                    keywords=keywords,
+                    focus=focus,
+                    competitors=competitors,
+                )
+                track_entity = str(manual_meta.get("track_entity") or "").strip()
+                archetype = str(manual_meta.get("archetype") or "general_vertical").strip()
+                wave2_queries = manual_meta["wave2_queries"]
 
             # Run multi-channel collection with graceful single-channel degradation
             request_id = evidence_collector.generate_request_id()
@@ -1053,11 +1088,33 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 region=region,
                 focus=focus,
                 query_source=query_source,
+                track_entity=track_entity,
             )
             stats = collected["stats"]
             items = collected["items"]
             evidence_md = collected["evidence_md"]
             elapsed = float(collected.get("elapsed_seconds") or 0.0)
+            queries_used = collected.get("queries_used")
+            if not isinstance(queries_used, dict):
+                queries_used = evidence_collector.build_queries_used(
+                    stage=stage,
+                    keywords=keywords,
+                    competitors=competitors,
+                    region=region,
+                    focus=focus,
+                    track_entity=track_entity,
+                )
+
+            extracted_query = {
+                "source": query_source,
+                "keywords": keywords,
+                "competitors": competitors,
+                "region": region,
+                "focus": focus,
+                "queries_used": queries_used,
+                "track_entity": track_entity,
+                "archetype": archetype,
+            }
 
             if int(stats.get("total_kept") or 0) < 1:
                 _, fail_quota = db.record_evidence_run_atomic(
@@ -1116,6 +1173,7 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
                 "stats": stats,
                 "quota": charged_quota,
                 "extracted_query": extracted_query,
+                "wave2_queries": wave2_queries,
             })
         except Exception as exc:
             # Never expose secrets, balances, internal paths, or stack traces to clients

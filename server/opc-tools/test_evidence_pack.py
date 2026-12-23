@@ -3,6 +3,7 @@
 
 import ast
 import http.client
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -22,7 +23,15 @@ import evidence_collector  # noqa: E402
 import feishu_client  # noqa: E402
 import query_splitter  # noqa: E402
 import report_parser  # noqa: E402
-import server  # noqa: E402
+
+# Avoid collision with top-level namespace directory `server/` when invoked from repo root
+if "server" in sys.modules and not hasattr(sys.modules["server"], "OpcToolsHandler"):
+    _srv_spec = importlib.util.spec_from_file_location("opc_tools_server_mod", str(THIS_DIR / "server.py"))
+    server = importlib.util.module_from_spec(_srv_spec)
+    assert _srv_spec and _srv_spec.loader
+    _srv_spec.loader.exec_module(server)
+else:
+    import server  # noqa: E402
 
 
 class TestPython36Compatibility(unittest.TestCase):
@@ -1221,6 +1230,427 @@ class TestQuerySplitter(unittest.TestCase):
         r_hobby = query_splitter.split_stage1_deterministic(case_hobby, stage=1)
         self.assertNotIn("体验课", r_hobby["keywords"])
         self.assertTrue(all("小众兴趣" in k for k in r_hobby["keywords"]))
+
+    def test_six_industry_matrix_3p_and_yaml_handoff_all_stages(self) -> None:
+        """6-industry regression matrix (C02/C05 + 4 unfamiliar industries) across 3p, raw YAML & stages 1/2/3."""
+        matrix = [
+            (
+                "C02_hardware_pm",
+                "training_education",
+                False,
+                "硬件产品",
+                None,
+                "【模块1】硬红线【不做代运营、不碰融资撮合】。\n"
+                "【模块2】核心通用能力【十年硬件一线PM方法论】。\n"
+                "【模块3】最终我先选择【硬件产品知识付费（目标：硬件PM里的一堂）】方向。",
+                "## 工具 2 交接底料包\n```yaml\n"
+                "from_stage: 2\n"
+                "business_direction: \"硬件产品知识付费（面向硬件决策层的1对多作业定标实战营与企业评审工作坊）\"\n"
+                "target_audience: \"3-10年智能硬件产品经理、研发负责人与硬件创业公司一号位\"\n"
+                "core_offer: \"299元硬件立项诊断 + 3980元硬件PM立项与量产决策实战营\"\n"
+                "handoff_metrics:\n  lower_stage_num: 1\n  upper_stage_num: 6\n  price_cny: 3980\n```",
+            ),
+            (
+                "C05_elder_memoir",
+                "lifestyle_emotional",
+                False,
+                "长者人生故事",
+                None,
+                "【模块1】硬红线【不卖人情、不接低价外包】。\n"
+                "【模块2】擅长解决【帮长辈把零散人生记忆整理成可传承的作品】。\n"
+                "【模块3】最终我先选择【《家书集》长者人生故事整理服务（老人回忆录）】方向。",
+                "```yaml\n"
+                "from_stage: 2\n"
+                "business_direction: \"长者人生故事整理服务（老人回忆录与家庭口述史）\"\n"
+                "target_audience: \"一二线城市35-55岁孝顺成年子女与中高端养老机构\"\n"
+                "core_offer: \"1980元访谈大纲 + 6800元老人回忆录精装成书\"\n"
+                "handoff_metrics:\n  price_cny: 6800\n```",
+            ),
+            (
+                "unfamiliar_pet_funeral",
+                "lifestyle_emotional",
+                False,
+                "宠物善终",
+                None,
+                "【模块1】硬红线【不卖活体宠物、不接低价团购】。\n"
+                "【模块3】最终我先选择【给成都中高端养宠家庭做宠物善终告别仪式策划与骨灰晶石纪念定制】方向。",
+                "```yaml\n"
+                "from_stage: 2\n"
+                "business_direction: \"同城宠物善终告别仪式策划与骨灰晶石纪念定制（宠物殡葬与骨灰纪念品定制）\"\n"
+                "target_audience: \"成都中高端养宠家庭、把宠物当家人的25-45岁白领\"\n"
+                "core_offer: \"880-3980元宠物善终告别仪式策划+骨灰晶石纪念定制，24小时上门接送\"\n"
+                "handoff_metrics:\n  price_cny: 1980\n```",
+            ),
+            (
+                "unfamiliar_amazon_visual",
+                "ecommerce_creative",
+                False,
+                "亚马逊",
+                "A+",
+                "【模块1】硬红线【不做店铺代运营、不接刷单】。\n"
+                "【模块3】最终我先选择【给深圳跨境亚马逊品牌出海卖家做A+页面视觉设计与详情页转化优化】方向。",
+                "```yaml\n"
+                "from_stage: 2\n"
+                "business_direction: \"跨境亚马逊视觉设计与详情页转化优化（独立站与A+页面视觉外包）\"\n"
+                "target_audience: \"年营收500万-3000万的深圳及珠三角亚马逊品牌出海卖家老板\"\n"
+                "core_offer: \"3800元单品A+页面视觉诊断重构 + 12800元全套主图详情页A+视觉升级包\"\n"
+                "handoff_metrics:\n  price_cny: 3800\n```",
+            ),
+            (
+                "unfamiliar_pelvic_rehab",
+                "health_rehab_local",
+                False,
+                "盆底肌康复",
+                None,
+                "【模块1】硬红线【不卖三无保健品、不做医疗诊断】。\n"
+                "【模块3】最终我先选择【给一二线城市产后宝妈做产后盆底肌康复评估与居家训练指导】方向。",
+                "```yaml\n"
+                "from_stage: 2\n"
+                "business_direction: \"产后盆底肌康复评估与居家训练指导（产后修复与核心重建）\"\n"
+                "target_audience: \"产后3个月-3年有漏尿与腹直肌分离困扰的一二线宝妈\"\n"
+                "core_offer: \"299元产后盆底肌评估 + 2980元8周居家康复训练指导\"\n"
+                "handoff_metrics:\n  price_cny: 2980\n```",
+            ),
+            (
+                "unfamiliar_youth_posture",
+                "health_rehab_local",
+                False,
+                "脊柱侧弯",
+                None,
+                "【模块1】硬红线【不卖智商税矫姿带】。\n"
+                "【模块3】最终我先选择【给焦虑孩子含胸驼背与近视的中小学生家长做青少年脊柱侧弯与体态矫正评估训练】方向。",
+                "```yaml\n"
+                "from_stage: 2\n"
+                "business_direction: \"青少年脊柱侧弯与体态矫正评估训练（少儿体态康复工作室）\"\n"
+                "target_audience: \"焦虑孩子含胸驼背、高低肩与脊柱侧弯的6-16岁中小学生家长\"\n"
+                "core_offer: \"199元体态筛查评估 + 4800元12次青少年体态矫正训练课\"\n"
+                "handoff_metrics:\n  price_cny: 4800\n```",
+            ),
+        ]
+
+        garbage_tokens = (
+            "yaml", "yml", "from_stage", "from stage", "交接底料", "锁定切口",
+            "business_direction", "target_audience", "core_offer",
+            "成都中高端养宠家", "盆底肌康复评估与居",
+        )
+
+        for name, exp_arch, exp_low2c, must_have, must_keep_token, text_3p, text_yaml in matrix:
+            for fmt_label, raw_input in (("3p", text_3p), ("yaml", text_yaml)):
+                for st in (1, 2, 3):
+                    r_a = query_splitter.split_stage1_text(raw_input, stage=st)
+                    r_b = query_splitter.split_stage1_text(raw_input, stage=st)
+                    # 100% deterministic across repeated calls
+                    self.assertEqual(r_a, r_b, "%s/%s/stage=%d not deterministic" % (name, fmt_label, st))
+
+                    kws = r_a["keywords"]
+                    joined_kws = " ".join(kws)
+                    self.assertGreaterEqual(len(kws), 3, "%s/%s/s%d too few kws: %r" % (name, fmt_label, st, kws))
+                    self.assertIn(must_have, joined_kws, "%s/%s/s%d missing %s in %r" % (name, fmt_label, st, must_have, kws))
+                    if must_keep_token:
+                        self.assertIn(must_keep_token, joined_kws, "%s/%s/s%d broke token %s: %r" % (name, fmt_label, st, must_keep_token, kws))
+
+                    # Zero YAML/template garbage or broken half-words or orphan leading 元
+                    low_blob = (joined_kws + " " + r_a.get("track_entity", "") + " " + r_a.get("audience", "")).lower()
+                    for bad in garbage_tokens:
+                        self.assertNotIn(bad.lower(), low_blob, "%s/%s/s%d leaked %r in %r" % (name, fmt_label, st, bad, low_blob))
+                    for kw in kws:
+                        self.assertFalse(kw.startswith("元"), "%s/%s/s%d orphan 元 prefix: %r" % (name, fmt_label, st, kw))
+                        self.assertFalse(kw.startswith("境亚马逊"), "%s/%s/s%d broken 跨境: %r" % (name, fmt_label, st, kw))
+
+                    # Stage suffix fidelity
+                    if st == 1:
+                        self.assertTrue(any("痛点" in k or "避坑" in k for k in kws), "%s/%s s1 missing 痛点/避坑: %r" % (name, fmt_label, kws))
+                        self.assertTrue(any("收费" in k or "价格" in k for k in kws), "%s/%s s1 missing 收费/价格: %r" % (name, fmt_label, kws))
+                    elif st == 2:
+                        self.assertTrue(any("竞品" in k or "报价" in k for k in kws), "%s/%s s2 missing 竞品/报价: %r" % (name, fmt_label, kws))
+                        self.assertTrue(any("获客" in k or "交付" in k for k in kws), "%s/%s s2 missing 获客/交付: %r" % (name, fmt_label, kws))
+                    elif st == 3:
+                        self.assertTrue(any("AI替代" in k for k in kws), "%s/%s s3 dropped AI替代: %r" % (name, fmt_label, kws))
+                        self.assertTrue(any("天花板" in k for k in kws), "%s/%s s3 dropped 天花板: %r" % (name, fmt_label, kws))
+
+                    # Structured entity & wave2_queries contract
+                    self.assertEqual(r_a["archetype"], exp_arch, "%s/%s/s%d wrong archetype" % (name, fmt_label, st))
+                    self.assertEqual(r_a["is_low_ticket_2c"], exp_low2c)
+                    w2 = r_a["wave2_queries"]
+                    self.assertEqual(w2["stage"], st)
+                    self.assertEqual(w2["schema_version"], "1.0")
+                    self.assertEqual(w2["archetype"], exp_arch)
+                    self.assertTrue(w2["anchor"])
+                    if st == 1:
+                        self.assertEqual(w2["queries"], [])
+                    else:
+                        self.assertEqual([q["id"] for q in w2["queries"]], ["W2-1", "W2-2", "W2-3"])
+                        for q in w2["queries"]:
+                            self.assertTrue(q["label"])
+                            self.assertTrue(q["query"])
+                            self.assertNotIn("yaml", q["query"].lower())
+                        if st == 2:
+                            self.assertIn("免费替代", w2["queries"][0]["query"])
+                        elif st == 3:
+                            self.assertIn("市场规模", w2["queries"][0]["query"])
+                            self.assertIn("500万", w2["queries"][2]["query"])
+
+    def test_chinese_handoff_low_ticket_2c_and_llm_does_not_preempt_deterministic(self) -> None:
+        cn_handoff = (
+            "【交接底料】\n"
+            "锁定切口：小众兴趣入坑试错规划\n"
+            "目标买单人：准备入坑户外露营或手冲咖啡的都市新手\n"
+            "核心交付：199元避坑清单 + 499元1对1装备选型试错规划"
+        )
+        orig_try_llm = query_splitter._try_llm_split
+        llm_called = {"count": 0}
+
+        def _spy_llm(text: str, stage: int):
+            llm_called["count"] += 1
+            return None
+
+        query_splitter._try_llm_split = _spy_llm
+        try:
+            r2 = query_splitter.split_stage1_text(cn_handoff, stage=2)
+            self.assertEqual(llm_called["count"], 0, "LLM must NOT preempt confident deterministic extraction")
+            self.assertTrue(r2["is_low_ticket_2c"])
+            self.assertTrue(r2["wave2_queries"]["is_low_ticket_2c"])
+            self.assertIn("免费攻略", r2["wave2_queries"]["queries"][0]["query"])
+            self.assertNotIn("交接底料", " ".join(r2["keywords"]))
+            self.assertNotIn("锁定切口", " ".join(r2["keywords"]))
+        finally:
+            query_splitter._try_llm_split = orig_try_llm
+
+
+class TestBochaCleanQueriesAndWideBalancedPool(unittest.TestCase):
+    """Verify Bocha/Tavily query cleanliness, 36-item balanced pool, anti-domination, and strict 6-key items."""
+
+    def test_bocha_and_tavily_queries_have_no_focus_prefix_pollution(self) -> None:
+        txt = (
+            "```yaml\n"
+            "from_stage: 2\n"
+            "business_direction: \"同城宠物善终告别仪式策划与骨灰晶石纪念定制（宠物殡葬与骨灰纪念品定制）\"\n"
+            "target_audience: \"成都中高端养宠家庭\"\n"
+            "core_offer: \"880-3980元宠物善终告别仪式策划+骨灰晶石纪念定制\"\n"
+            "```"
+        )
+        for st in (1, 2, 3):
+            sp = query_splitter.split_stage1_text(txt, stage=st)
+            qu = evidence_collector.build_queries_used(
+                stage=st,
+                keywords=sp["keywords"],
+                competitors=sp["competitors"],
+                region=sp["region"],
+                focus=sp["focus"],
+                track_entity=sp["track_entity"],
+            )
+            self.assertEqual(set(qu.keys()), {"bocha", "tavily", "xiaohongshu", "douyin", "wechat"})
+            self.assertGreaterEqual(len(qu["bocha"]), 2)
+            for bq in qu["bocha"]:
+                self.assertNotIn("主方向：", bq)
+                self.assertNotIn("｜聚焦：", bq)
+            self.assertNotIn("主方向：", qu["tavily"])
+            self.assertNotIn("｜聚焦：", qu["tavily"])
+            angle1, angle2 = evidence_collector.STAGE_ANGLES[st]
+            self.assertIn(angle1, qu["bocha"][0])
+            self.assertIn(angle2, qu["bocha"][1])
+
+    def test_wide_36_item_balanced_pool_and_anti_domination(self) -> None:
+        self.assertGreaterEqual(evidence_collector.MAX_TOTAL_ITEMS, 30)
+        self.assertLessEqual(evidence_collector.MAX_TOTAL_ITEMS, 40)
+
+        def _make_items(source: str, count: int, domain_prefix: str, seed_offset: int = 0) -> List[Dict[str, Any]]:
+            angles_by_source = {
+                "bocha": ("行业白皮书数据", "财报拆解", "政策监管口径", "门店坪效测算"),
+                "xiaohongshu": ("铲屎官真实避坑笔记", "火化全流程实拍体验", "纪念品定制晒单反馈", "本地口碑踩雷吐槽"),
+                "wechat": ("创始人一线经营复盘", "供应链成本结构长文", "区域龙头盈利模型深度分析", "团队分润制度案例"),
+                "douyin": ("入殓师日常实录报价", "同城探店团购价格对比", "夜间急单真实服务流程", "宠物告别室环境测评"),
+                "tavily": (
+                    "Overseas pet cremation market report",
+                    "North America pet memorial pricing tier",
+                    "Japan pet funeral chain unit economics",
+                    "Global pet bereavement service trends",
+                    "UK aquamation eco pet burial regulation",
+                    "European pet urn craftsmanship margin",
+                    "Australia mobile pet euthanasia referral",
+                    "Singapore urban pet hospice customer survey",
+                    "Korea luxury pet columbarium franchise study",
+                    "Canada veterinary hospice partnership model",
+                ),
+            }
+            cities = ("成都", "杭州", "上海", "北京", "深圳", "广州", "武汉", "南京", "苏州", "重庆", "西安", "长沙", "厦门", "青岛", "宁波", "合肥", "郑州", "天津", "大连", "昆明")
+            subtopics = (
+                "单独火化炉实时监控", "骨灰晶石烧制质检", "冷藏车上门接送合规", "告别厅鲜花布置司仪",
+                "环保尾气审批门槛", "宠物医院转介绍分成", "深夜急单附加费标准", "毛发吊坠爪印泥复购",
+                "高客单套餐成交话术", "单店房租耗材账本", "点评差评退费纠纷", "异业诊所返佣结算",
+                "无害化资质挂靠风险", "连锁单店年营收测算", "入殓师技能培训避坑", "安乐死衔接隐私流程",
+                "骨灰坛供应链拿货价", "社区口碑老带新激励", "周末高峰轻合伙人排班", "新一线渗透率调研",
+                "尾气净化设备折旧期", "定制纪念相册外包价", "情绪边界拒单话术", "同城团购拉升转化率",
+                "跨区接送里程计费", "冬夏淡旺季单量储备", "直营联营毛利率对比", "树葬花葬合规替代",
+                "海外骨灰钻石代工期", "郊区院落选址租金比", "纪念日回访文创复购", "备用火化炉冗余配置",
+                "核心入殓师防飞单机制", "小程序定金锁单防爽约", "多城市客单价横向对标",
+            )
+            src_angles = angles_by_source.get(source, ("深度调研",))
+            out = []
+            for i in range(count):
+                idx = i + seed_offset
+                city = cities[idx % len(cities)]
+                sub = subtopics[i % len(subtopics)]
+                ang = src_angles[i % len(src_angles)]
+                if source == "tavily":
+                    title = "Pet funeral %s benchmark #%02d (%s)" % (ang, i + 1, sub)
+                    snippet = "Global pet memorial & 宠物善终 study #%02d covering %s in %s with pricing %d USD and retention metrics." % (
+                        i + 1, ang, city, 180 + i * 45
+                    )
+                else:
+                    title = "%s｜%s：%s（%s样本%02d）" % (city, ang, sub, source, i + 1)
+                    snippet = "在%s开展宠物善终「%s」专项调研（%s第%02d例），实测收费%d元，拆解%s核心细节与真实复盘。" % (
+                        city, sub, ang, i + 1, 880 + idx * 73, source
+                    )
+                out.append({
+                    "source": source,
+                    "title": title,
+                    "url": "https://site%02d.%s.example.com/article/%d" % (i + 1, domain_prefix, i + 1),
+                    "snippet": snippet,
+                    "published_at": "2026-12-%02d" % ((i % 20) + 1),
+                    "engagement": 100 + (count - i) * 5,
+                })
+            return out
+
+        # 1. All 5 channels rich -> reaches default MAX_TOTAL_ITEMS (36) with balanced per-channel distribution
+        rich_runners = {
+            "bocha": lambda: (True, _make_items("bocha", 22, "bocha", seed_offset=0)),
+            "tikhub_xhs": lambda: (True, _make_items("xiaohongshu", 15, "xhs", seed_offset=3)),
+            "tikhub_wechat": lambda: (True, _make_items("wechat", 12, "wx", seed_offset=7)),
+            "tikhub_douyin": lambda: (True, _make_items("douyin", 12, "dy", seed_offset=11)),
+            "tavily": lambda: (True, _make_items("tavily", 10, "tv", seed_offset=15)),
+        }
+        res = evidence_collector.collect_evidence_pack(
+            stage=2,
+            keywords=["宠物善终", "宠物殡葬"],
+            channel_runners=rich_runners,
+        )
+        items = res["items"]
+        stats = res["stats"]
+        self.assertEqual(stats["max_items_cap"], 36)
+        self.assertEqual(stats["total_kept"], 36)
+        self.assertEqual(len(items), 36)
+        self.assertEqual(sum(stats["source_distribution"].values()), 36)
+        self.assertEqual(stats["source_distribution"], {
+            "bocha": 10,
+            "xiaohongshu": 8,
+            "wechat": 7,
+            "douyin": 6,
+            "tavily": 5,
+        })
+        self.assertEqual(
+            stats["total_raw"],
+            stats["total_kept"] + stats["deduped"] + stats["ad_filtered"] + stats["truncated_by_cap"],
+        )
+        for idx, it in enumerate(items, 1):
+            self.assertEqual(it["id"], "E%02d" % idx)
+            self.assertEqual(set(it.keys()), {"id", "source", "title", "url", "snippet", "published_at"})
+
+        # 2. Anti-domination when Bocha floods 35 items and 3 channels are thin/failed
+        skewed_runners = {
+            "bocha": lambda: (True, _make_items("bocha", 35, "skewbocha")),
+            "tikhub_xhs": lambda: (True, _make_items("xiaohongshu", 14, "skewxhs")),
+            "tikhub_wechat": lambda: (True, _make_items("wechat", 3, "skewwx")),
+            "tikhub_douyin": lambda: (False, []),
+            "tavily": lambda: (False, []),
+        }
+        res_skew = evidence_collector.collect_evidence_pack(
+            stage=3,
+            keywords=["宠物善终"],
+            channel_runners=skewed_runners,
+        )
+        s_skew = res_skew["stats"]
+        dist = s_skew["source_distribution"]
+        # Bocha hard-capped at <= 14 (~39% of 36), XHS hard-capped at <= 11 (~31% of 36), never monopolizes pool
+        self.assertLessEqual(dist.get("bocha", 0), 14)
+        self.assertLessEqual(dist.get("xiaohongshu", 0), 11)
+        self.assertEqual(dist.get("wechat", 0), 3)
+        self.assertEqual(sum(dist.values()), s_skew["total_kept"])
+        self.assertEqual(
+            s_skew["total_raw"],
+            s_skew["total_kept"] + s_skew["deduped"] + s_skew["ad_filtered"] + s_skew["truncated_by_cap"],
+        )
+
+
+class TestEvidencePackPlanAContractHTTP(TestEvidencePackHTTPEndpoint):
+    """End-to-end HTTP checks for Plan A wave2_queries, extracted_query additions, topic fallback, and backward compat."""
+
+    def test_wave2_queries_extracted_query_and_topic_fallback_across_modes(self) -> None:
+        evidence_collector.collect_evidence_pack = self._make_success_collect()
+
+        # 1. topic fallback when stage1_text is omitted -> auto_split + full wave2_queries + queries_used
+        st1, b1 = self._post("/opc/api/evidence-pack", {
+            "nickname": "钟蔚",
+            "access_code": "test_camp_code_2026",
+            "stage": 3,
+            "topic": "给成都中高端养宠家庭做宠物善终告别仪式策划与骨灰晶石纪念定制",
+        })
+        self.assertEqual(st1, 200)
+        self.assertTrue(b1["ok"])
+        for legacy_key in ("ok", "request_id", "stage", "evidence_md", "items", "stats", "quota", "extracted_query", "wave2_queries"):
+            self.assertIn(legacy_key, b1)
+        eq1 = b1["extracted_query"]
+        self.assertEqual(eq1["source"], "auto_split")
+        for eq_key in ("source", "keywords", "competitors", "region", "focus", "queries_used", "track_entity", "archetype"):
+            self.assertIn(eq_key, eq1)
+        self.assertEqual(eq1["track_entity"], "宠物善终")
+        self.assertEqual(eq1["archetype"], "lifestyle_emotional")
+        self.assertEqual(eq1["region"], "成都")
+        self.assertNotIn("主方向：", " ".join(eq1["queries_used"]["bocha"]))
+        self.assertTrue(any("AI替代" in k for k in eq1["keywords"]))
+        self.assertTrue(any("天花板" in k for k in eq1["keywords"]))
+        w2_3 = b1["wave2_queries"]
+        self.assertEqual(w2_3["stage"], 3)
+        self.assertEqual(w2_3["schema_version"], "1.0")
+        self.assertEqual([q["id"] for q in w2_3["queries"]], ["W2-1", "W2-2", "W2-3"])
+        self.assertIn("source_distribution", b1["stats"])
+        self.assertIn("max_items_cap", b1["stats"])
+        for it in b1["items"]:
+            self.assertEqual(set(it.keys()), {"id", "source", "title", "url", "snippet", "published_at"})
+
+        # 2. stage1_text takes priority over topic
+        st_prio, b_prio = self._post("/opc/api/evidence-pack", {
+            "nickname": "钟蔚",
+            "access_code": "test_camp_code_2026",
+            "stage": 2,
+            "stage1_text": "```yaml\nfrom_stage: 1\nbusiness_direction: \"跨境亚马逊视觉设计与详情页转化优化（独立站与A+页面视觉外包）\"\ntarget_audience: \"深圳亚马逊品牌出海卖家\"\ncore_offer: \"3800元A+页面视觉诊断重构\"\n```",
+            "topic": "无关干扰词",
+        })
+        self.assertEqual(st_prio, 200)
+        self.assertEqual(b_prio["extracted_query"]["archetype"], "ecommerce_creative")
+        self.assertIn("A+", " ".join(b_prio["extracted_query"]["keywords"]))
+        self.assertEqual(b_prio["wave2_queries"]["stage"], 2)
+        self.assertEqual([q["id"] for q in b_prio["wave2_queries"]["queries"]], ["W2-1", "W2-2", "W2-3"])
+
+        # 3. manual mode (keywords only) still produces valid wave2_queries and never errors or returns null
+        for st_m in (1, 2, 3):
+            st_res, b_m = self._post("/opc/api/evidence-pack", {
+                "nickname": "钟蔚",
+                "access_code": "test_camp_code_2026",
+                "stage": st_m,
+                "keywords": ["产后盆底肌康复"],
+            })
+            self.assertEqual(st_res, 200)
+            self.assertEqual(b_m["extracted_query"]["source"], "manual")
+            self.assertEqual(b_m["extracted_query"]["archetype"], "health_rehab_local")
+            w2_m = b_m["wave2_queries"]
+            self.assertIsInstance(w2_m, dict)
+            self.assertEqual(w2_m["stage"], st_m)
+            if st_m == 1:
+                self.assertEqual(w2_m["queries"], [])
+            else:
+                self.assertEqual(len(w2_m["queries"]), 3)
+
+        # 4. non-string topic rejected with 400 INVALID_PARAMS (charged=False)
+        st_bad, b_bad = self._post("/opc/api/evidence-pack", {
+            "nickname": "测试船员A",
+            "access_code": "test_camp_code_2026",
+            "stage": 1,
+            "topic": ["bad"],
+        })
+        self.assertEqual(st_bad, 400)
+        self.assertEqual(b_bad["error_code"], "INVALID_PARAMS")
+        self.assertFalse(b_bad["quota"]["charged"])
 
 
 if __name__ == "__main__":

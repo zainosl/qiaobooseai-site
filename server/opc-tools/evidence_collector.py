@@ -5,6 +5,7 @@ import ast
 import concurrent.futures
 from datetime import datetime, timezone
 import json
+import os
 import re
 import secrets
 import time
@@ -17,6 +18,26 @@ import config
 import db
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+
+MAX_TOTAL_ITEMS = 36
+
+# Balanced base quota proportions across 5 channels (sums to 36 at default cap=36)
+CHANNEL_BASE_QUOTAS: Dict[str, int] = {
+    "bocha": 10,
+    "xiaohongshu": 8,
+    "wechat": 7,
+    "douyin": 6,
+    "tavily": 5,
+}
+
+# Anti-domination hard share caps per channel when >=2 channels are active
+CHANNEL_MAX_SHARE: Dict[str, float] = {
+    "bocha": 0.40,
+    "xiaohongshu": 0.30,
+    "wechat": 0.30,
+    "douyin": 0.30,
+    "tavily": 0.30,
+}
 
 STAGE_TITLES: Dict[int, str] = {
     1: "第1档｜预期1-2",
@@ -398,9 +419,48 @@ def _relevance_score(text: str, topic_bigrams: Set[str], eng_terms: Set[str]) ->
     return score
 
 
-def _primary_short_kw(keywords: List[str]) -> str:
+_STAGE_SUFFIX_STRIP_RE = re.compile(
+    r"\s*(?:痛点\s*避坑|收费\s*价格|竞品\s*报价|获客\s*交付|行业趋势\s*AI替代|市场规模\s*天花板)\s*$"
+)
+_AUTO_FOCUS_LABELS: Set[str] = {
+    "起步痛点、买家吐槽与首单报价",
+    "同桌竞品报价、获客渠道与交付放量",
+    "行业趋势、18个月AI替代与规模天花板",
+}
+
+
+def _strip_stage_suffix(kw: str) -> str:
+    s = str(kw or "").strip()
+    if not s:
+        return ""
+    cleaned = _STAGE_SUFFIX_STRIP_RE.sub("", s).strip()
+    return cleaned or s
+
+
+def _extract_clean_user_focus(focus: str) -> str:
+    """Return clean user-supplied custom focus only; ignore auto-generated '主方向：...｜聚焦：...' metadata."""
+    foc = str(focus or "").strip()
+    if not foc:
+        return ""
+    if foc.startswith("主方向：") or foc.startswith("主方向:") or ("｜聚焦：" in foc) or ("|聚焦:" in foc):
+        return ""
+    if foc in _AUTO_FOCUS_LABELS:
+        return ""
+    foc = re.sub(r"^(?:聚焦|补充聚焦)\s*[：:]\s*", "", foc).strip()
+    if len(foc) > 20:
+        parts = [p.strip() for p in re.split(r"[，,、。；;｜|\s]+", foc) if p.strip()]
+        if parts and len(parts[0]) <= 20:
+            return parts[0]
+        return foc[:20].rstrip(" 的与及和")
+    return foc
+
+
+def _primary_short_kw(keywords: List[str], track_entity: str = "") -> str:
+    te = str(track_entity or "").strip()
+    if te:
+        return te[:24]
     for kw in keywords:
-        tok = str(kw or "").strip()
+        tok = _strip_stage_suffix(str(kw or "").strip())
         if tok:
             return tok[:24]
     return ""
@@ -412,46 +472,55 @@ def _build_channel_queries(
     competitors: List[str],
     region: str,
     focus: str,
+    track_entity: str = "",
 ) -> Dict[str, Any]:
     angle1, angle2 = STAGE_ANGLES.get(stage, STAGE_ANGLES[1])
     kw1 = keywords[0] if keywords else ""
     kw2 = keywords[1] if len(keywords) > 1 else ""
+    core_entity = (track_entity or "").strip() or _strip_stage_suffix(kw1) or kw1
+    kw2_clean = _strip_stage_suffix(kw2) if kw2 else ""
     reg = (region or "").strip()
-    foc = (focus or "").strip()
+    user_foc = _extract_clean_user_focus(focus)
     comp_str = " ".join(competitors[:2]).strip()
 
-    # Bocha queries (1-2 focused Chinese web search queries)
-    q1_parts = [kw1]
-    if reg and reg != "全国":
+    # Bocha queries (1-2 clean Chinese web search queries: core entity + stage angle, never focus[:30] pollution)
+    q1_parts = [core_entity]
+    if reg and reg != "全国" and reg not in core_entity:
         q1_parts.append(reg)
-    q1_parts.append(foc[:30] if foc else angle1)
+    q1_parts.append(angle1)
+    if user_foc and user_foc not in core_entity and user_foc not in angle1:
+        q1_parts.append(user_foc)
     bocha_queries = [" ".join(p for p in q1_parts if p)]
 
-    q2_seed = comp_str or kw2
+    q2_seed = comp_str or (kw2_clean if (kw2_clean and kw2_clean != core_entity) else "")
     if q2_seed:
         q2_parts = [q2_seed]
-        if comp_str and kw1 and kw1 not in comp_str:
-            q2_parts.append(kw1)
+        if comp_str and core_entity and core_entity not in comp_str:
+            q2_parts.append(core_entity)
         q2_parts.append(angle2)
         bocha_queries.append(" ".join(p for p in q2_parts if p))
-    elif foc:
-        bocha_queries.append("%s %s" % (kw1, angle2))
+    else:
+        bocha_queries.append(" ".join(p for p in (core_entity, angle2) if p))
 
     # Social short keyword for Xiaohongshu / Douyin / WeChat
-    short_kw = _primary_short_kw(keywords)
-    dy_kw = ("%s %s" % (short_kw, reg)).strip() if (reg and reg != "全国") else short_kw
+    short_kw = _primary_short_kw(keywords, track_entity=core_entity)
+    dy_kw = ("%s %s" % (short_kw, reg)).strip() if (reg and reg != "全国" and reg not in short_kw) else short_kw
     wx_kw = ("%s %s" % (short_kw, competitors[0])).strip() if competitors else short_kw
 
-    # Tavily query (broad/overseas & structured web benchmark)
-    tv_parts = [kw1]
-    if kw2:
-        tv_parts.append(kw2)
+    # Tavily query (broad/overseas & structured web benchmark, clean without '主方向：' pollution)
+    en_angle = {
+        1: "pricing reviews pain points",
+        2: "competitor pricing business model",
+        3: "market trend AI disruption",
+    }.get(stage, "pricing reviews pain points")
+    tv_parts = [core_entity]
+    if kw2_clean and kw2_clean != core_entity:
+        tv_parts.append(kw2_clean)
     if comp_str:
         tv_parts.append(comp_str)
-    if foc:
-        tv_parts.append(foc[:40])
-    else:
-        tv_parts.append({1: "pricing reviews pain points", 2: "competitor pricing business model", 3: "market trend AI disruption"}[stage])
+    if user_foc and user_foc not in core_entity:
+        tv_parts.append(user_foc)
+    tv_parts.append(en_angle)
     tavily_query = " ".join(p for p in tv_parts if p)
 
     return {
@@ -460,6 +529,32 @@ def _build_channel_queries(
         "wx_kw": wx_kw,
         "bocha_queries": bocha_queries[:2],
         "tavily_query": tavily_query,
+    }
+
+
+def build_queries_used(
+    stage: int,
+    keywords: List[str],
+    competitors: Optional[List[str]] = None,
+    region: str = "",
+    focus: str = "",
+    track_entity: str = "",
+) -> Dict[str, Any]:
+    """Return transparent per-channel executed query dictionary for response traceability."""
+    q = _build_channel_queries(
+        stage=stage,
+        keywords=keywords,
+        competitors=competitors or [],
+        region=region,
+        focus=focus,
+        track_entity=track_entity,
+    )
+    return {
+        "bocha": q["bocha_queries"],
+        "tavily": q["tavily_query"],
+        "xiaohongshu": q["short_kw"],
+        "douyin": q["dy_kw"],
+        "wechat": q["wx_kw"],
     }
 
 
@@ -480,12 +575,12 @@ def _fetch_bocha(
                 "POST",
                 "https://api.bochaai.com/v1/web-search",
                 headers=headers,
-                json_body={"query": q, "freshness": "oneYear", "summary": True, "count": 8},
+                json_body={"query": q, "freshness": "oneYear", "summary": True, "count": 12},
                 timeout=timeout,
             )
             any_ok = True
             pages = (((res.get("data") or {}).get("webPages") or {}).get("value")) or []
-            for p in pages[:8]:
+            for p in pages[:12]:
                 if not isinstance(p, dict):
                     continue
                 title = scrub_text(p.get("name") or "")
@@ -542,7 +637,7 @@ def _fetch_tikhub_xhs(short_kw: str, topic_bigrams: Set[str], eng_terms: Set[str
                 "POST",
                 "%s/api/v1/xiaohongshu/pgy/get_content_square" % config.TIKHUB_BASE_URL,
                 headers=headers,
-                json_body={"biz_type": 1, "page_num": 1, "page_size": 15, "search_word": short_kw},
+                json_body={"biz_type": 1, "page_num": 1, "page_size": 20, "search_word": short_kw},
                 timeout=timeout,
             )
             any_ok = True
@@ -552,7 +647,7 @@ def _fetch_tikhub_xhs(short_kw: str, topic_bigrams: Set[str], eng_terms: Set[str
         except Exception:
             pass
 
-    for entry in raw_list[:15]:
+    for entry in raw_list[:20]:
         if not isinstance(entry, dict):
             continue
         ni = entry.get("note_info") or entry.get("noteInfo") or entry
@@ -618,7 +713,7 @@ def _fetch_tikhub_douyin(
         return False, []
 
     bdata = ((res.get("data") or {}).get("business_data")) or []
-    for entry in bdata[:10]:
+    for entry in bdata[:15]:
         if not isinstance(entry, dict):
             continue
         inner = entry.get("data") if isinstance(entry.get("data"), dict) else entry
@@ -675,7 +770,7 @@ def _fetch_tikhub_wechat(
     for grp in (groups or []):
         if not isinstance(grp, dict):
             continue
-        for it in (grp.get("items") or [])[:8]:
+        for it in (grp.get("items") or [])[:12]:
             if not isinstance(it, dict):
                 continue
             title = scrub_text(it.get("title") or "")
@@ -703,9 +798,9 @@ def _fetch_tikhub_wechat(
                 "published_at": pub,
                 "engagement": 0,
             })
-            if len(items) >= 10:
+            if len(items) >= 15:
                 break
-        if len(items) >= 10:
+        if len(items) >= 15:
             break
     return True, items
 
@@ -728,7 +823,7 @@ def _fetch_tavily(
             json_body={
                 "query": query,
                 "search_depth": "basic",
-                "max_results": 6,
+                "max_results": 10,
                 "include_answer": False,
             },
             timeout=timeout,
@@ -736,7 +831,7 @@ def _fetch_tavily(
     except Exception:
         return False, []
 
-    for r in (res.get("results") or [])[:6]:
+    for r in (res.get("results") or [])[:10]:
         if not isinstance(r, dict):
             continue
         title = scrub_text(r.get("title") or "")
@@ -947,7 +1042,8 @@ def _clean_dedupe_rank(
         )
         candidates.append(c)
 
-    # Channel-balanced round-robin selection up to max_items with per-host / per-brand cap (max 2)
+    # Channel-balanced two-pass selection up to max_items with per-host/per-brand cap (max 2)
+    # and anti-domination per-channel quotas (Pass 1: base balanced quotas; Pass 2: backfill up to hard share cap)
     by_source: Dict[str, List[Dict[str, Any]]] = {}
     for c in candidates:
         by_source.setdefault(c["source"], []).append(c)
@@ -959,43 +1055,71 @@ def _clean_dedupe_rank(
         if src not in source_order:
             source_order.append(src)
 
-    selected: List[Dict[str, Any]] = []
+    active_sources = [s for s in source_order if by_source.get(s)]
     cap = max(1, int(max_items))
+    scale = float(cap) / float(MAX_TOTAL_ITEMS)
+
+    base_limits: Dict[str, int] = {}
+    hard_limits: Dict[str, int] = {}
+    for src in source_order:
+        base_q = CHANNEL_BASE_QUOTAS.get(src, 6)
+        base_limits[src] = max(1, int(round(base_q * scale)))
+        if len(active_sources) >= 2 and cap >= 10:
+            share = CHANNEL_MAX_SHARE.get(src, 0.30)
+            hard_limits[src] = min(cap, max(base_limits[src], int(round(cap * share))))
+        else:
+            hard_limits[src] = cap
+
+    selected: List[Dict[str, Any]] = []
     idx_map = {s: 0 for s in source_order}
+    src_counts: Dict[str, int] = {s: 0 for s in source_order}
     host_counts: Dict[str, int] = {}
     brand_counts: Dict[str, int] = {}
     max_per_host_brand = 2
 
-    while len(selected) < cap:
-        progressed = False
-        for src in source_order:
-            arr = by_source.get(src) or []
-            while idx_map[src] < len(arr):
-                cand = arr[idx_map[src]]
-                idx_map[src] += 1
-                hk = cand.get("_host_key") or ""
-                bk = cand.get("_brand_key") or ""
-                if hk and host_counts.get(hk, 0) >= max_per_host_brand:
+    def _run_round_robin(limit_map: Dict[str, int]) -> None:
+        while len(selected) < cap:
+            progressed = False
+            for src in source_order:
+                if src_counts.get(src, 0) >= limit_map.get(src, cap):
                     continue
-                if bk and brand_counts.get(bk, 0) >= max_per_host_brand:
-                    continue
-                if hk:
-                    host_counts[hk] = host_counts.get(hk, 0) + 1
-                if bk:
-                    brand_counts[bk] = brand_counts.get(bk, 0) + 1
-                selected.append(cand)
-                progressed = True
+                arr = by_source.get(src) or []
+                while idx_map[src] < len(arr):
+                    cand = arr[idx_map[src]]
+                    idx_map[src] += 1
+                    hk = cand.get("_host_key") or ""
+                    bk = cand.get("_brand_key") or ""
+                    if hk and host_counts.get(hk, 0) >= max_per_host_brand:
+                        continue
+                    if bk and brand_counts.get(bk, 0) >= max_per_host_brand:
+                        continue
+                    if hk:
+                        host_counts[hk] = host_counts.get(hk, 0) + 1
+                    if bk:
+                        brand_counts[bk] = brand_counts.get(bk, 0) + 1
+                    selected.append(cand)
+                    src_counts[src] = src_counts.get(src, 0) + 1
+                    progressed = True
+                    break
+                if len(selected) >= cap:
+                    break
+            if not progressed:
                 break
-            if len(selected) >= cap:
-                break
-        if not progressed:
-            break
+
+    # Pass 1: balanced base quota round-robin
+    _run_round_robin(base_limits)
+    # Pass 2: backfill shortfall from remaining high-SNR channels up to anti-domination hard cap
+    if len(selected) < cap:
+        _run_round_robin(hard_limits)
 
     items_out: List[Dict[str, Any]] = []
+    source_distribution: Dict[str, int] = {}
     for i, item in enumerate(selected, 1):
+        src = item["source"]
+        source_distribution[src] = source_distribution.get(src, 0) + 1
         items_out.append({
             "id": "E%02d" % i,
-            "source": item["source"],
+            "source": src,
             "title": item["title"],
             "url": item["url"],
             "snippet": item["snippet"],
@@ -1009,6 +1133,7 @@ def _clean_dedupe_rank(
         "deduped": deduped,
         "ad_filtered": ad_filtered,
         "truncated_by_cap": truncated_by_cap,
+        "source_distribution": source_distribution,
     }
 
 
@@ -1109,6 +1234,7 @@ def collect_evidence_pack(
     max_items: Optional[int] = None,
     channel_runners: Optional[Dict[str, Callable[[], Tuple[bool, List[Dict[str, Any]]]]]] = None,
     query_source: str = "manual",
+    track_entity: str = "",
 ) -> Dict[str, Any]:
     """
     Collect, clean, deduplicate, and format multi-channel evidence for POST /opc/api/evidence-pack.
@@ -1116,10 +1242,27 @@ def collect_evidence_pack(
     """
     t0 = time.time()
     comps = competitors or []
-    cap = max_items if max_items is not None else config.EVIDENCE_MAX_ITEMS
+    if max_items is not None:
+        cap = max(1, int(max_items))
+    else:
+        env_raw = os.environ.get("OPC_EVIDENCE_MAX_ITEMS", "").strip()
+        if env_raw:
+            try:
+                cap = max(1, int(env_raw))
+            except ValueError:
+                cap = MAX_TOTAL_ITEMS
+        else:
+            cap = MAX_TOTAL_ITEMS
     timeout = config.EVIDENCE_CHANNEL_TIMEOUT
     topic_bigrams, eng_terms = _build_topic_tokens(keywords, comps, focus)
-    queries = _build_channel_queries(stage, keywords, comps, region, focus)
+    queries = _build_channel_queries(stage, keywords, comps, region, focus, track_entity=track_entity)
+    queries_used: Dict[str, Any] = {
+        "bocha": queries["bocha_queries"],
+        "tavily": queries["tavily_query"],
+        "xiaohongshu": queries["short_kw"],
+        "douyin": queries["dy_kw"],
+        "wechat": queries["wx_kw"],
+    }
 
     channel_results: Dict[str, Tuple[bool, List[Dict[str, Any]]]] = {}
 
@@ -1181,6 +1324,8 @@ def collect_evidence_pack(
         "deduped": counts["deduped"],
         "ad_filtered": counts["ad_filtered"],
         "truncated_by_cap": counts["truncated_by_cap"],
+        "max_items_cap": cap,
+        "source_distribution": counts["source_distribution"],
         "channels_ok": channels_ok,
         "channels_failed": channels_failed,
     }
@@ -1195,4 +1340,5 @@ def collect_evidence_pack(
         "stats": stats,
         "evidence_md": evidence_md,
         "elapsed_seconds": elapsed,
+        "queries_used": queries_used,
     }
