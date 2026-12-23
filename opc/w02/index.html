@@ -196,33 +196,34 @@
       color: var(--ink-primary);
     }
 
-    /* ===================== 两步交作业与纯 Skill 引导条 ===================== */
+    /* ===================== 极简 3 步一眼看懂引导条 ===================== */
     .workflow-strip {
       background: var(--bg-card);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      margin-bottom: 24px;
+      padding: 15px 18px;
+      margin-bottom: 22px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .workflow-steps {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .workflow-step-card {
       background: #FAF9F5;
       border: 1px solid #ECE8DD;
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 11px 12px;
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .workflow-step-num {
@@ -237,51 +238,53 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .workflow-step-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--ink-primary);
       margin-bottom: 2px;
+      line-height: 1.4;
     }
 
     .workflow-step-desc {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--ink-secondary);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .tools-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 12px;
       flex-wrap: wrap;
       padding-top: 10px;
       border-top: 1px dashed var(--border-hairline);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--ink-secondary);
+      line-height: 1.5;
     }
 
     .tools-groups {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .tools-group-tag {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg-soft-green);
       color: var(--brand);
       border: 1px solid rgba(15, 76, 58, 0.14);
       border-radius: 999px;
       padding: 3px 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
     }
 
@@ -551,6 +554,61 @@
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .stage-pwd-bar {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #F4FAF6;
+      border: 1px solid rgba(15, 76, 58, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pwd-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: #204437;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .stage-pwd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--brand);
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 76, 58, 0.24);
+      border-radius: 5px;
+      padding: 1px 6px;
+      letter-spacing: 0.02em;
+      user-select: all;
+    }
+
+    .stage-pwd-copy-btn {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 76, 58, 0.30);
+      color: var(--brand);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .stage-pwd-copy-btn:hover,
+    .stage-pwd-copy-btn.copied {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
     }
 
     /* ===================== 提交成功后的即时解锁庆祝卡 + 总表回执 ===================== */
@@ -945,8 +1003,80 @@
 
     .step-req {
       font-size: 12px;
-      color: var(--ink-muted);
-      font-weight: 400;
+      color: var(--brand);
+      background: var(--bg-soft-green);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .step-plain-hint {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      margin: -4px 0 12px 34px;
+    }
+
+    .step-panel {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      overflow: hidden;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .step-panel:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.09);
+    }
+
+    .step-panel.error-ring {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.09);
+    }
+
+    .readiness-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      background: #FAF9F5;
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+    }
+
+    .readiness-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .readiness-pill.ready {
+      background: var(--bg-soft-green);
+      border-color: rgba(15, 76, 58, 0.28);
+      color: var(--brand);
+    }
+
+    .readiness-pill.pending {
+      background: #FFFBF2;
+      border-color: rgba(217, 119, 6, 0.30);
+      color: var(--amber-deep);
+    }
+
+    .btn-copy-ok {
+      background: var(--brand) !important;
+      border-color: var(--brand) !important;
+      color: #FFFFFF !important;
     }
 
     /* 步骤 1：拖拽上传区 */
@@ -2128,6 +2258,14 @@
         align-items: flex-start;
       }
 
+      .step-plain-hint {
+        margin-left: 0;
+      }
+
+      .readiness-bar {
+        justify-content: flex-start;
+      }
+
       .login-gate {
         padding: 16px;
         align-items: flex-start;
@@ -2154,35 +2292,35 @@
   <!-- ===================== 首屏加载态 ===================== -->
   <div class="boot-gate" id="bootGate" aria-live="polite">
     <div class="boot-spinner" aria-hidden="true"></div>
-    <div>正在加载第 2 站配置与船员名单…</div>
+    <div>正在打开第 2 站作业页面…</div>
   </div>
 
   <!-- ===================== 首次登录身份确认页（仅未绑定时显示） ===================== -->
   <div class="login-gate" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
     <div class="login-card">
-      <span class="login-badge"><span class="login-badge-dot"></span>第 2 站 · 船员设备绑定</span>
-      <h1 class="login-title" id="loginTitle">绑定船员身份</h1>
+      <span class="login-badge"><span class="login-badge-dot"></span>第 2 站 · 先认领一下自己</span>
+      <h1 class="login-title" id="loginTitle">先选一下你的微信群昵称</h1>
       <p class="login-desc" id="loginDesc">
-        从船员名单选择你的群昵称并完成本设备绑定，即可查看进度、提交作业并解锁下一档 Skill 入口。同一船员可在手机与电脑分别绑定。
+        只选这一次，以后打开页面会自动记住你，就能直接领资料、交作业并解锁下一档。
       </p>
       <div class="login-field">
-        <label class="login-label" for="loginNameSelect">从船员名单选择</label>
-        <select id="loginNameSelect" class="login-select">
-          <option value="">加载船员名单中…</option>
-        </select>
+        <label class="login-label" for="loginNameInput" id="loginNameLabel">搜索或输入你的群昵称</label>
+        <input id="loginNameInput" class="login-input" type="text" placeholder="输入昵称里的字快速筛选" autocomplete="off" />
       </div>
       <div class="login-field">
-        <label class="login-label" for="loginNameInput" id="loginNameLabel">确认或核对昵称</label>
-        <input id="loginNameInput" class="login-input" type="text" placeholder="选择上方名单，或手动输入群昵称" autocomplete="off" />
+        <label class="login-label" for="loginNameSelect">从实战营名单中选择</label>
+        <select id="loginNameSelect" class="login-select">
+          <option value="">正在加载实战营名单…</option>
+        </select>
       </div>
       <div class="login-field" id="loginCodeField" hidden>
-        <label class="login-label" for="loginCodeInput">一次性绑定码</label>
-        <input id="loginCodeInput" class="login-input" type="text" placeholder="输入运营发放的 8 位绑定码" autocomplete="off" />
+        <label class="login-label" for="loginCodeInput">班班发放的绑定码（选填）</label>
+        <input id="loginCodeInput" class="login-input" type="text" placeholder="如有班班给的 8 位绑定码可填在这里" autocomplete="off" />
       </div>
       <div class="login-err" id="loginErr"></div>
-      <button type="button" class="login-btn" id="btnLoginConfirm">确认绑定并进入</button>
-      <button type="button" class="login-code-toggle" id="btnToggleCode" hidden>使用运营发放的绑定码 ▾</button>
-      <div class="login-note" id="loginNote" hidden></div>
+      <button type="button" class="login-btn" id="btnLoginConfirm">就是我，进入交作业 →</button>
+      <button type="button" class="login-code-toggle" id="btnToggleCode" hidden>我有班班给的绑定码 ▾</button>
+      <div class="login-note" id="loginNote">💡 换手机或电脑时再选一次就行，进度都在；不小心选错了联系班班帮你重置。</div>
     </div>
   </div>
 
@@ -2195,8 +2333,8 @@
           <span class="eyebrow-dot"></span>
           <span>2026 一堂 AI 大航海 · OPC 0～1 孵化实战营</span>
         </div>
-        <h1 class="hero-title">第 2 站《做预判》· 作业提交与阶梯解锁</h1>
-        <p class="hero-subtitle">提交本档完整分析报告（.md）、商业模式五步法图与交作业一段话，自动同步至船员总表（三件套）、进度跟踪表与你的个人飞书文档，并立即解锁下一档标准 Skill 技能包入口。</p>
+        <h1 class="hero-title">第 2 站《做预判》· 交作业与领资料</h1>
+        <p class="hero-subtitle">交齐本档 3 样作业成果，系统自动帮你留档，并立刻解锁下一档资料与工具包。</p>
       </div>
 
       <div class="sailor-pill">
@@ -2204,32 +2342,39 @@
           <span class="sailor-verified-dot" aria-hidden="true"></span>
           <span>我是：<strong id="sailorNameDisplay">未确认</strong></span>
           <span class="sailor-divider">·</span>
-          <button type="button" class="expect-edit-btn" id="btnEditExpect" title="点击修改预期档位">预期档位：<span class="sailor-stage-tag" id="sailorExpectDisplay">1→4</span></button>
+          <button type="button" class="expect-edit-btn" id="btnEditExpect" title="点击修改我在第 1 站定下的目标预期">我的目标预期：<span class="sailor-stage-tag" id="sailorExpectDisplay">1→4</span> <span style="font-size:11px;color:var(--ink-muted)">✎</span></button>
         </div>
-        <button type="button" class="btn-switch-account" id="btnSwitchAccount" style="display:none">修改昵称</button>
+        <button type="button" class="btn-switch-account" id="btnSwitchAccount" style="display:none">切换昵称</button>
       </div>
     </header>
 
-    <!-- ===================== 两步交作业流程 + 纯 Skill 推荐工具 ===================== -->
-    <section class="workflow-strip" aria-label="两步交作业与推荐工具">
+    <!-- ===================== 极简 3 步一看就懂引导条 ===================== -->
+    <section class="workflow-strip" aria-label="3 步完成交作业与解锁">
       <div class="workflow-steps">
         <div class="workflow-step-card">
           <span class="workflow-step-num">1</span>
           <div>
-            <div class="workflow-step-title">先发实战营大群晒进度</div>
-            <div class="workflow-step-desc">把本档「商业模式五步法图 + 交作业一段话（建议 120–220 字）」发到实战营大群，同步阶段成果。</div>
+            <div class="workflow-step-title">第 1 步 · 领资料跑 AI</div>
+            <div class="workflow-step-desc">点下方已解锁卡片下载工具包 + 查看操作指南，跑出 3 样成果</div>
           </div>
         </div>
         <div class="workflow-step-card">
           <span class="workflow-step-num">2</span>
           <div>
-            <div class="workflow-step-title">在本页提交三件套并解锁下一档</div>
-            <div class="workflow-step-desc">上传完整 .md 报告与图文留档，系统同步归档至船员总表（三件套）、进度跟踪表与个人飞书文档，自动解锁下一档 Skill 入口。</div>
+            <div class="workflow-step-title">第 2 步 · 先发大群晒进度</div>
+            <div class="workflow-step-desc">把「五步法图 + 一段话」先发到实战营微信大群</div>
+          </div>
+        </div>
+        <div class="workflow-step-card">
+          <span class="workflow-step-num">3</span>
+          <div>
+            <div class="workflow-step-title">第 3 步 · 在本页交齐并解锁</div>
+            <div class="workflow-step-desc">下面上传 3 样材料提交，自动留档并立刻解锁下一档</div>
           </div>
         </div>
       </div>
       <div class="tools-bar" id="recommendedToolsBar">
-        <span><strong>标准 Skill 运行推荐工具（纯 Skill 模式）：</strong></span>
+        <span>还没生成作业？先点下方领取本档工具包 + 看指南，用这些 AI 工具跑完即可来交：</span>
         <div class="tools-groups">
           <span class="tools-group-tag" id="domesticToolsTag">国内：豆包工作台云电脑、腾讯 WorkBuddy / CodeBuddy</span>
           <span class="tools-group-tag intl" id="intlToolsTag">国外：Antigravity、Claude Code、Codex、Cursor</span>
@@ -2238,11 +2383,11 @@
     </section>
 
     <!-- ===================== 三关阶梯解锁总览条 ===================== -->
-    <section aria-label="三档阶梯解锁总览">
+    <section aria-label="三档解锁进度与资料领取">
       <div class="section-kicker">
         <div class="section-kicker-title">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          <span>三关阶梯解锁总览（交模块 1 解锁模块 2 · 交模块 2 解锁模块 3 · 交模块 3 通关）</span>
+          <span>选一档领资料或交作业（交完第 1 档自动解锁第 2 档 · 交完第 2 档解锁第 3 档）</span>
         </div>
         <span class="section-kicker-note" id="ladderProgressText">当前进度：已解锁 1 / 3 档 · 已提交 0 档</span>
       </div>
@@ -2250,14 +2395,14 @@
       <div class="ladder-grid" id="ladderGrid"></div>
     </section>
 
-    <!-- ===================== 提交成功后的即时解锁庆祝卡 + 飞书同步回执 ===================== -->
+    <!-- ===================== 提交成功后的即时解锁庆祝卡 + 留档回执 ===================== -->
     <section class="celebration-card" id="celebrationCard" aria-live="polite">
       <div class="celeb-header">
         <div class="celeb-title-wrap">
           <div class="celeb-seal" id="celebIcon">🎉</div>
           <div>
-            <h2 class="celeb-title" id="celebTitle">恭喜提交成功！</h2>
-            <p class="celeb-sub" id="celebSub">你的完整报告、五步法图片与总结一段话均已安全存档。</p>
+            <h2 class="celeb-title" id="celebTitle">太棒了，提交成功！</h2>
+            <p class="celeb-sub" id="celebSub">你的 3 样作业成果已自动存入成长档案与船员总表。</p>
           </div>
         </div>
         <button type="button" class="celeb-close" id="btnCloseCeleb" title="收起提示" aria-label="收起提示">✕</button>
@@ -2269,8 +2414,8 @@
       <div class="receipt-box collapsed" id="receiptBox">
         <button type="button" class="receipt-toggle-head" id="btnToggleReceipt" aria-expanded="false">
           <div class="receipt-head-left">
-            <span>📊 飞书同步回执</span>
-            <span class="receipt-live-pill">实时写入成功</span>
+            <span>📋 飞书自动留档回执</span>
+            <span class="receipt-live-pill">已自动存入成长记录与船员总表</span>
           </div>
           <span class="receipt-chevron">▼</span>
         </button>
@@ -2288,30 +2433,31 @@
           <h2 class="submit-head-title" id="formStageTitle">提交第 1 档作业</h2>
         </div>
         <div class="submit-head-tools">
-          <span class="resubmit-badge" id="resubmitBadge" style="display:none">本档已提交 · 可重新提交覆盖</span>
+          <span class="resubmit-badge" id="resubmitBadge" style="display:none">本档已交过 · 随时可重交覆盖更新</span>
         </div>
       </div>
 
       <div class="submit-card-body">
 
-        <!-- 步骤 1：上传完整分析报告（.md） -->
+        <!-- 第 1 样：上传完整分析报告 -->
         <div class="form-step">
           <div class="step-header">
             <div class="step-title-wrap">
               <span class="step-num-badge">1</span>
-              <h3 class="step-title">上传完整分析报告（.md / .markdown，不限字数，≤ 5MB）</h3>
-              <span class="step-req">必填</span>
+              <h3 class="step-title">上传完整分析报告</h3>
+              <span class="step-req">第 1 样</span>
             </div>
           </div>
+          <p class="step-plain-hint">就是 AI 跑完自动保存的那份文字报告文件，文件名以 <strong>.md</strong> 结尾，点下方框选文件或直接拖进来。</p>
 
           <input type="file" id="mdFileInput" accept=".md,.markdown" hidden />
 
-          <div class="dropzone" id="mdDropzone" tabindex="0" role="button" aria-label="上传完整 Markdown 报告">
+          <div class="dropzone" id="mdDropzone" tabindex="0" role="button" aria-label="上传完整分析报告">
             <div class="dropzone-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
             </div>
-            <div class="dropzone-title">拖拽或点击上传 Skill 生成的完整 .md 报告</div>
-            <div class="dropzone-sub">支持 .md / .markdown，不设字数上限（≤ 5MB），提交后自动作为附件归档至船员总表与你的个人飞书文档</div>
+            <div class="dropzone-title">点这里选文件，或直接把 .md 报告拖进来</div>
+            <div class="dropzone-sub">文件名以 .md 结尾即可 · 不限字数，大小 5MB 以内</div>
           </div>
 
           <div class="file-uploaded-card" id="mdFileCard">
@@ -2321,44 +2467,31 @@
                 <div class="file-name" id="mdFileName"></div>
                 <div class="file-meta">
                   <span id="mdFileSize"></span>
-                  <span class="file-check-tag">✓ 已校验 · Markdown 完整报告</span>
+                  <span class="file-check-tag">✓ 已选好完整报告</span>
                 </div>
               </div>
             </div>
             <div class="file-actions">
-              <button type="button" class="btn-ghost-sm" id="btnPreviewMd">预览节选</button>
-              <button type="button" class="btn-ghost-sm danger" id="btnRemoveMd">移除重传</button>
+              <button type="button" class="btn-ghost-sm" id="btnPreviewMd">看看内容</button>
+              <button type="button" class="btn-ghost-sm danger" id="btnRemoveMd">换一个文件</button>
             </div>
           </div>
         </div>
 
-        <!-- 步骤 2：五步法图片 + 交作业一段话 -->
+        <!-- 第 2 样：上传「商业模式五步法」图片 -->
         <div class="form-step">
           <div class="step-header">
             <div class="step-title-wrap">
               <span class="step-num-badge">2</span>
-              <h3 class="step-title">五步法高清图 + 交作业一段话</h3>
-              <span class="step-req">必填</span>
+              <h3 class="step-title">上传「商业模式五步法」图片</h3>
+              <span class="step-req">第 2 样</span>
             </div>
           </div>
+          <p class="step-plain-hint">AI 生成的那张五步法总结图；支持直接选图、拖拽，或者截图后按 <strong>Ctrl+V / Cmd+V</strong> 直接粘贴。</p>
 
-          <div class="guide-callout">
-            <div class="guide-line">
-              <span>🖼️</span>
-              <span>上传、拖拽或直接 <strong>Ctrl/Cmd + V</strong> 粘贴「商业模式五步法图」（支持 PNG / JPG / JPEG / WebP，兼容 L1 / L1→L2 / L1→L2→L3 渐进图，≤ 20MB）。</span>
-            </div>
-            <div class="guide-line">
-              <span>✍️</span>
-              <span>贴入报告末尾 <strong>120–220 字</strong>的第一人称三段式「交作业一段话」，并记得同步发到实战营大群。</span>
-            </div>
-          </div>
-
-          <div class="composite-box" id="compositeBox">
-            <div class="image-slot" id="imageSlot">
-              <div class="image-slot-label-row">
-                <span class="slot-label">🖼️ 商业模式五步法高清图（PNG / JPG / WebP）</span>
-                <input type="file" id="imgFileInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
-              </div>
+          <div class="step-panel" id="imagePanel">
+            <div class="image-slot" id="imageSlot" style="border-bottom:none">
+              <input type="file" id="imgFileInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
 
               <div class="image-empty-zone" id="imageEmptyZone" tabindex="0" role="button" aria-label="粘贴或上传五步法图片">
                 <div class="image-empty-left">
@@ -2366,8 +2499,8 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                   </div>
                   <div>
-                    <div class="image-empty-text">点击上传、拖拽或按 Ctrl/Cmd + V 粘贴五步法高清图</div>
-                    <div class="image-empty-sub">支持 PNG / JPG / JPEG / WebP，≤ 20MB，服务端校验真实图片格式</div>
+                    <div class="image-empty-text">点这里选图片、拖进来，或截图后直接按 Ctrl+V / Cmd+V 粘贴</div>
+                    <div class="image-empty-sub">支持常见图片（PNG / JPG / WebP）· 20MB 以内</div>
                   </div>
                 </div>
               </div>
@@ -2375,29 +2508,42 @@
               <div class="image-preview-wrap" id="imagePreviewWrap">
                 <img class="image-preview-img" id="imagePreviewImg" alt="商业模式五步法图预览" />
                 <div class="image-preview-bar">
-                  <span id="imageMetaText">已选择五步法图片</span>
+                  <span id="imageMetaText">已选好五步法图片</span>
                   <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="btn-ghost-sm" id="btnZoomImg">🔍 放大查看</button>
-                    <button type="button" class="btn-ghost-sm" id="btnReplaceImg">更换图片</button>
+                    <button type="button" class="btn-ghost-sm" id="btnZoomImg">🔍 放大看看</button>
+                    <button type="button" class="btn-ghost-sm" id="btnReplaceImg">换一张图</button>
                     <button type="button" class="btn-ghost-sm danger" id="btnClearImg">清空</button>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
+        <!-- 第 3 样：粘贴「交作业一段话」 -->
+        <div class="form-step">
+          <div class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-num-badge">3</span>
+              <h3 class="step-title">粘贴「交作业一段话」</h3>
+              <span class="step-req">第 3 样</span>
+            </div>
+          </div>
+          <p class="step-plain-hint">就是刚才发去微信大群的那段话，直接复制粘在这里；建议 <strong>120–220 字</strong>，以后想改随时重交就能直接覆盖更新。</p>
+
+          <div class="step-panel" id="compositeBox">
             <div class="summary-slot">
-              <div class="slot-label">✍️ 交作业一段话（建议 120–220 可见字符 · 第一人称三段式）</div>
-              <textarea id="summaryTextarea" class="summary-textarea" placeholder="把 Skill 报告末尾的「交作业一段话」粘贴到这里（建议包含：原先想法 → 调整后的方案 → 接下来重点验证的动作）"></textarea>
+              <textarea id="summaryTextarea" class="summary-textarea" placeholder="把刚才发到实战营大群的那段总结直接粘贴在这里……&#10;（小提示：一般会写到“原先怎么想 → 现在调整成什么 → 接下来准备怎么验证”）"></textarea>
 
               <div class="summary-footer">
-                <div class="check-badges" aria-label="三段式结构自检">
-                  <span class="check-pill" id="chkOrigin">原先 ○</span>
-                  <span class="check-pill" id="chkAdjust">调整成 ○</span>
-                  <span class="check-pill" id="chkNext">接下来验证 ○</span>
+                <div class="check-badges" aria-label="内容小提示">
+                  <span class="check-pill" id="chkOrigin">小提示：原先想法</span>
+                  <span class="check-pill" id="chkAdjust">小提示：调整方案</span>
+                  <span class="check-pill" id="chkNext">小提示：下一步验证</span>
                 </div>
                 <div class="char-meter">
-                  <span>可见字数：<span class="char-count-num" id="charCountNum">0</span> 字符</span>
-                  <span class="char-range-pill" id="charRangePill">建议 120–220 字符</span>
+                  <span>当前字数：<span class="char-count-num" id="charCountNum">0</span> 字</span>
+                  <span class="char-range-pill" id="charRangePill">建议 120–220 字</span>
                 </div>
               </div>
             </div>
@@ -2407,12 +2553,17 @@
         <!-- 校验报错提示 -->
         <div class="form-error-msg" id="formErrorMsg" role="alert"></div>
 
-        <!-- 步骤 3：主操作按钮 -->
+        <!-- 提交按钮上方：3 样材料实时就绪状态条 + 主按钮 -->
         <div class="submit-cta-wrap">
+          <div class="readiness-bar" id="readinessBar" aria-live="polite" aria-label="3 样作业材料就绪检查">
+            <span class="readiness-pill pending" id="readyReportPill">① 完整报告：待上传</span>
+            <span class="readiness-pill pending" id="readyImagePill">② 五步法图：待上传</span>
+            <span class="readiness-pill pending" id="readySummaryPill">③ 一段话：还差 30 字</span>
+          </div>
           <button type="button" class="btn-submit-main" id="btnSubmitMain">
-            <span id="submitBtnText">提交第 1 档作业，更新总表并解锁 Skill 2 →</span>
+            <span id="submitBtnText">交齐第 1 档作业，立刻解锁第 2 档 →</span>
           </button>
-          <div class="submit-sync-note">提交时依次同步至个人飞书文档、船员总表（一句话 + 五步法图 + md 报告）与进度跟踪表（只更新不新增记录，重交本档安全覆盖）</div>
+          <div class="submit-sync-note">提交后自动存进你的个人成长档案与总表，写错了随时重交即可直接覆盖更新</div>
         </div>
 
       </div>
@@ -2422,10 +2573,10 @@
     <section class="history-section" aria-label="已提交作业历史记录">
       <div class="history-head">
         <h2 class="history-title">
-          <span>已提交作业历史记录</span>
+          <span>我交过的作业记录</span>
           <span class="history-count-pill" id="historyCountPill">0 份存档</span>
         </h2>
-        <span style="font-size:12.5px;color:var(--ink-muted)">展开详情按需回读个人飞书文档原图与完整 .md 报告，支持下载或重新提交覆盖</span>
+        <span style="font-size:12.5px;color:var(--ink-muted)">已交过？随时可以修改重交覆盖，点「展开查看」可回看原图与完整报告</span>
       </div>
       <div id="historyContainer"></div>
     </section>
@@ -2618,7 +2769,7 @@
           if (typeof remote.unlock_hint === 'string') target.unlockHint = remote.unlock_hint;
           if (typeof remote.pending_skill_tip === 'string') target.pendingSkillTip = remote.pending_skill_tip;
           if (typeof remote.guide_url === 'string') target.guideUrl = remote.guide_url;
-          if (typeof remote.guide_password === 'string') target.guidePassword = remote.guide_password;
+          if (typeof remote.has_password === 'boolean') target.hasPassword = remote.has_password;
           if (typeof remote.pacing_note === 'string' && remote.pacing_note) target.pacingNote = remote.pacing_note;
         }
         const tools = cfgData.recommended_tools;
@@ -2629,6 +2780,20 @@
         if (tools && Array.isArray(tools.international) && tools.international.length) {
           const intlEl = document.getElementById('intlToolsTag');
           if (intlEl) intlEl.textContent = '国外：' + tools.international.join('、');
+        }
+      }
+
+      function applyUnlockedGuides(guides) {
+        if (!guides || typeof guides !== 'object') return;
+        for (let n = 1; n <= 3; n++) {
+          const g = guides[String(n)] || guides[n];
+          if (!g) continue;
+          if (g.unlocked) {
+            if (typeof g.guide_url === 'string' && g.guide_url) STAGES[n].guideUrl = g.guide_url;
+            STAGES[n].guidePassword = typeof g.guide_password === 'string' ? g.guide_password : '';
+          } else {
+            STAGES[n].guidePassword = '';
+          }
         }
       }
 
@@ -2722,6 +2887,7 @@
         mdFileSize: document.getElementById('mdFileSize'),
         btnPreviewMd: document.getElementById('btnPreviewMd'),
         btnRemoveMd: document.getElementById('btnRemoveMd'),
+        imagePanel: document.getElementById('imagePanel'),
         compositeBox: document.getElementById('compositeBox'),
         imgFileInput: document.getElementById('imgFileInput'),
         imageEmptyZone: document.getElementById('imageEmptyZone'),
@@ -2737,6 +2903,9 @@
         chkNext: document.getElementById('chkNext'),
         charCountNum: document.getElementById('charCountNum'),
         charRangePill: document.getElementById('charRangePill'),
+        readyReportPill: document.getElementById('readyReportPill'),
+        readyImagePill: document.getElementById('readyImagePill'),
+        readySummaryPill: document.getElementById('readySummaryPill'),
         formErrorMsg: document.getElementById('formErrorMsg'),
         btnSubmitMain: document.getElementById('btnSubmitMain'),
         submitBtnText: document.getElementById('submitBtnText'),
@@ -2784,17 +2953,34 @@
         return { hasOrigin, hasAdjust, hasNext };
       }
 
-      function copyToClipboard(text, okMsg) {
+      function flashCopiedButton(btn, originalText) {
+        if (!btn) return;
+        const orig = originalText || btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = '✓ 已复制';
+        btn.classList.add('copied', 'btn-copy-ok');
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied', 'btn-copy-ok');
+        }, 2000);
+      }
+
+      function copyToClipboard(text, okMsg, btnEl) {
+        const done = () => {
+          showToast(okMsg);
+          if (btnEl) flashCopiedButton(btnEl);
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => {
-            fallbackCopy(text, okMsg);
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            fallbackCopy(text, okMsg, btnEl);
           });
         } else {
-          fallbackCopy(text, okMsg);
+          fallbackCopy(text, okMsg, btnEl);
         }
       }
 
-      function fallbackCopy(text, okMsg) {
+      function fallbackCopy(text, okMsg, btnEl) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -2804,6 +2990,7 @@
         try { document.execCommand('copy'); } catch (e) {}
         document.body.removeChild(ta);
         showToast(okMsg);
+        if (btnEl) flashCopiedButton(btnEl);
       }
 
       function openModal(title, bodyHtml, wide) {
@@ -2887,20 +3074,25 @@
             `;
           } else {
             const freshBar = isFresh
-              ? `<div class="stage-fresh-cta"><span>🔓</span><span>已解锁！可领取 ${escapeHtml(cfg.skillName)} 技能包与飞书指南</span></div>`
+              ? `<div class="stage-fresh-cta"><span>🔓</span><span>刚刚解锁！快下载第 ${n} 档工具包并打开操作指南</span></div>`
               : '';
             const pendingTip = !cfg.skillReady
-              ? `<div class="stage-pending-tip">⏳ ${escapeHtml(cfg.pendingSkillTip || ('第 ' + n + ' 档 Skill 压缩包即将开放，放置后即刻可下载'))}</div>`
+              ? `<div class="stage-pending-tip">⏳ ${escapeHtml(cfg.pendingSkillTip || ('第 ' + n + ' 档工具包即将开放，放好后就能下载'))}</div>`
               : '';
-            const verBadge = cfg.skillReady && cfg.skillVersion ? `（${escapeHtml(cfg.skillVersion)}）` : '';
+            const verBadge = cfg.skillReady && cfg.skillVersion ? ` (${escapeHtml(cfg.skillVersion)})` : '';
             const dlChip = cfg.skillReady
-              ? `<button type="button" class="quick-chip" data-action="download" data-stage="${n}">📥 下载 ${escapeHtml(cfg.skillName)} 包${verBadge}</button>`
-              : `<button type="button" class="quick-chip pending" data-action="download" data-stage="${n}">⏳ ${escapeHtml(cfg.skillName)} 即将开放</button>`;
+              ? `<button type="button" class="quick-chip" data-action="download" data-stage="${n}">📥 下载第 ${n} 档工具包${verBadge}</button>`
+              : `<button type="button" class="quick-chip pending" data-action="download" data-stage="${n}">⏳ 第 ${n} 档工具包即将开放</button>`;
             const guideChip = cfg.guideUrl
-              ? `<a class="quick-chip" data-action="guide" href="${escapeHtml(cfg.guideUrl)}" target="_blank" rel="noopener noreferrer">📖 飞书行动指南</a>`
+              ? `<a class="quick-chip" data-action="guide" href="${escapeHtml(cfg.guideUrl)}" target="_blank" rel="noopener noreferrer">📖 查看操作指南</a>`
               : '';
-            const pwdChip = cfg.guidePassword
-              ? `<button type="button" class="quick-chip" data-action="copy-pwd" data-stage="${n}">🔑 复制密码</button>`
+            const pwdBar = cfg.guidePassword
+              ? `
+                <div class="stage-pwd-bar" data-pwd-bar="${n}">
+                  <span class="stage-pwd-info">🔑 指南密码：<code class="stage-pwd-code">${escapeHtml(cfg.guidePassword)}</code></span>
+                  <button type="button" class="stage-pwd-copy-btn" data-action="copy-pwd" data-stage="${n}">复制密码</button>
+                </div>
+              `
               : '';
             bottomHtml = `
               ${freshBar}
@@ -2908,8 +3100,8 @@
               <div class="stage-quick-actions">
                 ${dlChip}
                 ${guideChip}
-                ${pwdChip}
               </div>
+              ${pwdBar}
             `;
           }
 
@@ -2957,38 +3149,38 @@
 
         if (mode === 'unlock' && nextCfg) {
           els.celebIcon.textContent = '🎉';
-          els.celebTitle.textContent = `恭喜提交成功！${nextCfg.shortLabel}（${nextCfg.officialName}）已为你自动解锁`;
-          els.celebSub.textContent = `你的${sCfg.shortLabel}完整报告、五步法图片与总结一段话已同步至船员总表、进度跟踪表与个人飞书文档。`;
+          els.celebTitle.textContent = `太棒了，提交成功！已为你解锁${nextCfg.shortLabel}（${nextCfg.officialName}）`;
+          els.celebSub.textContent = `你的${sCfg.shortLabel} 3 样作业成果已自动存入成长记录与船员总表，现在可以直接领下一档资料啦。`;
           const dlBtn = nextCfg.skillReady
-            ? `<button type="button" class="btn-celeb-primary" data-celeb-act="download-next" data-stage="${nextCfg.num}">📥 下载 ${escapeHtml(nextCfg.skillName)} 压缩包</button>`
-            : `<button type="button" class="btn-celeb-secondary" data-celeb-act="download-next" data-stage="${nextCfg.num}">⏳ ${escapeHtml(nextCfg.skillName)} 压缩包即将开放</button>`;
+            ? `<button type="button" class="btn-celeb-primary" data-celeb-act="download-next" data-stage="${nextCfg.num}">📥 下载${escapeHtml(nextCfg.shortLabel)}工具包</button>`
+            : `<button type="button" class="btn-celeb-secondary" data-celeb-act="download-next" data-stage="${nextCfg.num}">⏳ ${escapeHtml(nextCfg.shortLabel)}工具包即将开放</button>`;
           const guideBtn = nextCfg.guideUrl
-            ? `<a class="btn-celeb-secondary" href="${escapeHtml(nextCfg.guideUrl)}" target="_blank" rel="noopener noreferrer">📖 打开 ${escapeHtml(nextCfg.skillName)} 飞书行动指南</a>`
+            ? `<a class="btn-celeb-secondary" href="${escapeHtml(nextCfg.guideUrl)}" target="_blank" rel="noopener noreferrer">📖 查看${escapeHtml(nextCfg.shortLabel)}操作指南</a>`
             : '';
           els.celebActions.innerHTML = `
             ${dlBtn}
             ${guideBtn}
-            <button type="button" class="btn-celeb-amber" data-celeb-act="goto-next" data-stage="${nextCfg.num}">进入${escapeHtml(nextCfg.shortLabel)}继续提交 →</button>
+            <button type="button" class="btn-celeb-amber" data-celeb-act="goto-next" data-stage="${nextCfg.num}">进入${escapeHtml(nextCfg.shortLabel)}交作业 →</button>
           `;
-          if (nextCfg.guideUrl && nextCfg.guidePassword) {
+          if (nextCfg.guidePassword) {
             guideHtml = `
               <div class="celeb-guide-box">
-                <div><strong>🔐 ${escapeHtml(nextCfg.skillName)} 飞书行动指南密码：</strong><span class="celeb-guide-code">${escapeHtml(nextCfg.guidePassword)}</span></div>
-                <button type="button" class="btn-ghost-sm" data-celeb-act="copy-pwd" data-stage="${nextCfg.num}">📋 复制提取密码</button>
+                <div><strong>🔑 ${escapeHtml(nextCfg.shortLabel)}操作指南密码：</strong><span class="celeb-guide-code">${escapeHtml(nextCfg.guidePassword)}</span></div>
+                <button type="button" class="btn-ghost-sm" data-celeb-act="copy-pwd" data-stage="${nextCfg.num}">复制密码</button>
               </div>
             `;
           }
           progressLabel = `已完成${sCfg.shortLabel} → 已解锁${nextCfg.shortLabel}`;
         } else if (mode === 'pass') {
           els.celebIcon.textContent = '🏆';
-          els.celebTitle.textContent = '恭喜通关！你已完成第 2 站《做预判》全部三档深度推演';
-          els.celebSub.textContent = '三档完整报告、商业模式五步法图与交作业一段话均已归档至船员总表、进度跟踪表与个人飞书文档。';
+          els.celebTitle.textContent = '恭喜通关！你已完成第 2 站《做预判》全部 3 档作业';
+          els.celebSub.textContent = '3 档完整报告、商业模式五步法图与总结一段话都已存入船员总表、进度跟踪表与你的个人飞书文档。';
           els.celebActions.innerHTML = '';
           progressLabel = '已完成第 1–3 档 → 第 2 站全关通关';
         } else {
           els.celebIcon.textContent = '✅';
-          els.celebTitle.textContent = `已覆盖更新${sCfg.shortLabel}作业，并同步飞书`;
-          els.celebSub.textContent = `你的${sCfg.shortLabel}完整报告、五步法图片与总结一段话已重新归档，解锁进度保持不变。`;
+          els.celebTitle.textContent = `已帮你覆盖更新${sCfg.shortLabel}作业`;
+          els.celebSub.textContent = `新版 3 样作业成果已自动存入船员总表与个人成长档案，原有解锁进度不受影响。`;
           els.celebActions.innerHTML = '';
           progressLabel = `已更新${sCfg.shortLabel} · 当前已解锁 ${state.unlockedMax} / 3 档`;
         }
@@ -3029,12 +3221,38 @@
         const cfg = STAGES[state.activeStage];
         const alreadySubmitted = Boolean(state.submissions[state.activeStage]);
         if (alreadySubmitted) {
-          return `重新提交${cfg.shortLabel}作业，覆盖更新飞书存档 →`;
+          return `重新提交${cfg.shortLabel}作业（直接覆盖更新）→`;
         }
-        if (cfg.nextSkillName) {
-          return `提交${cfg.shortLabel}作业，更新总表并解锁 ${cfg.nextSkillName} →`;
+        if (cfg.nextStageNum) {
+          return `交齐${cfg.shortLabel}作业，立刻解锁第 ${cfg.nextStageNum} 档 →`;
         }
-        return `提交${cfg.shortLabel}作业，完成第 2 站全关通关 →`;
+        return `交齐${cfg.shortLabel}作业，完成第 2 站通关 →`;
+      }
+
+      function updateReadinessBar() {
+        const hasReport = Boolean(state.draft.file && state.draft.file.rawFile);
+        const hasImage = Boolean(state.draft.imageDataUrl && state.draft.rawImage);
+        const count = calcVisibleChars(state.draft.summary || '');
+        const summaryReady = count >= MIN_SUMMARY_FRONTEND_CHARS;
+
+        if (els.readyReportPill) {
+          els.readyReportPill.textContent = hasReport ? '① 完整报告：已选好 ✓' : '① 完整报告：待上传';
+          els.readyReportPill.classList.toggle('ready', hasReport);
+          els.readyReportPill.classList.toggle('pending', !hasReport);
+        }
+        if (els.readyImagePill) {
+          els.readyImagePill.textContent = hasImage ? '② 五步法图：已选好 ✓' : '② 五步法图：待上传';
+          els.readyImagePill.classList.toggle('ready', hasImage);
+          els.readyImagePill.classList.toggle('pending', !hasImage);
+        }
+        if (els.readySummaryPill) {
+          const remain = Math.max(0, MIN_SUMMARY_FRONTEND_CHARS - count);
+          els.readySummaryPill.textContent = summaryReady
+            ? `③ 一段话：已写好（${count} 字）✓`
+            : `③ 一段话：还差 ${remain} 字`;
+          els.readySummaryPill.classList.toggle('ready', summaryReady);
+          els.readySummaryPill.classList.toggle('pending', !summaryReady);
+        }
       }
 
       function renderForm() {
@@ -3080,13 +3298,13 @@
         const count = calcVisibleChars(text);
         const checks = analyzeThreePart(text);
 
-        els.chkOrigin.textContent = checks.hasOrigin ? '原先 ✓' : '原先 ○';
+        els.chkOrigin.textContent = checks.hasOrigin ? '已包含：原先想法 ✓' : '小提示：可写原先想法';
         els.chkOrigin.classList.toggle('ok', checks.hasOrigin);
 
-        els.chkAdjust.textContent = checks.hasAdjust ? '调整成 ✓' : '调整成 ○';
+        els.chkAdjust.textContent = checks.hasAdjust ? '已包含：调整方案 ✓' : '小提示：可写调整方案';
         els.chkAdjust.classList.toggle('ok', checks.hasAdjust);
 
-        els.chkNext.textContent = checks.hasNext ? '接下来验证 ✓' : '接下来验证 ○';
+        els.chkNext.textContent = checks.hasNext ? '已包含：下一步验证 ✓' : '小提示：可写下一步验证';
         els.chkNext.classList.toggle('ok', checks.hasNext);
 
         els.charCountNum.textContent = String(count);
@@ -3094,22 +3312,23 @@
         els.charRangePill.classList.remove('good', 'warn');
 
         if (count === 0) {
-          els.charRangePill.textContent = '建议 120–220 字符';
+          els.charRangePill.textContent = '建议 120–220 字';
         } else if (count >= 120 && count <= 220) {
           els.charCountNum.classList.add('good');
           els.charRangePill.classList.add('good');
-          els.charRangePill.textContent = '推荐区间 · 完美';
+          els.charRangePill.textContent = '字数刚刚好 ✓';
         } else if (count < 120) {
           els.charCountNum.classList.add('warn');
           els.charRangePill.classList.add('warn');
           els.charRangePill.textContent = count < MIN_SUMMARY_FRONTEND_CHARS
-            ? `至少 ${MIN_SUMMARY_FRONTEND_CHARS} 字可提交（建议 120–220 字）`
-            : `可提交 · 建议再补 ${120 - count} 字`;
+            ? `满 ${MIN_SUMMARY_FRONTEND_CHARS} 字就能交（建议 120–220 字）`
+            : `可以提交啦 · 建议再补 ${120 - count} 字`;
         } else {
           els.charCountNum.classList.add('warn');
           els.charRangePill.classList.add('warn');
-          els.charRangePill.textContent = `可提交 · 略超 ${count - 220} 字`;
+          els.charRangePill.textContent = `可以提交啦 · 略超 ${count - 220} 字`;
         }
+        updateReadinessBar();
       }
 
       function renderHistory() {
@@ -3119,7 +3338,7 @@
         if (keys.length === 0) {
           els.historyContainer.innerHTML = `
             <div class="history-empty">
-              暂无已提交记录。完成上方第 1 档作业提交后，你的完整报告、五步法图片与一段话将自动沉淀在这里。
+              还没有交过作业哦～完成上面第 1 档的 3 样材料提交后，你的报告、五步法图和一段话都会自动保存在这里。
             </div>
           `;
           return;
@@ -3163,9 +3382,9 @@
                   <span class="history-time">${escapeHtml(rec.fileSize)} · ${escapeHtml(rec.submittedAt)}</span>
                 </div>
                 <div class="history-item-actions">
-                  <button type="button" class="btn-ghost-sm" data-hist-act="copy" data-stage="${n}">📋 复制打卡文案</button>
-                  <button type="button" class="btn-ghost-sm" data-hist-act="resubmit" data-stage="${n}">重新提交覆盖</button>
-                  <button type="button" class="btn-ghost-sm" data-hist-act="toggle" data-stage="${n}">${expanded ? '收起详情 ▲' : '展开详情 ▼'}</button>
+                  <button type="button" class="btn-ghost-sm" data-hist-act="copy" data-stage="${n}">📋 复制这段话</button>
+                  <button type="button" class="btn-ghost-sm" data-hist-act="resubmit" data-stage="${n}">修改重交覆盖</button>
+                  <button type="button" class="btn-ghost-sm" data-hist-act="toggle" data-stage="${n}">${expanded ? '收起 ▲' : '展开查看 ▼'}</button>
                 </div>
               </div>
               <div class="history-detail">
@@ -3206,6 +3425,7 @@
       function clearFormErrors() {
         els.formErrorMsg.classList.remove('visible');
         els.mdDropzone.classList.remove('error-ring');
+        if (els.imagePanel) els.imagePanel.classList.remove('error-ring');
         els.compositeBox.classList.remove('error-ring');
       }
 
@@ -3327,21 +3547,21 @@
         }
         const missing = [];
         if (!state.draft.file || !state.draft.file.rawFile) {
-          missing.push('请先上传完整 .md 分析报告');
+          missing.push('① 完整分析报告（.md 文件）还没选');
           els.mdDropzone.classList.add('error-ring');
         }
         if (!state.draft.imageDataUrl || !state.draft.rawImage) {
-          missing.push('请粘贴或上传「商业模式五步法图」');
-          els.compositeBox.classList.add('error-ring');
+          missing.push('②「商业模式五步法」图片还没放进来');
+          if (els.imagePanel) els.imagePanel.classList.add('error-ring');
         }
         const visibleChars = calcVisibleChars(state.draft.summary);
         if (visibleChars < MIN_SUMMARY_FRONTEND_CHARS) {
-          missing.push(`请填入「交作业一段话」（至少 ${MIN_SUMMARY_FRONTEND_CHARS} 字，推荐 120–220 字）`);
+          missing.push(`③「交作业一段话」还差 ${MIN_SUMMARY_FRONTEND_CHARS - visibleChars} 字（至少 ${MIN_SUMMARY_FRONTEND_CHARS} 字）`);
           els.compositeBox.classList.add('error-ring');
         }
 
         if (missing.length > 0) {
-          els.formErrorMsg.textContent = '提交前还差一步：' + missing.join('；') + '。';
+          els.formErrorMsg.textContent = '提交前还差一点点：' + missing.join('；') + '。';
           els.formErrorMsg.classList.add('visible');
           return;
         }
@@ -3351,7 +3571,7 @@
         const isResubmit = Boolean(state.submissions[stageNum]);
 
         els.btnSubmitMain.disabled = true;
-        els.btnSubmitMain.innerHTML = '<span class="spinner"></span><span>正在写入个人飞书文档并同步进度总表…</span>';
+        els.btnSubmitMain.innerHTML = '<span class="spinner"></span><span>正在帮你保存作业并解锁下一档…</span>';
 
         try {
           const fd = new FormData();
@@ -3387,6 +3607,7 @@
           const newUnlock = result.unlockedMax || 1;
           const newlyUnlocked = (newUnlock > state.unlockedMax) ? newUnlock : null;
           state.unlockedMax = newUnlock;
+          if (result.unlocked_guides) applyUnlockedGuides(result.unlocked_guides);
           if (newlyUnlocked) state.freshlyUnlocked = newlyUnlocked;
 
           const mode = newlyUnlocked ? 'unlock' : (isResubmit ? 'resubmit' : 'pass');
@@ -3459,7 +3680,8 @@
         const curL = m ? m[1] : '1';
         const curU = m ? m[2] : '4';
 
-        openModal('修改预期档位', `
+        openModal('修改我的目标预期', `
+          <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:14px;line-height:1.6;">这是你在第 1 站定下的商业阶段目标（比如 <strong>1→4</strong> 表示从副业/个体起步，目标做到小成/工作室）。</p>
           <div class="expect-opt-grid" id="expectOptGrid">
             ${presets.map((v) => `<button type="button" class="expect-opt ${v === cur ? 'active' : ''}" data-expect="${v}">${v}</button>`).join('')}
           </div>
@@ -3538,21 +3760,27 @@
       });
 
       els.ladderGrid.addEventListener('click', (e) => {
-        const chip = e.target.closest('.quick-chip');
-        if (chip) {
-          if (chip.tagName === 'A') {
+        const actionEl = e.target.closest('[data-action]');
+        if (actionEl) {
+          if (actionEl.tagName === 'A') {
             e.stopPropagation();
             return;
           }
           e.stopPropagation();
-          const st = Number(chip.dataset.stage);
-          const act = chip.dataset.action;
+          const st = Number(actionEl.dataset.stage);
+          const act = actionEl.dataset.action;
           const cfg = STAGES[st];
           if (act === 'download') {
             downloadSkillPack(st);
           } else if (act === 'copy-pwd' && cfg && cfg.guidePassword) {
-            copyToClipboard(cfg.guidePassword, `🔑 已复制 ${cfg.skillName} 飞书行动指南密码`);
+            copyToClipboard(cfg.guidePassword, `🔑 已复制${cfg.shortLabel}操作指南密码`, actionEl);
           }
+          return;
+        }
+
+        const pwdBar = e.target.closest('.stage-pwd-bar');
+        if (pwdBar) {
+          e.stopPropagation();
           return;
         }
 
@@ -3588,7 +3816,7 @@
         if (act === 'download-next') {
           downloadSkillPack(st);
         } else if (act === 'copy-pwd' && STAGES[st] && STAGES[st].guidePassword) {
-          copyToClipboard(STAGES[st].guidePassword, `🔑 已复制 ${STAGES[st].skillName} 飞书行动指南密码`);
+          copyToClipboard(STAGES[st].guidePassword, `🔑 已复制${STAGES[st].shortLabel}操作指南密码`, btn);
         } else if (act === 'goto-next') {
           activateStage(st);
           renderAll();
@@ -3714,7 +3942,7 @@
         } else if (act === 'retry') {
           loadHistoryArtifacts(true);
         } else if (act === 'copy') {
-          copyToClipboard(`【第 2 站《做预判》· ${STAGES[st].officialName}】\n${rec.summary}\n（附：商业模式五步法图）`, '📋 已复制大群打卡文案');
+          copyToClipboard(rec.summary, '📋 已复制这段话', actEl);
         } else if (act === 'resubmit') {
           activateStage(st, { fromSubmission: true });
           renderAll();
@@ -3772,6 +4000,7 @@
         state.historyLoading = false;
         state.historyError = '';
         state.historyFetched = false;
+        for (let i = 1; i <= 3; i++) STAGES[i].guidePassword = '';
       }
 
       function applyHistoryArtifacts(modules) {
@@ -3839,6 +4068,7 @@
         resetIdentityState();
         state.unlockedMax = st.unlockedMax || 1;
         state.activeStage = Math.min(state.unlockedMax, 3);
+        if (st.unlocked_guides) applyUnlockedGuides(st.unlocked_guides);
         const exp = (st.expect || '').trim();
         if (exp) {
           state.sailorExpect = exp;
@@ -3866,15 +4096,26 @@
         renderAll();
       }
 
-      function fillLoginNames() {
-        els.loginNameSelect.innerHTML = '<option value="">— 请选择你的群昵称 —</option>' +
-          state.names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      function fillLoginNames(filterText) {
+        const kw = (filterText || '').trim().toLowerCase();
+        const list = kw
+          ? state.names.filter((n) => n.toLowerCase().indexOf(kw) >= 0)
+          : state.names;
+        const placeholder = kw
+          ? (list.length ? `— 找到 ${list.length} 位匹配同学，点这里选 —` : '— 没找到匹配昵称，请换个字试试 —')
+          : '— 点这里选择你的微信群昵称 —';
+        els.loginNameSelect.innerHTML = `<option value="">${placeholder}</option>` +
+          list.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (kw && list.length === 1) {
+          els.loginNameSelect.value = list[0];
+        }
       }
 
       function showLoginGate(prefill) {
         els.bootGate.hidden = true;
         els.loginErr.textContent = '';
         const initial = prefill || '';
+        fillLoginNames('');
         els.loginNameInput.value = initial;
         els.loginNameSelect.value = (initial && state.names.indexOf(initial) >= 0) ? initial : '';
         els.loginGate.hidden = false;
@@ -3926,6 +4167,13 @@
         await confirmIdentity(els.loginNameInput.value.trim());
       });
       els.loginNameSelect.addEventListener('change', syncNameFromSelect);
+      els.loginNameInput.addEventListener('input', () => {
+        const val = els.loginNameInput.value;
+        fillLoginNames(val);
+        if (state.names.indexOf(val.trim()) >= 0) {
+          els.loginNameSelect.value = val.trim();
+        }
+      });
       els.loginNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') els.btnLoginConfirm.click();
       });
@@ -3950,23 +4198,28 @@
         note.hidden = true;
 
         if (mode === 'auth') {
-          title.textContent = '微信身份授权';
-          desc.textContent = '点击下方按钮完成微信授权，授权后只需绑定一次飞书船员记录，之后无需重复确认。';
+          title.textContent = '先验证一下微信身份';
+          desc.textContent = '点下方按钮完成授权，之后只需选一次你的群昵称，以后打开自动记住你。';
           fields.forEach((f) => { f.hidden = true; });
-          els.btnLoginConfirm.textContent = '微信授权并继续';
-          note.textContent = '微信授权仅用于识别身份，不会获取你的微信昵称或头像。';
+          els.btnLoginConfirm.textContent = '授权并继续 →';
+          note.textContent = '授权仅用于记住你的身份，不会获取微信隐私信息。';
           note.hidden = false;
         } else if (mode === 'bind') {
-          title.textContent = '绑定船员身份';
-          desc.textContent = '从名单选择你的群昵称并完成本设备绑定，即可查看进度并提交作业；同一船员可在手机、电脑分别绑定。绑定后如需变更请联系运营。';
+          title.textContent = '先选一下你的微信群昵称';
+          desc.textContent = '只选这一次，以后打开页面会自动记住你，就能直接领资料、交作业并解锁下一档。';
           fields.forEach((f) => { f.hidden = (f === codeField); });
           codeToggle.hidden = !(me && me.auth_mode === 'device');
-          els.btnLoginConfirm.textContent = '确认绑定并进入';
+          codeToggle.textContent = '我有班班给的绑定码 ▾';
+          els.btnLoginConfirm.textContent = '就是我，进入交作业 →';
+          note.textContent = '💡 换手机或电脑时再选一次就行，进度都在；不小心选错了联系班班帮你重置。';
+          note.hidden = false;
         } else {
-          title.textContent = '确认你的船员身份';
-          desc.textContent = '选择或核对你的船员群昵称后即可查看并提交第 2 站作业。';
+          title.textContent = '先选一下你的微信群昵称';
+          desc.textContent = '选好你的微信群昵称，就能查看进度并提交第 2 站作业。';
           fields.forEach((f) => { f.hidden = (f === codeField); });
-          els.btnLoginConfirm.textContent = '确认身份并进入';
+          els.btnLoginConfirm.textContent = '就是我，进入交作业 →';
+          note.textContent = '💡 换手机或电脑时再选一次就行，进度都在。';
+          note.hidden = false;
         }
       }
 
@@ -3974,7 +4227,7 @@
         const codeField = document.getElementById('loginCodeField');
         const btn = document.getElementById('btnToggleCode');
         codeField.hidden = !codeField.hidden;
-        btn.textContent = codeField.hidden ? '使用运营发放的绑定码 ▾' : '收起绑定码 ▴';
+        btn.textContent = codeField.hidden ? '我有班班给的绑定码 ▾' : '收起绑定码 ▴';
       });
 
       async function confirmBinding() {

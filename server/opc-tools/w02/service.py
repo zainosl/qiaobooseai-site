@@ -25,7 +25,7 @@ import urllib.parse
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from w02 import feishu_api
+from w02 import feishu_api, stage_config
 
 APP = "QgYdb1dN4ae7kIsq4RvcZ0I9np7"
 TABLE = "tbl7e2OzKaxug2dw"  # 实战船员 进度跟踪
@@ -279,32 +279,39 @@ def get_status(name: str) -> Dict[str, Any]:
     with _STATUS_GUARD:
         hit = _STATUS_CACHE.get(name)
     if STATUS_TTL > 0 and hit and time.time() - hit["ts"] < STATUS_TTL:
-        return dict(hit["data"])
+        out = dict(hit["data"])
+        out["unlocked_guides"] = stage_config.get_unlocked_guides(out.get("unlockedMax", 1))
+        return out
     lock = _status_lock(name)
     with lock:
         with _STATUS_GUARD:
             hit = _STATUS_CACHE.get(name)
         if STATUS_TTL > 0 and hit and time.time() - hit["ts"] < STATUS_TTL:
-            return dict(hit["data"])
+            out = dict(hit["data"])
+            out["unlocked_guides"] = stage_config.get_unlocked_guides(out.get("unlockedMax", 1))
+            return out
         c = get_client()
         r = find_record(c, name)
         if not r:
             return {"ok": False, "error": "未找到昵称「%s」，请从下拉列表选择或检查昵称" % name}
         modules = _modules_of(r.get("fields", {}))
+        unlocked_max = _unlock_level(modules)
         result = {
             "ok": True,
             "name": name,
             "record_id": r.get("record_id"),
             "modules": modules,
             "expect": _field_text(r.get("fields", {}).get(FIELD_EXPECT)),
-            "unlockedMax": _unlock_level(modules),
+            "unlockedMax": unlocked_max,
             "passed": all(modules[i] for i in (1, 2, 3)),
             "completed": [i for i in (1, 2, 3) if modules[i]],
         }
         if STATUS_TTL > 0:
             with _STATUS_GUARD:
                 _STATUS_CACHE[name] = {"data": result, "ts": time.time()}
-        return dict(result)
+        out = dict(result)
+        out["unlocked_guides"] = stage_config.get_unlocked_guides(unlocked_max)
+        return out
 
 
 def normalize_expect(value: str) -> Optional[str]:
@@ -777,12 +784,14 @@ def submit(
         invalidate_history_cache(name)
 
         modules[mod_int] = summary
+        unlocked_max = _unlock_level(modules)
         return {
             "ok": True,
             "name": name,
             "module": mod_int,
             "field": field,
-            "unlockedMax": _unlock_level(modules),
+            "unlockedMax": unlocked_max,
+            "unlocked_guides": stage_config.get_unlocked_guides(unlocked_max),
             "passed": all(modules[i] for i in (1, 2, 3)),
             "doc": {"summary": "ok", "image": "ok", "attachment": "ok", "error": None},
             "master": master_res,

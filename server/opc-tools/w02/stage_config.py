@@ -53,7 +53,7 @@ _DEFAULT_CONFIG = {
             "zip_name": "opc-s2-stage2-scale.zip",
             "unlock_hint": "提交第 1 档作业后立即解锁",
             "pending_skill_tip": "第 2 档 Skill 压缩包即将开放，放置后即刻可下载",
-            "guide_url": "https://scn56ft587i4.feishu.cn/wiki/SHZhw6UUlizHKCkurvOcLqwUnFe",
+            "guide_url": "https://scn56ft587i4.feishu.cn/wiki/SHZhw6UUlizHKCkurvOcLqwUnFe?from=from_copylink",
             "guide_password": "",
             "pacing_note": "若你的终局预期落在阶段 3–4（年 50–500 万工作室或轻合伙人标准化模式），现在已达成第 2 站主线通关；如预期为阶段 5+，可继续领取刚解锁的 Skill 3 推演终局天花板。",
         },
@@ -69,7 +69,7 @@ _DEFAULT_CONFIG = {
             "zip_name": "opc-s2-stage3-ceiling.zip",
             "unlock_hint": "提交第 2 档作业后立即解锁",
             "pending_skill_tip": "第 3 档 Skill 压缩包即将开放，放置后即刻可下载",
-            "guide_url": "https://scn56ft587i4.feishu.cn/wiki/FZSWw9c0EiNIiUkMko9cy7B8nCf",
+            "guide_url": "https://scn56ft587i4.feishu.cn/wiki/FZSWw9c0EiNIiUkMko9cy7B8nCf?from=from_copylink",
             "guide_password": "",
             "pacing_note": "恭喜通关！你的第 2 站三档完整预判、五步法图与核心取舍已全部同步归档至船员总表、进度跟踪表与个人飞书文档。",
         },
@@ -130,8 +130,70 @@ def resolve_skill_zip(stage: str) -> Tuple[Optional[str], Optional[str], Optiona
     return target, fname, None
 
 
+def get_stage_guide_password(stage: str) -> str:
+    """Resolve guide password for a stage from env W02_STAGE<n>_GUIDE_PASSWORD (priority) or stage_config.json."""
+    st = str(stage or "").strip()
+    if st not in SKILL_ZIPS:
+        return ""
+    env_val = (os.environ.get("W02_STAGE%s_GUIDE_PASSWORD" % st) or "").strip()
+    if env_val:
+        return env_val
+    raw = load_raw_stage_config()
+    st_cfg = (raw.get("stages") or {}).get(st) or _DEFAULT_CONFIG["stages"].get(st) or {}
+    return str(st_cfg.get("guide_password") or "").strip()
+
+
+def get_stage_guide_url(stage: str) -> str:
+    """Resolve guide URL for a stage from stage_config.json or defaults."""
+    st = str(stage or "").strip()
+    if st not in SKILL_ZIPS:
+        return ""
+    raw = load_raw_stage_config()
+    st_cfg = (raw.get("stages") or {}).get(st) or _DEFAULT_CONFIG["stages"].get(st) or {}
+    url = str(st_cfg.get("guide_url") or "").strip()
+    if url:
+        return url
+    return str((_DEFAULT_CONFIG["stages"].get(st) or {}).get("guide_url") or "").strip()
+
+
+def get_unlocked_guides(unlocked_max: int) -> Dict[str, Dict[str, Any]]:
+    """Return gated guide URL & password ONLY for stages <= unlocked_max.
+
+    Locked stages ALWAYS return empty guide_password and empty guide_url so
+    users cannot peek at future stage passwords before unlocking.
+    """
+    try:
+        max_i = int(unlocked_max)
+    except (TypeError, ValueError):
+        max_i = 1
+    out = {}  # type: Dict[str, Dict[str, Any]]
+    for st in ("1", "2", "3"):
+        st_i = int(st)
+        pwd = get_stage_guide_password(st)
+        url = get_stage_guide_url(st)
+        if st_i <= max_i:
+            out[st] = {
+                "unlocked": True,
+                "guide_url": url,
+                "guide_password": pwd,
+                "has_password": bool(pwd),
+            }
+        else:
+            out[st] = {
+                "unlocked": False,
+                "guide_url": "",
+                "guide_password": "",
+                "has_password": bool(pwd),
+            }
+    return out
+
+
 def get_public_config() -> Dict[str, Any]:
-    """Build live /opc/api/w02/config response including real-time skill_ready status."""
+    """Build live /opc/api/w02/config response including real-time skill_ready status.
+
+    SECURITY: Never returns plaintext guide_password in public /config; only exposes
+    has_password boolean while keeping guide_password strictly empty.
+    """
     raw = load_raw_stage_config()
     stages_out = {}  # type: Dict[str, Dict[str, Any]]
     raw_stages = raw.get("stages") or {}
@@ -142,6 +204,8 @@ def get_public_config() -> Dict[str, Any]:
             base.update(override)
         base["num"] = int(st)
         base["zip_name"] = SKILL_ZIPS[st]
+        base["has_password"] = bool(get_stage_guide_password(st))
+        base["guide_password"] = ""
         fpath, _, _ = resolve_skill_zip(st)
         base["skill_ready"] = bool(fpath)
         base["skill_size_bytes"] = os.path.getsize(fpath) if fpath else 0

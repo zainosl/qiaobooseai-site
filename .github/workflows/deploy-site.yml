@@ -450,6 +450,8 @@ jobs:
           ALIYUN_HOST: ${{ secrets.ALIYUN_HOST }}
           ALIYUN_USER: ${{ secrets.ALIYUN_USER }}
           OPC_TOOLS_ENV: ${{ secrets.OPC_TOOLS_ENV }}
+          W02_STAGE2_GUIDE_PASSWORD: ${{ secrets.W02_STAGE2_GUIDE_PASSWORD }}
+          W02_STAGE3_GUIDE_PASSWORD: ${{ secrets.W02_STAGE3_GUIDE_PASSWORD }}
         run: |
           set -eu
           dest="$ALIYUN_USER@$ALIYUN_HOST"
@@ -463,6 +465,7 @@ jobs:
               file=$(mktemp /etc/.qiaoboose-opc-tools.XXXXXX)
               trap "rm -f \"$file\"" EXIT
               cat > "$file"
+              chmod 600 "$file"
               mv "$file" /etc/qiaoboose-opc-tools.env
             '
           else
@@ -471,7 +474,45 @@ jobs:
               if [ ! -f /etc/qiaoboose-opc-tools.env ]; then
                 umask 077
                 printf "OPC_ACCESS_CODE=opc2026\nOPC_DEFAULT_QUOTA=1\n" > /etc/qiaoboose-opc-tools.env
+                chmod 600 /etc/qiaoboose-opc-tools.env
               fi
+            '
+          fi
+          if [ -n "${W02_STAGE2_GUIDE_PASSWORD:-}" ] || [ -n "${W02_STAGE3_GUIDE_PASSWORD:-}" ]; then
+            python3 -c '
+import json, os, sys
+payload = {
+    "W02_STAGE2_GUIDE_PASSWORD": os.environ.get("W02_STAGE2_GUIDE_PASSWORD", ""),
+    "W02_STAGE3_GUIDE_PASSWORD": os.environ.get("W02_STAGE3_GUIDE_PASSWORD", ""),
+}
+sys.stdout.write(json.dumps(payload))
+' | ssh -i ~/.ssh/aliyun_deploy_key "$dest" '
+              set -e
+              umask 077
+              python3 -c '\''
+import json, os, sys, tempfile
+updates = json.load(sys.stdin)
+env_path = "/etc/qiaoboose-opc-tools.env"
+lines = []
+if os.path.exists(env_path):
+    with open(env_path, "r", encoding="utf-8") as f:
+        lines = f.read().splitlines()
+keys = set(k for k, v in updates.items() if v)
+kept = [ln for ln in lines if ln.split("=", 1)[0].strip() not in keys]
+for k in sorted(keys):
+    val = str(updates[k]).replace("\r", "").replace("\n", "")
+    kept.append(k + "=" + val)
+fd, tmp = tempfile.mkstemp(prefix=".qiaoboose-opc-tools.", dir="/etc")
+try:
+    os.chmod(tmp, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write("\n".join(kept) + "\n")
+    os.replace(tmp, env_path)
+except Exception:
+    if os.path.exists(tmp):
+        os.unlink(tmp)
+    raise
+'\''
             '
           fi
           ssh -i ~/.ssh/aliyun_deploy_key "$dest" "bash -s -- $archive" <<'REMOTE'

@@ -729,6 +729,92 @@ class TestW02Homework(unittest.TestCase):
         finally:
             self.mock.master_records["mrec_alice"] = saved_master
 
+    def test_05c_gated_guide_passwords_never_leak_before_unlock(self):
+        old_p2 = os.environ.get("W02_STAGE2_GUIDE_PASSWORD")
+        old_p3 = os.environ.get("W02_STAGE3_GUIDE_PASSWORD")
+        os.environ["W02_STAGE2_GUIDE_PASSWORD"] = "TEST_S2_PWD_999"
+        os.environ["W02_STAGE3_GUIDE_PASSWORD"] = "TEST_S3_PWD_888"
+        try:
+            # 1) Public /config MUST NEVER leak plaintext passwords
+            st_cfg, _, raw_cfg = _http_req(self.base_url, "GET", "/opc/api/w02/config")
+            self.assertEqual(st_cfg, 200)
+            raw_cfg_text = raw_cfg.decode("utf-8")
+            self.assertNotIn("TEST_S2_PWD_999", raw_cfg_text)
+            self.assertNotIn("TEST_S3_PWD_888", raw_cfg_text)
+            cfg = json.loads(raw_cfg_text)
+            self.assertEqual(cfg["stages"]["1"]["guide_password"], "")
+            self.assertEqual(cfg["stages"]["2"]["guide_password"], "")
+            self.assertEqual(cfg["stages"]["3"]["guide_password"], "")
+            self.assertFalse(cfg["stages"]["1"]["has_password"])
+            self.assertTrue(cfg["stages"]["2"]["has_password"])
+            self.assertTrue(cfg["stages"]["3"]["has_password"])
+
+            # 2) unlockedMax == 1: /status MUST NOT return Stage 2 or Stage 3 passwords
+            c1, _, bind_res = self._bind_device("测试甲")
+            self.assertEqual(bind_res["status"]["unlockedMax"], 1)
+            self.assertNotIn("TEST_S2_PWD_999", json.dumps(bind_res))
+            self.assertNotIn("TEST_S3_PWD_888", json.dumps(bind_res))
+
+            st_s1, _, raw_s1 = _http_req(self.base_url, "GET", "/opc/api/w02/status", headers={"Cookie": c1})
+            self.assertEqual(st_s1, 200)
+            s1_text = raw_s1.decode("utf-8")
+            self.assertNotIn("TEST_S2_PWD_999", s1_text)
+            self.assertNotIn("TEST_S3_PWD_888", s1_text)
+            s1 = json.loads(s1_text)
+            self.assertTrue(s1["unlocked_guides"]["1"]["unlocked"])
+            self.assertFalse(s1["unlocked_guides"]["2"]["unlocked"])
+            self.assertEqual(s1["unlocked_guides"]["2"]["guide_password"], "")
+            self.assertFalse(s1["unlocked_guides"]["3"]["unlocked"])
+            self.assertEqual(s1["unlocked_guides"]["3"]["guide_password"], "")
+
+            # 3) Submit Stage 1 -> unlockedMax == 2: returns Stage 2 password ONLY (NOT Stage 3!)
+            st_sub1, _, d_sub1 = self._submit_multipart(
+                c1,
+                {"module": "1", "summary": SAMPLE_SUMMARY},
+                {"md_file": ("s1.md", SAMPLE_MD, "text/markdown"), "image_file": ("s1.png", SAMPLE_PNG, "image/png")},
+            )
+            self.assertEqual(st_sub1, 200)
+            self.assertEqual(d_sub1["unlockedMax"], 2)
+            self.assertTrue(d_sub1["unlocked_guides"]["2"]["unlocked"])
+            self.assertEqual(d_sub1["unlocked_guides"]["2"]["guide_password"], "TEST_S2_PWD_999")
+            self.assertFalse(d_sub1["unlocked_guides"]["3"]["unlocked"])
+            self.assertEqual(d_sub1["unlocked_guides"]["3"]["guide_password"], "")
+
+            st_s2, _, raw_s2 = _http_req(self.base_url, "GET", "/opc/api/w02/status", headers={"Cookie": c1})
+            self.assertEqual(st_s2, 200)
+            s2_text = raw_s2.decode("utf-8")
+            self.assertIn("TEST_S2_PWD_999", s2_text)
+            self.assertNotIn("TEST_S3_PWD_888", s2_text)
+            s2 = json.loads(s2_text)
+            self.assertEqual(s2["unlocked_guides"]["2"]["guide_password"], "TEST_S2_PWD_999")
+            self.assertEqual(s2["unlocked_guides"]["3"]["guide_password"], "")
+
+            # 4) Submit Stage 2 -> unlockedMax == 3: returns BOTH Stage 2 and Stage 3 passwords
+            st_sub2, _, d_sub2 = self._submit_multipart(
+                c1,
+                {"module": "2", "summary": SAMPLE_SUMMARY},
+                {"md_file": ("s2.md", SAMPLE_MD, "text/markdown"), "image_file": ("s2.png", SAMPLE_PNG, "image/png")},
+            )
+            self.assertEqual(st_sub2, 200)
+            self.assertEqual(d_sub2["unlockedMax"], 3)
+            self.assertEqual(d_sub2["unlocked_guides"]["2"]["guide_password"], "TEST_S2_PWD_999")
+            self.assertEqual(d_sub2["unlocked_guides"]["3"]["guide_password"], "TEST_S3_PWD_888")
+
+            st_s3, _, raw_s3 = _http_req(self.base_url, "GET", "/opc/api/w02/status", headers={"Cookie": c1})
+            self.assertEqual(st_s3, 200)
+            s3 = json.loads(raw_s3.decode("utf-8"))
+            self.assertEqual(s3["unlocked_guides"]["2"]["guide_password"], "TEST_S2_PWD_999")
+            self.assertEqual(s3["unlocked_guides"]["3"]["guide_password"], "TEST_S3_PWD_888")
+        finally:
+            if old_p2 is None:
+                os.environ.pop("W02_STAGE2_GUIDE_PASSWORD", None)
+            else:
+                os.environ["W02_STAGE2_GUIDE_PASSWORD"] = old_p2
+            if old_p3 is None:
+                os.environ.pop("W02_STAGE3_GUIDE_PASSWORD", None)
+            else:
+                os.environ["W02_STAGE3_GUIDE_PASSWORD"] = old_p3
+
     def test_06_concurrent_submits_isolated(self):
         c1, _, _ = self._bind_device("测试甲")
         results = []
@@ -832,9 +918,15 @@ class TestW02Homework(unittest.TestCase):
             "127.0.0.1",
             "AGY-ANNOTATE",
             "feishu_secret",
+            "一键复制大群打卡文案",
         ]
         for token in forbidden:
             self.assertNotIn(token, html, "Forbidden token found in opc/w02/index.html: %r" % token)
+        # Ensure stage_config.json and index.html in public repo contain ZERO hardcoded guide passwords
+        cfg_json = json.loads((_OPC_TOOLS_DIR / "w02_assets" / "stage_config.json").read_text(encoding="utf-8"))
+        for st_num in ("1", "2", "3"):
+            self.assertEqual((cfg_json["stages"][st_num].get("guide_password") or ""), "")
+        self.assertEqual(len(re.findall(r"guidePassword:\s*''", html)), 3)
         self.assertIsNone(
             re.search(r"cli_[a-zA-Z0-9]{8,}", html),
             "Feishu app_id pattern found in opc/w02/index.html",
