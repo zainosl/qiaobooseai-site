@@ -20,7 +20,56 @@ import urllib.parse
 from typing import Any, Dict, List, Optional, Tuple
 
 import config
+import db
 import feishu_client
+
+# Built-in Official Host (案主·乔不不斯) identity & aliases
+OFFICIAL_HOST_CANONICAL = "乔不不斯（案主）"
+OFFICIAL_HOST_BADGE = "案主领队"
+OFFICIAL_HOST_SUMMARY = "OPC 0～1 实战营案主 · 发起专题共创与实战小队"
+OFFICIAL_HOST_ALIASES: Tuple[str, ...] = (
+    "乔不不斯（案主）",
+    "乔不不斯(案主)",
+    "乔不不斯",
+    "案主·乔不不斯",
+    "案主乔不不斯",
+    "案主-乔不不斯",
+    "钟蔚（案主·乔不不斯）",
+    "钟蔚(案主·乔不不斯)",
+    "钟蔚（案主）",
+    "钟蔚(案主)",
+    "钟蔚·案主",
+)
+OFFICIAL_HOST_SEARCH_ALIASES: Tuple[str, ...] = (
+    "乔不不斯",
+    "案主",
+    "钟蔚",
+    "案主·乔不不斯",
+    "案主乔不不斯",
+)
+_HOST_NORM_RE = re.compile(r"[\s·•・\-_—–（）()\[\]【】]+")
+_TEST_NICKNAME_RE = re.compile(
+    r"^(?:test|testing|demo|sample|测试|测试账号|测试船员|测试用户|样例|示例)[\s_\-#0-9]*$",
+    re.IGNORECASE,
+)
+
+
+def _normalize_host_key(nick: str) -> str:
+    return _HOST_NORM_RE.sub("", (nick or "").strip().lower())
+
+
+_OFFICIAL_HOST_NORM_KEYS = {_normalize_host_key(alias) for alias in OFFICIAL_HOST_ALIASES}
+
+
+def is_official_host_nickname(nick: str) -> bool:
+    """Return True if nickname matches any recognized official host alias for 乔不不斯（案主）."""
+    key = _normalize_host_key(nick)
+    return bool(key) and key in _OFFICIAL_HOST_NORM_KEYS
+
+
+def _is_test_nickname(nick: str) -> bool:
+    s = (nick or "").strip()
+    return (not s) or bool(_TEST_NICKNAME_RE.match(s))
 
 # Hardcoded Base 1 read-only gate & 13-field whitelist
 MASTER_GATE_FIELD = "是否纳入公开墙"
@@ -246,6 +295,73 @@ def sanitize_master_records(raw_items: List[Dict[str, Any]]) -> List[Dict[str, s
     return crew
 
 
+def extract_captain_candidates(
+    raw_items: List[Dict[str, Any]],
+    crew: List[Dict[str, str]],
+    extra_roster_names: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Build full captain/member autocomplete candidates (nicknames + official host flag ONLY).
+
+    Privacy guarantee:
+    - Non-public active members from Base 1 (是否纳入公开墙 != '是') expose ONLY their nickname
+      and `in_public_wall: False` — zero profile/private fields ever enter this list.
+    - Official host `乔不不斯（案主）` is always pinned first so searching '乔不不斯' or '钟蔚'
+      matches immediately.
+    """
+    public_keys = {
+        c["微信名（群昵称）"].strip().lower()
+        for c in crew
+        if c.get("微信名（群昵称）")
+    }
+
+    official_entry: Dict[str, Any] = {
+        "name": OFFICIAL_HOST_CANONICAL,
+        "is_official_host": True,
+        "in_public_wall": False,
+        "official_badge": OFFICIAL_HOST_BADGE,
+        "official_summary": OFFICIAL_HOST_SUMMARY,
+        "search_aliases": list(OFFICIAL_HOST_SEARCH_ALIASES),
+    }
+
+    seen_keys = {OFFICIAL_HOST_CANONICAL.lower()}
+    member_entries: List[Dict[str, Any]] = []
+
+    def _add_candidate(raw_name: str) -> None:
+        nick = (raw_name or "").strip()
+        if _is_test_nickname(nick):
+            return
+        if is_official_host_nickname(nick):
+            return
+        key = nick.lower()
+        if key in seen_keys:
+            return
+        seen_keys.add(key)
+        member_entries.append({
+            "name": nick,
+            "is_official_host": False,
+            "in_public_wall": key in public_keys,
+            "official_badge": "",
+            "official_summary": "",
+            "search_aliases": [],
+        })
+
+    for rec in raw_items:
+        fields = rec.get("fields") or {}
+        nick = (
+            feishu_client._cell_to_text(fields.get("微信名（群昵称）"))
+            or feishu_client._cell_to_text(fields.get("微信名"))
+            or feishu_client._cell_to_text(fields.get("姓名"))
+        )
+        _add_candidate(nick)
+
+    if extra_roster_names:
+        for extra_nick in extra_roster_names:
+            _add_candidate(extra_nick)
+
+    member_entries.sort(key=lambda item: (0 if item["in_public_wall"] else 1, item["name"].lower()))
+    return [official_entry] + member_entries
+
+
 def extract_latest_profiles(raw_profile_items: List[Dict[str, Any]]) -> Dict[str, Dict[str, str]]:
     """Pick the latest profile supplement per stripped nickname from Base 2 Table 2."""
     # Map normalized_key -> (sort_ts, seq_idx, {"个人背景与能提供": ..., "目前卡点与想找队友": ..., "补充时间": ...})
@@ -318,12 +434,29 @@ def _build_member_card(
     lower_map: Dict[str, Dict[str, str]],
 ) -> Dict[str, Any]:
     clean_nick = nick.strip()
+    if is_official_host_nickname(clean_nick):
+        return {
+            "role": role,
+            "name": clean_nick,
+            "matched": True,
+            "is_official_host": True,
+            "official_badge": OFFICIAL_HOST_BADGE,
+            "official_summary": OFFICIAL_HOST_SUMMARY,
+            "面向客群": "",
+            "商业模式类型": "",
+            "精确预期": "",
+            "核心能力": "",
+            "第1关选定方向": "",
+        }
     hit = exact_map.get(clean_nick) or lower_map.get(clean_nick.lower())
     if hit:
         return {
             "role": role,
             "name": hit["微信名（群昵称）"],
             "matched": True,
+            "is_official_host": False,
+            "official_badge": "",
+            "official_summary": "",
             "面向客群": hit["面向客群"],
             "商业模式类型": hit["商业模式类型"],
             "精确预期": hit["精确预期"],
@@ -334,6 +467,9 @@ def _build_member_card(
         "role": role,
         "name": clean_nick,
         "matched": False,
+        "is_official_host": False,
+        "official_badge": "",
+        "official_summary": "",
         "面向客群": "",
         "商业模式类型": "",
         "精确预期": "",
@@ -375,10 +511,14 @@ def enrich_team_record(
 
     member_count = max(1, len(members))
     created_at = feishu_client._cell_to_text(fields.get("创建时间"))
+    captain_is_official = is_official_host_nickname(captain)
     return {
         "record_id": str(rec.get("record_id") or ""),
         "队名": team_name,
         "队长微信群昵称": captain,
+        "is_official_host": captain_is_official,
+        "official_badge": OFFICIAL_HOST_BADGE if captain_is_official else "",
+        "official_summary": OFFICIAL_HOST_SUMMARY if captain_is_official else "",
         "面向客群": feishu_client._cell_to_text(fields.get("面向客群")),
         "商业模式类型": feishu_client._cell_to_text(fields.get("商业模式类型")),
         "预期偏好": _normalize_expect_pref(feishu_client._cell_to_text(fields.get("预期偏好"))),
@@ -453,11 +593,27 @@ def _fetch_live_payload() -> Dict[str, Any]:
     # Step 2: Merge Table 2 latest non-empty profiles onto Base 1 crew
     latest_profiles = extract_latest_profiles(raw_profiles)
     crew = merge_profiles_into_crew(crew_base, latest_profiles)
-    # Step 3: Auto-link Table 1 team members against Base 1 whitelist
+    # Step 3: Build full autocomplete candidate list (nicknames + official host flag ONLY, 0 private fields)
+    extra_roster_names: List[str] = []
+    try:
+        for rr in db.list_roster():
+            rid = str(rr.get("record_id") or "")
+            if rid.startswith("rec_dev_"):
+                continue
+            rn = str(rr.get("nickname") or "").strip()
+            if rn:
+                extra_roster_names.append(rn)
+    except Exception:
+        extra_roster_names = []
+    captain_candidates = extract_captain_candidates(raw_master, crew, extra_roster_names=extra_roster_names)
+    roster_names = [c["name"] for c in captain_candidates]
+    # Step 4: Auto-link Table 1 team members against Base 1 whitelist + official host metadata
     teams = enrich_teams(raw_teams, crew)
 
     return {
         "crew": crew,
+        "captain_candidates": captain_candidates,
+        "roster_names": roster_names,
         "teams": teams,
         "synced_at": bj_now_str(),
         "feishu_team_base_url": config.TEAM_WALL_PUBLIC_BASE_URL,
@@ -506,16 +662,21 @@ def validate_team_input(body: Dict[str, Any]) -> Dict[str, str]:
     if audience not in VALID_AUDIENCES:
         raise TeamWallValidationError("「面向客群」仅支持 ToB 或 ToC")
 
-    model = str(body.get("商业模式类型") or "").strip()
-    if model not in VALID_MODELS:
-        raise TeamWallValidationError("「商业模式类型」请选择有效的 5 类通用模式之一")
+    raw_model = body.get("商业模式类型")
+    if raw_model is not None and not isinstance(raw_model, str):
+        raise TeamWallValidationError("字段「商业模式类型」必须为文本")
+    model = (raw_model or "").strip()
+    if model and model not in VALID_MODELS:
+        raise TeamWallValidationError("「商业模式类型」请选择有效的 5 类通用模式之一，或留空")
 
     expect_pref = _normalize_expect_pref(body.get("预期偏好"))
     if expect_pref not in VALID_EXPECT_PREFS:
         raise TeamWallValidationError("「预期偏好」请选择有效的预期档位或「不限」")
 
     fields["面向客群"] = audience
-    fields["商业模式类型"] = model
+    # Feishu SingleSelect rejects empty string ""; omit the key completely when left blank
+    if model:
+        fields["商业模式类型"] = model
     fields["预期偏好"] = expect_pref
     fields["招募状态"] = "招募中"
     fields["创建时间"] = bj_now_str()

@@ -707,6 +707,10 @@
     min-width: 0;
   }
   .team-card.is-full { background: #f8fafc; border-color: #e2e8f0; opacity: 0.88; }
+  .team-card.is-official-team {
+    border-color: #fcd34d;
+    background: linear-gradient(180deg, #fffdf7 0%, #ffffff 28%);
+  }
   .team-top {
     display: flex;
     flex-wrap: wrap;
@@ -738,6 +742,22 @@
   }
   .recruit-open { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
   .recruit-full { background: #e2e8f0; color: #64748b; border: 1px solid #cbd5e1; }
+  .official-host-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 100%;
+    line-height: 1.3;
+  }
 
   .charter-grid { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
   .charter-item {
@@ -782,10 +802,23 @@
     min-width: 0;
   }
   .member-profile.is-captain { border-color: #bfdbfe; background: #f8fbff; }
+  .member-profile.is-official-host {
+    border-color: #fcd34d;
+    background: linear-gradient(180deg, #fffbeb 0%, #fffdf7 100%);
+  }
   .mp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .role-badge { font-size: 10.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 999px; flex-shrink: 0; }
   .role-captain { background: #2563eb; color: #fff; }
+  .role-official { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); color: #fff; }
   .role-member { background: #e2e8f0; color: #334155; }
+  .official-summary-line {
+    font-size: 12px;
+    color: #92400e;
+    line-height: 1.48;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
   .mp-name {
     font-size: 13.5px;
     font-weight: 700;
@@ -1010,6 +1043,133 @@
     overflow-wrap: anywhere;
     word-break: break-word;
   }
+  .linked-preview.official-preview {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .linked-preview.roster-preview {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+  .captain-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  .host-quick-btn {
+    appearance: none;
+    border: 1px solid #f59e0b;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    color: #92400e;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+    max-width: 100%;
+    line-height: 1.35;
+  }
+  .host-quick-btn:hover {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #78350f;
+  }
+  .captain-combo {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+  .captain-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.14);
+    max-height: 224px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .captain-dd-meta {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  .captain-dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 11px;
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0f172a;
+    transition: background 0.1s ease;
+    min-width: 0;
+  }
+  .captain-dd-item:last-child { border-bottom: none; }
+  .captain-dd-item:hover, .captain-dd-item.is-active { background: #eff6ff; }
+  .captain-dd-item.is-official { background: #fffdf5; }
+  .captain-dd-item.is-official:hover, .captain-dd-item.is-official.is-active { background: #fef3c7; }
+  .captain-dd-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .captain-dd-name {
+    font-weight: 600;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .captain-dd-sub {
+    font-size: 11px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .captain-dd-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .captain-dd-tag.tag-official { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .captain-dd-tag.tag-public { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .captain-dd-tag.tag-roster { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  .captain-dd-empty {
+    padding: 10px 11px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.5;
+  }
   .char-over { color: #dc2626 !important; font-weight: 700; }
 
   .modal-captain-row {
@@ -1115,6 +1275,7 @@
   @media (max-width: 420px) {
     .action-btn { white-space: normal; text-align: center; }
     .copy-nick-btn { white-space: normal; text-align: center; }
+    .host-quick-btn { white-space: normal; text-align: left; }
   }
 </style>
 </head>
@@ -1337,12 +1498,33 @@
 
   const API_BASE = '/opc/api/team-wall';
   const DEFAULT_FEISHU_TEAM_URL = 'https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb';
+  const OFFICIAL_HOST_CANONICAL = '乔不不斯（案主）';
+  const OFFICIAL_HOST_BADGE = '案主领队';
+  const OFFICIAL_HOST_SUMMARY = 'OPC 0～1 实战营案主 · 发起专题共创与实战小队';
+  const OFFICIAL_HOST_NORM_SET = new Set([
+    '乔不不斯案主',
+    '乔不不斯',
+    '案主乔不不斯',
+    '钟蔚案主乔不不斯',
+    '钟蔚案主',
+  ]);
 
   let CREW_DATA = [];
   let CREW_BY_NAME = {};
+  let CAPTAIN_CANDIDATES = [];
+  let CANDIDATE_BY_NAME = {};
   let TEAM_DATA = [];
   let FEISHU_TEAM_BASE_URL = DEFAULT_FEISHU_TEAM_URL;
   let SYNCED_AT = '';
+
+  function normalizeHostKey(str) {
+    return String(str || '').trim().toLowerCase().replace(/[\s·•・\-_—–（）()\[\]【】]+/g, '');
+  }
+
+  function isOfficialHostName(str) {
+    const k = normalizeHostKey(str);
+    return Boolean(k) && OFFICIAL_HOST_NORM_SET.has(k);
+  }
 
   const CREW_DIMS = [
     { key: 'dirStatus', label: '方向状态', values: ['已定方向', '尚未定方向'] },
@@ -1498,24 +1680,36 @@
   }
 
   function normalizeTeamRecord(raw, idx) {
+    const captain = String(raw['队长微信群昵称'] || '').trim();
+    const teamIsOfficial = Boolean(raw.is_official_host) || isOfficialHostName(captain);
     const members = Array.isArray(raw.members)
-      ? raw.members.map(m => ({
-          role: String(m.role || '队员'),
-          name: String(m.name || '').trim(),
-          matched: Boolean(m.matched),
-          audience: String(m['面向客群'] || '').trim(),
-          model: String(m['商业模式类型'] || '').trim(),
-          exact: String(m['精确预期'] || '').trim(),
-          coreCap: String(m['核心能力'] || '').trim(),
-          dir1: String(m['第1关选定方向'] || '').trim(),
-        }))
+      ? raw.members.map(m => {
+          const mName = String(m.name || '').trim();
+          const mOfficial = Boolean(m.is_official_host) || isOfficialHostName(mName);
+          return {
+            role: String(m.role || '队员'),
+            name: mName,
+            matched: Boolean(m.matched) || mOfficial,
+            isOfficialHost: mOfficial,
+            officialBadge: String(m.official_badge || (mOfficial ? OFFICIAL_HOST_BADGE : '')).trim(),
+            officialSummary: String(m.official_summary || (mOfficial ? OFFICIAL_HOST_SUMMARY : '')).trim(),
+            audience: String(m['面向客群'] || '').trim(),
+            model: String(m['商业模式类型'] || '').trim(),
+            exact: String(m['精确预期'] || '').trim(),
+            coreCap: String(m['核心能力'] || '').trim(),
+            dir1: String(m['第1关选定方向'] || '').trim(),
+          };
+        })
       : [];
 
     const memberCount = Math.max(1, Number(raw.member_count) || members.length || 1);
     return {
       id: String(raw.record_id || ('team-' + idx)),
       name: String(raw['队名'] || '').trim(),
-      captain: String(raw['队长微信群昵称'] || '').trim(),
+      captain,
+      isOfficialHost: teamIsOfficial,
+      officialBadge: String(raw.official_badge || (teamIsOfficial ? OFFICIAL_HOST_BADGE : '')).trim(),
+      officialSummary: String(raw.official_summary || (teamIsOfficial ? OFFICIAL_HOST_SUMMARY : '')).trim(),
       audience: String(raw['面向客群'] || '').trim(),
       model: String(raw['商业模式类型'] || '').trim(),
       low: String(raw['预期偏好'] || '').trim(),
@@ -1585,6 +1779,36 @@
         CREW_BY_NAME[c.name.toLowerCase()] = c;
       }
     });
+
+    const rawCandidates = Array.isArray(data.captain_candidates) && data.captain_candidates.length
+      ? data.captain_candidates
+      : [
+          {
+            name: OFFICIAL_HOST_CANONICAL,
+            is_official_host: true,
+            in_public_wall: false,
+            official_badge: OFFICIAL_HOST_BADGE,
+            official_summary: OFFICIAL_HOST_SUMMARY,
+            search_aliases: ['乔不不斯', '案主', '钟蔚', '案主·乔不不斯', '案主乔不不斯'],
+          },
+          ...CREW_DATA.map(c => ({ name: c.name, is_official_host: false, in_public_wall: true })),
+        ];
+    CAPTAIN_CANDIDATES = rawCandidates
+      .map(c => ({
+        name: String(c.name || '').trim(),
+        isOfficialHost: Boolean(c.is_official_host),
+        inPublicWall: Boolean(c.in_public_wall),
+        officialBadge: String(c.official_badge || '').trim(),
+        officialSummary: String(c.official_summary || '').trim(),
+        searchAliases: Array.isArray(c.search_aliases) ? c.search_aliases.map(s => String(s || '')) : [],
+      }))
+      .filter(c => Boolean(c.name));
+    CANDIDATE_BY_NAME = {};
+    CAPTAIN_CANDIDATES.forEach(c => {
+      CANDIDATE_BY_NAME[c.name] = c;
+      CANDIDATE_BY_NAME[c.name.toLowerCase()] = c;
+    });
+
     TEAM_DATA = rawTeams.map(normalizeTeamRecord);
     FEISHU_TEAM_BASE_URL = data.feishu_team_base_url || DEFAULT_FEISHU_TEAM_URL;
     SYNCED_AT = data.synced_at || '';
@@ -1595,8 +1819,15 @@
       ? `飞书双库实时同步 · ${SYNCED_AT.slice(11, 19)}`
       : '飞书双库实时同步';
 
-    $('crew-nick-datalist').innerHTML = CREW_DATA
-      .map(c => `<option value="${esc(c.name)}">${esc(c.dirStatus)}${c.audience ? ' · ' + esc(c.audience) : ''}${c.model ? ' · ' + esc(c.model) : ''}</option>`)
+    $('crew-nick-datalist').innerHTML = CAPTAIN_CANDIDATES
+      .filter(c => !c.isOfficialHost)
+      .map(c => {
+        const pub = CREW_BY_NAME[c.name] || CREW_BY_NAME[c.name.toLowerCase()];
+        const label = pub
+          ? `${pub.dirStatus}${pub.audience ? ' · ' + pub.audience : ''}${pub.model ? ' · ' + pub.model : ''}`
+          : '在营船员';
+        return `<option value="${esc(c.name)}">${esc(label)}</option>`;
+      })
       .join('');
 
     updateCrewKpis();
@@ -2093,10 +2324,12 @@
       if (set.size > 0 && !set.has(team[dim.key])) return false;
     }
     if (q) {
-      const memberText = team.members.map(m => [m.name, m.model, m.coreCap, m.dir1].join(' ')).join(' ');
+      const memberText = team.members.map(m => [m.name, m.model, m.coreCap, m.dir1, m.officialBadge, m.officialSummary].join(' ')).join(' ');
+      const hostSearchText = team.isOfficialHost ? '乔不不斯 钟蔚 案主 案主领队' : '';
       const hay = [
         team.name, team.status, team.audience, team.model, team.low,
-        team.purpose, team.mechanism, team.preference, team.pitch, team.captain, memberText,
+        team.purpose, team.mechanism, team.preference, team.pitch, team.captain,
+        team.officialBadge, team.officialSummary, hostSearchText, memberText,
       ].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
@@ -2162,6 +2395,21 @@
 
   function renderMemberProfile(m) {
     const isCap = m.role === '队长';
+    if (m.isOfficialHost) {
+      const badgeText = m.officialBadge || OFFICIAL_HOST_BADGE;
+      const summaryText = m.officialSummary || OFFICIAL_HOST_SUMMARY;
+      return `
+        <div class="member-profile is-captain is-official-host">
+          <div class="mp-top">
+            <span class="role-badge role-official">${esc(m.role)}</span>
+            <span class="mp-name">${esc(m.name)}</span>
+            <span class="official-host-badge">★ ${esc(badgeText)}</span>
+          </div>
+          <div class="official-summary-line">${esc(summaryText)}</div>
+        </div>
+      `;
+    }
+
     const aud = m.audience ? `<span class="pill pill-aud-${esc(m.audience)}">${esc(m.audience)}</span>` : '';
     const mod = m.model ? `<span class="pill pill-model">${esc(m.model)}</span>` : '';
     const exp = m.exact && m.exact !== '待补充' ? `<span class="pill pill-exact">预期：${esc(m.exact)}</span>` : '';
@@ -2187,18 +2435,22 @@
     const isFull = team.status === '已满员';
     const memberCount = team.memberCount;
     const statusText = isFull ? '已满员' : '招募中';
+    const officialBadgeHtml = team.isOfficialHost
+      ? `<span class="official-host-badge">★ ${esc(team.officialBadge || OFFICIAL_HOST_BADGE)}</span>`
+      : '';
 
     const audPill = team.audience ? `<span class="pill pill-aud-${esc(team.audience)}">${esc(team.audience)}</span>` : '';
     const modPill = team.model ? `<span class="pill pill-model">${esc(team.model)}</span>` : '';
     const lowPill = team.low ? `<span class="pill pill-low">预期偏好：${esc(team.low)}</span>` : '';
 
     return `
-      <article class="team-card ${isFull ? 'is-full' : ''}" id="team-${esc(team.id)}">
+      <article class="team-card ${isFull ? 'is-full' : ''} ${team.isOfficialHost ? 'is-official-team' : ''}" id="team-${esc(team.id)}">
         <div class="team-top">
           <div class="team-title-area">
             <h3 class="team-name">${esc(team.name)}</h3>
           </div>
           <div class="team-badges">
+            ${officialBadgeHtml}
             <span class="pill pill-low" style="font-weight:700;">当前 ${memberCount} 人</span>
             <span class="recruit-badge ${isFull ? 'recruit-full' : 'recruit-open'}">${statusText}</span>
           </div>
@@ -2279,8 +2531,12 @@
   function openApplyModal(teamId) {
     const team = TEAM_DATA.find(t => t.id === teamId);
     if (!team) return;
+    const officialTag = team.isOfficialHost
+      ? `<span class="official-host-badge">★ ${esc(team.officialBadge || OFFICIAL_HOST_BADGE)}</span>`
+      : '';
     const bodyHtml = `
       <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        ${officialTag}
         <span class="pill pill-low" style="font-weight:700;">当前 ${team.memberCount} 人</span>
         <span class="recruit-badge recruit-open" style="font-size:11px;padding:2px 8px;">招募中</span>
       </div>
@@ -2315,29 +2571,49 @@
       </div>
 
       <form id="create-team-form" class="form-grid" novalidate>
-        <div class="form-row-2">
-          <div class="field">
-            <label>队名 <span class="req">*</span></label>
-            <input type="text" id="f-name" required maxlength="40" placeholder="例如：ToB 咨询与 AI 落地首单突击队" />
+        <div class="field">
+          <label for="f-name">队名 <span class="req">*</span></label>
+          <input type="text" id="f-name" required maxlength="40" placeholder="例如：ToB 咨询与 AI 落地首单突击队" />
+        </div>
+
+        <div class="field">
+          <div class="captain-label-row">
+            <label for="f-captain">队长微信群昵称 <span class="req">*</span></label>
+            <button type="button" class="host-quick-btn" id="btn-use-official-host">★ 以案主「乔不不斯」身份建队</button>
           </div>
-          <div class="field">
-            <label>队长微信群昵称 <span class="req">*</span></label>
-            <input type="text" id="f-captain" list="crew-nick-datalist" required maxlength="40" placeholder="输入群昵称（自动关联船员墙档案）" />
-            <div id="captain-link-preview"></div>
+          <div class="captain-combo" id="captain-combo">
+            <input
+              type="text"
+              id="f-captain"
+              required
+              maxlength="40"
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="captain-dropdown"
+              aria-autocomplete="list"
+              placeholder="搜索全量在营船员或「乔不不斯 / 钟蔚」，也可直接手输任意群昵称"
+            />
+            <div id="captain-dropdown" class="captain-dropdown hidden" role="listbox" aria-label="队长候选名单"></div>
           </div>
+          <div id="captain-link-preview"></div>
         </div>
 
         <div class="form-row-2">
           <div class="field">
-            <label>面向客群（ToB / ToC）<span class="req">*</span></label>
+            <label for="f-audience">面向客群（ToB / ToC）<span class="req">*</span></label>
             <select id="f-audience" required>
               <option value="ToB">ToB</option>
               <option value="ToC">ToC</option>
             </select>
           </div>
           <div class="field">
-            <label>商业模式类型 <span class="req">*</span></label>
-            <select id="f-model" required>
+            <label for="f-model">
+              <span>商业模式类型</span>
+              <span class="hint-inline">选填</span>
+            </label>
+            <select id="f-model">
+              <option value="" selected>选填（可先留空 / 暂不限）</option>
               <option value="咨询诊断与定制服务">咨询诊断与定制服务</option>
               <option value="AI工具与工作流产品">AI工具与工作流产品</option>
               <option value="课程社群与知识产品">课程社群与知识产品</option>
@@ -2416,22 +2692,160 @@
 
     const capInput = $('f-captain');
     const capPreview = $('captain-link-preview');
+    const capDropdown = $('captain-dropdown');
+    const capCombo = $('captain-combo');
+    let ddMatches = [];
+    let ddActiveIdx = -1;
+
+    function filterCaptainCandidates(query) {
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) return CAPTAIN_CANDIDATES;
+      const officialHits = [];
+      const prefixHits = [];
+      const containsHits = [];
+      for (const c of CAPTAIN_CANDIDATES) {
+        const nameLower = c.name.toLowerCase();
+        const aliasHit = c.searchAliases.some(a => a.toLowerCase().includes(q));
+        const nameHit = nameLower.includes(q);
+        if (!nameHit && !aliasHit) continue;
+        if (c.isOfficialHost) officialHits.push(c);
+        else if (nameLower.startsWith(q)) prefixHits.push(c);
+        else containsHits.push(c);
+      }
+      return [...officialHits, ...prefixHits, ...containsHits];
+    }
+
+    function closeCaptainDropdown() {
+      capDropdown.classList.add('hidden');
+      capInput.setAttribute('aria-expanded', 'false');
+      ddActiveIdx = -1;
+    }
+
+    function renderCaptainDropdown() {
+      const rawQ = capInput.value.trim();
+      ddMatches = filterCaptainCandidates(rawQ);
+      ddActiveIdx = -1;
+      const totalMembers = CAPTAIN_CANDIDATES.filter(c => !c.isOfficialHost).length;
+      const metaHtml = rawQ
+        ? `<div class="captain-dd-meta">匹配到 ${ddMatches.length} 项（也可直接手输任意群昵称建队）</div>`
+        : `<div class="captain-dd-meta">共 ${CAPTAIN_CANDIDATES.length} 位候选（含官方案主 + ${totalMembers} 位在营船员），支持搜索或直接手输</div>`;
+
+      if (!ddMatches.length) {
+        capDropdown.innerHTML = metaHtml + `<div class="captain-dd-empty">候选名单暂未命中「${esc(rawQ)}」—— 无需担心，可直接按此昵称自由创建小队。</div>`;
+      } else {
+        const itemsHtml = ddMatches.map((c, idx) => {
+          const pub = CREW_BY_NAME[c.name] || CREW_BY_NAME[c.name.toLowerCase()];
+          let tagHtml = '<span class="captain-dd-tag tag-roster">在营船员</span>';
+          let subHtml = '';
+          if (c.isOfficialHost) {
+            tagHtml = `<span class="captain-dd-tag tag-official">★ ${esc(c.officialBadge || OFFICIAL_HOST_BADGE)}</span>`;
+            subHtml = '<span class="captain-dd-sub">可搜：乔不不斯 / 钟蔚 / 案主 · 官方身份无需船员墙档案</span>';
+          } else if (c.inPublicWall && pub) {
+            tagHtml = '<span class="captain-dd-tag tag-public">公开墙</span>';
+            const brief = [pub.dirStatus, pub.audience, pub.model].filter(Boolean).join(' · ');
+            if (brief) subHtml = `<span class="captain-dd-sub">${esc(brief)}</span>`;
+          }
+          return `
+            <button type="button" class="captain-dd-item ${c.isOfficialHost ? 'is-official' : ''}" role="option" data-dd-idx="${idx}">
+              <span class="captain-dd-main">
+                <span class="captain-dd-name">${esc(c.name)}</span>
+                ${subHtml}
+              </span>
+              ${tagHtml}
+            </button>
+          `;
+        }).join('');
+        capDropdown.innerHTML = metaHtml + itemsHtml;
+      }
+
+      capDropdown.querySelectorAll('.captain-dd-item').forEach(btn => {
+        btn.addEventListener('mousedown', (ev) => {
+          ev.preventDefault();
+          const picked = ddMatches[Number(btn.dataset.ddIdx)];
+          if (!picked) return;
+          capInput.value = picked.name;
+          closeCaptainDropdown();
+          updateCapPreview();
+        });
+      });
+
+      capDropdown.classList.remove('hidden');
+      capInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function updateDdHighlight() {
+      const items = capDropdown.querySelectorAll('.captain-dd-item');
+      items.forEach((el, idx) => {
+        el.classList.toggle('is-active', idx === ddActiveIdx);
+        if (idx === ddActiveIdx) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
     function updateCapPreview() {
       const nm = capInput.value.trim();
+      if (!nm) {
+        capPreview.innerHTML = '';
+        return;
+      }
+      if (isOfficialHostName(nm)) {
+        capPreview.innerHTML = `<div class="linked-preview official-preview">★ 官方身份已识别 · <strong>${esc(OFFICIAL_HOST_BADGE)}</strong>｜${esc(OFFICIAL_HOST_SUMMARY)}（无需普通船员墙档案，可直接建队）</div>`;
+        return;
+      }
       const hit = CREW_BY_NAME[nm] || CREW_BY_NAME[nm.toLowerCase()];
       if (hit) {
         capPreview.innerHTML = `<div class="linked-preview">✅ 已自动关联《船员信息墙》：${esc(hit.audience || '尚未定方向')}${hit.model ? ' · ' + esc(hit.model) : ''} · 预期${esc(hit.exact)}${hit.coreCap ? '｜能力：' + esc(hit.coreCap) : ''}</div>`;
-      } else if (nm) {
-        capPreview.innerHTML = '<div class="field-example" style="margin-top:3px;">提示：将按你填写的群昵称展示；若与信息墙一致则自动带出能力与方向档案</div>';
-      } else {
-        capPreview.innerHTML = '';
+        return;
       }
+      const cand = CANDIDATE_BY_NAME[nm] || CANDIDATE_BY_NAME[nm.toLowerCase()];
+      if (cand) {
+        capPreview.innerHTML = `<div class="linked-preview roster-preview">✅ 已识别在营船员「${esc(cand.name)}」（暂未纳入公开船员墙，可直接建队展示群昵称）</div>`;
+        return;
+      }
+      capPreview.innerHTML = `<div class="field-example" style="margin-top:3px;">将按你输入的群昵称「${esc(nm)}」直接建队（支持自由输入任意群昵称，不限候选列表）</div>`;
     }
-    capInput.addEventListener('input', updateCapPreview);
+
+    capInput.addEventListener('focus', renderCaptainDropdown);
+    capInput.addEventListener('click', renderCaptainDropdown);
+    capInput.addEventListener('input', () => {
+      updateCapPreview();
+      renderCaptainDropdown();
+    });
+    capInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (!capCombo.contains(document.activeElement)) closeCaptainDropdown();
+      }, 120);
+    });
+    capInput.addEventListener('keydown', (ev) => {
+      if (capDropdown.classList.contains('hidden')) return;
+      if (ev.key === 'ArrowDown' && ddMatches.length) {
+        ev.preventDefault();
+        ddActiveIdx = (ddActiveIdx + 1) % ddMatches.length;
+        updateDdHighlight();
+      } else if (ev.key === 'ArrowUp' && ddMatches.length) {
+        ev.preventDefault();
+        ddActiveIdx = ddActiveIdx <= 0 ? ddMatches.length - 1 : ddActiveIdx - 1;
+        updateDdHighlight();
+      } else if (ev.key === 'Enter' && ddActiveIdx >= 0 && ddMatches[ddActiveIdx]) {
+        ev.preventDefault();
+        capInput.value = ddMatches[ddActiveIdx].name;
+        closeCaptainDropdown();
+        updateCapPreview();
+      } else if (ev.key === 'Escape') {
+        ev.stopPropagation();
+        closeCaptainDropdown();
+      }
+    });
+
+    $('btn-use-official-host').addEventListener('click', () => {
+      capInput.value = OFFICIAL_HOST_CANONICAL;
+      closeCaptainDropdown();
+      updateCapPreview();
+      showToast(`已填入官方案主身份「${OFFICIAL_HOST_CANONICAL}」`);
+    });
 
     $('btn-fill-sample').addEventListener('click', () => {
       $('f-name').value = 'ToB 咨询与 AI 落地首单突击队';
-      $('f-captain').value = '';
+      if (!$('f-captain').value.trim()) $('f-captain').value = '';
       $('f-audience').value = 'ToB';
       $('f-model').value = '咨询诊断与定制服务';
       $('f-low').value = '3–4档(小成/工作室)';
@@ -2441,13 +2855,16 @@
       $('f-pitch').value = '招募做 B 端服务或 AI 落地的同频伙伴组建轻自治小队，每周日晚互看初稿各提 1 条真问题，正式作业回大群交。声明：队长仅做发起与节奏提醒，不答疑代做。';
       updateCounter();
       updateCapPreview();
-      $('f-captain').focus();
-      showToast('已填入参考写法，请填写你的微信群昵称并按实际情况调整后发布');
+      closeCaptainDropdown();
+      if (!$('f-captain').value.trim()) $('f-captain').focus();
+      showToast('已填入参考写法，请确认队长昵称并按实际情况调整后发布');
     });
 
     $('btn-reset-form').addEventListener('click', () => {
       $('create-team-form').reset();
+      $('f-model').value = '';
       $('f-error').classList.add('hidden');
+      closeCaptainDropdown();
       updateCounter();
       updateCapPreview();
     });

@@ -87,6 +87,30 @@ SAMPLE_RAW_MASTER = [
             "方向确认时间": "2026-12-20 10:00",
         },
     },
+    {
+        "record_id": "rec_private_zhongwei",
+        "fields": {
+            "微信名（群昵称）": "钟蔚",
+            "是否纳入公开墙": "否",
+            "批次/身份": "实战型创客",
+            "方向状态": "尚未定方向",
+            "内部助教跟进备注": "绝不能透出的内部备注_钟蔚",
+        },
+    },
+    {
+        "record_id": "rec_test_placeholder",
+        "fields": {
+            "微信名（群昵称）": "测试账号1",
+            "是否纳入公开墙": "否",
+        },
+    },
+    {
+        "record_id": "rec_empty_row",
+        "fields": {
+            "微信名（群昵称）": "",
+            "是否纳入公开墙": "否",
+        },
+    },
 ]
 
 SAMPLE_RAW_PROFILES = [
@@ -323,6 +347,99 @@ class TestTeamWallUnit(unittest.TestCase):
         with self.assertRaises(team_wall.TeamWallValidationError):
             team_wall.validate_profile_input({"微信群昵称": "鹏鹏", "个人背景与能提供": "", "目前卡点与想找队友": ""})
 
+    def test_captain_candidates_privacy_and_official_host(self):
+        crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
+        cands = team_wall.extract_captain_candidates(
+            SAMPLE_RAW_MASTER,
+            crew,
+            extra_roster_names=["鹏鹏", "额外花名册成员", "test2", "乔不不斯"],
+        )
+        # First candidate MUST be official host
+        self.assertEqual(cands[0]["name"], team_wall.OFFICIAL_HOST_CANONICAL)
+        self.assertTrue(cands[0]["is_official_host"])
+        self.assertEqual(cands[0]["official_badge"], "案主领队")
+        self.assertIn("钟蔚", cands[0]["search_aliases"])
+        self.assertIn("乔不不斯", cands[0]["search_aliases"])
+
+        cand_names = [c["name"] for c in cands]
+        # Public wall + non-public active + extra roster included; test & blank excluded; deduped
+        self.assertIn("鹏鹏", cand_names)
+        self.assertIn("李翔", cand_names)
+        self.assertIn("不公开船员", cand_names)
+        self.assertIn("钟蔚", cand_names)
+        self.assertIn("额外花名册成员", cand_names)
+        self.assertNotIn("测试账号1", cand_names)
+        self.assertNotIn("test2", cand_names)
+        self.assertNotIn("", cand_names)
+        self.assertEqual(len(cand_names), len(set(n.lower() for n in cand_names)))
+
+        by_name = {c["name"]: c for c in cands}
+        self.assertTrue(by_name["鹏鹏"]["in_public_wall"])
+        self.assertFalse(by_name["不公开船员"]["in_public_wall"])
+        self.assertFalse(by_name["钟蔚"]["in_public_wall"])
+        # Zero private fields leaked into candidate entries
+        dumped = json.dumps(cands, ensure_ascii=False)
+        self.assertNotIn("绝不该出现在公开墙", dumped)
+        self.assertNotIn("绝不能透出的内部备注", dumped)
+        self.assertNotIn("实战型创客", dumped)
+        self.assertNotIn("保3争5", dumped)
+
+    def test_official_host_aliases_and_optional_business_model(self):
+        for alias in (
+            "乔不不斯（案主）",
+            "乔不不斯(案主)",
+            "乔不不斯",
+            "案主·乔不不斯",
+            "案主乔不不斯",
+            "钟蔚（案主·乔不不斯）",
+            "钟蔚（案主）",
+        ):
+            self.assertTrue(team_wall.is_official_host_nickname(alias), f"Expected official host: {alias}")
+        for non_host in ("鹏鹏", "李翔", "钟蔚", "自由手输队长"):
+            self.assertFalse(team_wall.is_official_host_nickname(non_host), f"Unexpected official host: {non_host}")
+
+        base_body = {
+            "队名": "案主专题共创队",
+            "队长微信群昵称": "乔不不斯（案主）",
+            "面向客群": "ToB",
+            "预期偏好": "不限",
+            "队伍目的": "一起跑通高价值验证闭环",
+            "队伍机制": "每周互评，正式作业回大群交",
+            "招募船员偏好": "愿意高频实干的伙伴",
+            "招募正文": "专题共创小队，节奏推进不代做。",
+        }
+        # Omitted 商业模式类型 -> passes and OMITS key from Feishu payload
+        fields_omitted = team_wall.validate_team_input(base_body)
+        self.assertNotIn("商业模式类型", fields_omitted)
+        self.assertEqual(fields_omitted["队长微信群昵称"], "乔不不斯（案主）")
+
+        # Empty string 商业模式类型 -> passes and OMITS key from Feishu payload
+        fields_empty = team_wall.validate_team_input(dict(base_body, 商业模式类型="  "))
+        self.assertNotIn("商业模式类型", fields_empty)
+
+        # Invalid non-empty 商业模式类型 -> rejected with TeamWallValidationError
+        with self.assertRaises(team_wall.TeamWallValidationError):
+            team_wall.validate_team_input(dict(base_body, 商业模式类型="不存在的商业模式"))
+
+        # Enrich official host team record with missing 商业模式类型
+        crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
+        rec = {
+            "record_id": "rec_host_1",
+            "fields": dict(fields_omitted, 已确认成员昵称="鹏鹏"),
+        }
+        enriched = team_wall.enrich_teams([rec], crew)
+        self.assertEqual(len(enriched), 1)
+        t = enriched[0]
+        self.assertTrue(t["is_official_host"])
+        self.assertEqual(t["official_badge"], "案主领队")
+        self.assertTrue(bool(t["official_summary"]))
+        self.assertEqual(t["商业模式类型"], "")
+        self.assertTrue(t["members"][0]["is_official_host"])
+        self.assertTrue(t["members"][0]["matched"])
+        self.assertEqual(t["members"][0]["official_badge"], "案主领队")
+        self.assertFalse(t["members"][1]["is_official_host"])
+        self.assertTrue(t["members"][1]["matched"])
+
 
 class TestTeamWallHTTP(unittest.TestCase):
     @classmethod
@@ -510,6 +627,118 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertTrue(res5["ok"])
             self.assertTrue(res5["matched_in_wall"])
             self.assertEqual(res5["crew_record"]["个人背景与能提供"], "最新实测背景")
+
+    def test_candidates_official_host_free_input_and_optional_model_http(self):
+        st, hdrs, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "test_passcode_999"})
+        self.assertEqual(st, 200)
+        cookie_kv = (hdrs.get("Set-Cookie") or hdrs.get("set-cookie") or "").split(";", 1)[0]
+
+        with mock.patch("feishu_client.get_tenant_token", return_value="fake_tok"), \
+             mock.patch("feishu_client._feishu_req", side_effect=self._fake_feishu_req):
+            # 1. GET /data exposes full captain_candidates & roster_names with 0 private field leakage
+            st, _, raw = self._req("GET", "/opc/api/team-wall/data?refresh=1", headers={"Cookie": cookie_kv})
+            self.assertEqual(st, 200)
+            self.assertNotIn("绝不该出现在公开墙", raw)
+            self.assertNotIn("绝不能透出的内部备注", raw)
+            self.assertNotIn("WX0dwJJSviUXwgksZO8caEK1ndb", raw)
+            data = json.loads(raw)
+            # Public crew wall strictly remains 2 public members x 13 fields
+            self.assertEqual(len(data["crew"]), 2)
+            self.assertEqual([c["微信名（群昵称）"] for c in data["crew"]], ["鹏鹏", "李翔"])
+            # Full candidates include official host first + 2 public + 2 non-public active = 5
+            cands = data["captain_candidates"]
+            self.assertEqual(cands[0]["name"], "乔不不斯（案主）")
+            self.assertTrue(cands[0]["is_official_host"])
+            self.assertEqual(cands[0]["official_badge"], "案主领队")
+            self.assertIn("钟蔚", cands[0]["search_aliases"])
+            roster_names = data["roster_names"]
+            self.assertEqual(roster_names[0], "乔不不斯（案主）")
+            self.assertIn("钟蔚", roster_names)
+            self.assertIn("不公开船员", roster_names)
+            self.assertNotIn("测试账号1", roster_names)
+
+            # 2. Official host + empty 商业模式类型 succeeds & omits 商业模式类型 from Feishu write
+            st_h, _, raw_h = self._req(
+                "POST",
+                "/opc/api/team-wall/teams",
+                headers={"Cookie": cookie_kv},
+                body={
+                    "队名": "案主领航共创队",
+                    "队长微信群昵称": "乔不不斯（案主）",
+                    "面向客群": "ToB",
+                    "商业模式类型": "",
+                    "预期偏好": "不限",
+                    "队伍目的": "专题共创实战验证",
+                    "队伍机制": "每周互评1次，正式作业回大群交",
+                    "招募船员偏好": "实干同频船员",
+                    "招募正文": "欢迎同频伙伴报名，节奏互助不代做。",
+                },
+            )
+            self.assertEqual(st_h, 200)
+            res_h = json.loads(raw_h)
+            self.assertTrue(res_h["ok"])
+            self.assertTrue(res_h["team"]["is_official_host"])
+            self.assertEqual(res_h["team"]["official_badge"], "案主领队")
+            self.assertEqual(res_h["team"]["商业模式类型"], "")
+            self.assertTrue(res_h["team"]["members"][0]["is_official_host"])
+            self.assertTrue(res_h["team"]["members"][0]["matched"])
+            # Verify Feishu payload omitted 商业模式类型
+            self.assertNotIn("商业模式类型", self.written_teams[-1]["fields"])
+
+            # Verify GET /data?refresh=1 returns the official host team with empty 商业模式类型
+            st_g, _, raw_g = self._req("GET", "/opc/api/team-wall/data?refresh=1", headers={"Cookie": cookie_kv})
+            self.assertEqual(st_g, 200)
+            teams_g = json.loads(raw_g)["teams"]
+            host_team = [t for t in teams_g if t["队名"] == "案主领航共创队"][0]
+            self.assertTrue(host_team["is_official_host"])
+            self.assertEqual(host_team["official_badge"], "案主领队")
+            self.assertEqual(host_team["商业模式类型"], "")
+
+            # 3. Free-typed captain nickname NOT in candidate list succeeds
+            st_f, _, raw_f = self._req(
+                "POST",
+                "/opc/api/team-wall/teams",
+                headers={"Cookie": cookie_kv},
+                body={
+                    "队名": "自由昵称实操队",
+                    "队长微信群昵称": "自由手输群昵称99",
+                    "面向客群": "ToC",
+                    "预期偏好": "1–2档(副业/个体)",
+                    "队伍目的": "冲刺第2关与首单",
+                    "队伍机制": "每周互评，正式作业回大群交",
+                    "招募船员偏好": "同频伙伴",
+                    "招募正文": "欢迎加入，队长仅做节奏提醒不代做。",
+                },
+            )
+            self.assertEqual(st_f, 200)
+            res_f = json.loads(raw_f)
+            self.assertTrue(res_f["ok"])
+            self.assertEqual(res_f["team"]["队长微信群昵称"], "自由手输群昵称99")
+            self.assertFalse(res_f["team"]["is_official_host"])
+            self.assertEqual(res_f["team"]["商业模式类型"], "")
+            self.assertNotIn("商业模式类型", self.written_teams[-1]["fields"])
+
+            # 4. Invalid non-empty 商业模式类型 -> 400 and does NOT write to Feishu
+            before_cnt = len(self.written_teams)
+            st_bad, _, raw_bad = self._req(
+                "POST",
+                "/opc/api/team-wall/teams",
+                headers={"Cookie": cookie_kv},
+                body={
+                    "队名": "非法模式拦截队",
+                    "队长微信群昵称": "鹏鹏",
+                    "面向客群": "ToC",
+                    "商业模式类型": "随便乱填的模式",
+                    "预期偏好": "不限",
+                    "队伍目的": "验证非法枚举拦截",
+                    "队伍机制": "每周互评，正式作业回大群交",
+                    "招募船员偏好": "同频伙伴",
+                    "招募正文": "欢迎加入，队长不代做。",
+                },
+            )
+            self.assertEqual(st_bad, 400)
+            self.assertEqual(json.loads(raw_bad)["error_code"], "VALIDATION_ERROR")
+            self.assertEqual(len(self.written_teams), before_cnt)
 
     def test_access_code_case_insensitive_whitespace_and_cookie_compat(self):
         orig_code = config.ACCESS_CODE
