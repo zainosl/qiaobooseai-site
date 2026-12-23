@@ -40,87 +40,6 @@
   }
   .hidden { display: none !important; }
 
-  /* Passcode Gate */
-  .gate-wrap {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
-    background: radial-gradient(circle at top right, #eff6ff 0%, #f5f7fb 52%);
-  }
-  .gate-card {
-    width: 100%;
-    max-width: 440px;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 26px 24px 24px;
-    box-shadow: 0 14px 40px rgba(15,23,42,0.08);
-  }
-  .gate-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #1d4ed8;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-bottom: 12px;
-  }
-  .gate-title {
-    margin: 0 0 8px;
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #0f172a;
-  }
-  .gate-desc {
-    margin: 0 0 16px;
-    font-size: 13px;
-    color: #475569;
-    line-height: 1.6;
-  }
-  .gate-rules {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 11px;
-    padding: 10px 12px;
-    margin-bottom: 16px;
-    font-size: 12px;
-    color: #475569;
-    line-height: 1.55;
-  }
-  .gate-rules strong { color: #0f172a; }
-  .gate-form { display: flex; flex-direction: column; gap: 11px; }
-  .gate-input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 14px;
-    outline: none;
-    color: #0f172a;
-    background: #ffffff;
-  }
-  .gate-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-  .gate-submit {
-    appearance: none;
-    border: none;
-    background: #0f172a;
-    color: #ffffff;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.14s ease;
-  }
-  .gate-submit:hover:not(:disabled) { background: #1e293b; }
-  .gate-submit:disabled { opacity: 0.6; cursor: not-allowed; }
   .alert-error {
     background: var(--danger-soft);
     border: 1px solid #fecaca;
@@ -1256,37 +1175,10 @@
 <!-- Initial Loading -->
 <div id="view-loading" class="loading-wrap">
   <div class="spinner"></div>
-  <div>正在校验通行状态并加载自由组队数据…</div>
+  <div>正在加载自由组队数据…</div>
 </div>
 
-<!-- Passcode Gate (shown whenever unauthenticated / 401) -->
-<section id="view-gate" class="gate-wrap hidden" aria-label="营期口令门禁">
-  <div class="gate-card">
-    <div class="gate-eyebrow">OPC 0～1 孵化实战营 · 内部船员入口</div>
-    <h1 class="gate-title">自由组队 · 船员信息墙 &amp; 招募大厅</h1>
-    <p class="gate-desc">
-      本页仅面向实战营在册船员开放，请输入微信实战大群公告中的<strong>营期通行口令</strong>解锁查看与组队。
-    </p>
-    <div class="gate-rules">
-      <strong>交付边界公约提示：</strong>自由组队小群仅用于晒作业进展与互相提问题；正式通关作业统一回大群提交，官方不进小群托管。
-    </div>
-    <form id="gate-form" class="gate-form" novalidate>
-      <label for="gate-code" style="font-size:12.5px;font-weight:700;color:#1e293b;">营期口令</label>
-      <input
-        id="gate-code"
-        class="gate-input"
-        type="password"
-        placeholder="请输入实战群公告中的营期口令"
-        autocomplete="current-password"
-        required
-      />
-      <div id="gate-error" class="alert-error hidden" role="alert"></div>
-      <button id="gate-submit" class="gate-submit" type="submit">解锁进入自由组队页</button>
-    </form>
-  </div>
-</section>
-
-<!-- Main App Shell (strictly hidden until passcode verified) -->
+<!-- Main App Shell -->
 <div id="app-shell" class="hidden">
   <div class="topnav-wrap" id="unified-topnav">
     <div class="topnav">
@@ -1719,24 +1611,8 @@
     return data;
   }
 
-  function showGate(errMsg) {
-    $('view-loading').classList.add('hidden');
-    $('app-shell').classList.add('hidden');
-    $('view-gate').classList.remove('hidden');
-    closeModal();
-    const errEl = $('gate-error');
-    if (errMsg) {
-      errEl.textContent = errMsg;
-      errEl.classList.remove('hidden');
-    } else {
-      errEl.classList.add('hidden');
-    }
-    setTimeout(() => $('gate-code').focus(), 30);
-  }
-
   function showApp() {
     $('view-loading').classList.add('hidden');
-    $('view-gate').classList.add('hidden');
     $('app-shell').classList.remove('hidden');
   }
 
@@ -1815,10 +1691,6 @@
     }
     try {
       const data = await apiFetch('/data' + (forceRefresh ? '?refresh=1' : ''));
-      if (data._status === 401 || data._status === 403) {
-        showGate('');
-        return false;
-      }
       if (!data.ok) {
         showApp();
         showToast(data.error || '拉取飞书数据失败，请点击刷新重试');
@@ -1841,44 +1713,6 @@
       }
     }
   }
-
-  /* ---------- Passcode Gate Submit ---------- */
-  $('gate-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = $('gate-code');
-    const code = input.value.trim();
-    const errEl = $('gate-error');
-    const btn = $('gate-submit');
-    if (!code) {
-      errEl.textContent = '请输入营期口令';
-      errEl.classList.remove('hidden');
-      input.focus();
-      return;
-    }
-    errEl.classList.add('hidden');
-    btn.disabled = true;
-    btn.textContent = '校验中…';
-    try {
-      const res = await apiFetch('/auth', {
-        method: 'POST',
-        body: JSON.stringify({ access_code: code }),
-      });
-      if (!res.ok) {
-        errEl.textContent = res.error || '营期口令不正确，请核对实战群公告后重试';
-        errEl.classList.remove('hidden');
-        input.select();
-        return;
-      }
-      input.value = '';
-      await loadTeamWallData(false, true);
-    } catch {
-      errEl.textContent = '网络异常，无法校验口令，请稍后重试';
-      errEl.classList.remove('hidden');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '解锁进入自由组队页';
-    }
-  });
 
   /* ---------- Modal Infrastructure ---------- */
   function openModal(title, bodyHtml, footHtml) {
@@ -2261,10 +2095,6 @@
             '目前卡点与想找队友': need,
           }),
         });
-        if (res._status === 401 || res._status === 403) {
-          showGate('口令已失效，请重新输入营期口令');
-          return;
-        }
         if (!res.ok) {
           errEl.textContent = res.error || '提交失败，请检查内容后重试';
           errEl.classList.remove('hidden');
@@ -2859,10 +2689,6 @@
           method: 'POST',
           body: JSON.stringify(payload),
         });
-        if (res._status === 401 || res._status === 403) {
-          showGate('口令已失效，请重新输入营期口令');
-          return;
-        }
         if (!res.ok) {
           errEl.textContent = res.error || '创建队伍失败，请检查表单内容';
           errEl.classList.remove('hidden');
@@ -2895,7 +2721,7 @@
 
   $('hall-search').addEventListener('input', renderHall);
 
-  // Boot: try loading live data (succeeds immediately if HttpOnly cookie is already valid; otherwise shows passcode gate)
+  // Boot: directly load live team-wall data without passcode gate
   loadTeamWallData(false, true);
 })();
 </script>

@@ -635,9 +635,10 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
             return
 
         if path in ("/opc/api/team-wall/logout", "/opc-api/team-wall/logout"):
+            self._read_json_body()
             self._send_json(
                 200,
-                {"ok": True},
+                {"ok": True, "authenticated": True},
                 extra_headers={
                     "Set-Cookie": self._make_set_cookie("", clear=True, cookie_name=TEAM_WALL_COOKIE_NAME),
                     "X-Robots-Tag": "noindex, nofollow",
@@ -1201,30 +1202,12 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
 
     def _handle_team_wall_auth(self) -> None:
         hdrs = {"X-Robots-Tag": "noindex, nofollow"}
-        body, err = self._read_json_body()
-        if err or body is None:
-            self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
-            return
-        if not verify_access_code(body.get("access_code")):
-            self._send_json(
-                401,
-                {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令不正确，请核对实战群公告后重试"},
-                extra_headers=hdrs,
-            )
-            return
-        tok = sign_team_wall_session()
-        hdrs["Set-Cookie"] = self._make_set_cookie(tok, cookie_name=TEAM_WALL_COOKIE_NAME)
+        # Drain any request body cleanly for HTTP/1.1 keep-alive compatibility; team-wall no longer requires a passcode.
+        self._read_json_body()
         self._send_json(200, {"ok": True, "authenticated": True}, extra_headers=hdrs)
 
     def _handle_team_wall_get_data(self, qs: Dict[str, List[str]]) -> None:
         hdrs = {"X-Robots-Tag": "noindex, nofollow"}
-        if not self._verify_team_wall_auth():
-            self._send_json(
-                401,
-                {"ok": False, "error_code": "UNAUTHORIZED", "error": "请先输入正确的营期口令"},
-                extra_headers=hdrs,
-            )
-            return
         force = qs.get("refresh", ["0"])[0] in ("1", "true", "TRUE")
         try:
             data = team_wall.get_team_wall_data(force_refresh=force)
@@ -1242,13 +1225,6 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         body, err = self._read_json_body()
         if err or body is None:
             self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
-            return
-        if not self._verify_team_wall_auth(body):
-            self._send_json(
-                401,
-                {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令未验证或已失效，请重新输入口令"},
-                extra_headers=hdrs,
-            )
             return
         try:
             result = team_wall.create_team(body)
@@ -1268,13 +1244,6 @@ class OpcToolsHandler(BaseHTTPRequestHandler):
         body, err = self._read_json_body()
         if err or body is None:
             self._send_json(400, {"ok": False, "error_code": "INVALID_BODY", "error": "请求格式不正确"}, extra_headers=hdrs)
-            return
-        if not self._verify_team_wall_auth(body):
-            self._send_json(
-                401,
-                {"ok": False, "error_code": "UNAUTHORIZED", "error": "营期口令未验证或已失效，请重新输入口令"},
-                extra_headers=hdrs,
-            )
             return
         try:
             result = team_wall.submit_profile(body)

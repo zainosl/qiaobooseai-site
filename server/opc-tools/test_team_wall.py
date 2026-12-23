@@ -494,71 +494,58 @@ class TestTeamWallHTTP(unittest.TestCase):
             return {"code": 0, "data": {"record": rec}}
         raise AssertionError(f"Unexpected Feishu call: {method} {path}")
 
-    def test_auth_rejection_and_cookie_flow(self):
-        # 1. No auth -> 401 on GET and POST
-        st, _, raw = self._req("GET", "/opc/api/team-wall/data")
-        self.assertEqual(st, 401)
-        self.assertNotIn("鹏鹏", raw)
-
-        st, _, _ = self._req("POST", "/opc/api/team-wall/teams", body={"队名": "未授权队"})
-        self.assertEqual(st, 401)
-
-        st, _, _ = self._req("POST", "/opc/api/team-wall/profile", body={"微信群昵称": "鹏鹏", "个人背景与能提供": "x"})
-        self.assertEqual(st, 401)
-
-        # 2. Wrong passcode -> 401
-        st, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"X-OPC-Access-Code": "wrong_code"})
-        self.assertEqual(st, 401)
-
-        st, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "wrong_code"})
-        self.assertEqual(st, 401)
-
-        # 3. Valid auth -> sets HttpOnly cookie -> GET /data succeeds
-        st, hdrs, raw = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "test_passcode_999"})
-        self.assertEqual(st, 200)
-        cookie_hdr = hdrs.get("Set-Cookie") or hdrs.get("set-cookie") or ""
-        self.assertIn("qb_opc_team_wall=", cookie_hdr)
-        self.assertIn("HttpOnly", cookie_hdr)
-        cookie_kv = cookie_hdr.split(";", 1)[0]
+    def test_direct_access_without_passcode_and_crud_flow(self):
+        # 1. Compatibility endpoints /auth and /logout always return 200 {ok: true, authenticated: true} + X-Robots-Tag
+        for ep in ("/opc/api/team-wall/auth", "/opc-api/team-wall/auth", "/opc/api/team-wall/logout", "/opc-api/team-wall/logout"):
+            st, hdrs, raw = self._req("POST", ep, body={})
+            self.assertEqual(st, 200, f"Expected 200 on {ep}, got {st} {raw}")
+            self.assertEqual(hdrs.get("X-Robots-Tag") or hdrs.get("x-robots-tag"), "noindex, nofollow")
+            payload = json.loads(raw)
+            self.assertEqual(payload, {"ok": True, "authenticated": True})
 
         with mock.patch("feishu_client.get_tenant_token", return_value="fake_tok"), \
              mock.patch("feishu_client._feishu_req", side_effect=self._fake_feishu_req):
-            st, _, raw = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": cookie_kv})
-            self.assertEqual(st, 200)
-            self.assertNotIn("WX0dwJJSviUXwgksZO8caEK1ndb", raw)
-            data = json.loads(raw)
-            self.assertTrue(data["ok"])
-            self.assertEqual(len(data["crew"]), 2)
-            self.assertFalse(data["cached"])
-            self.assertEqual(data["feishu_team_base_url"], config.TEAM_WALL_PUBLIC_BASE_URL)
-            self.assertEqual(
-                data["feishu_team_base_url"],
-                "https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb",
-            )
-            for c in data["crew"]:
-                self.assertEqual(set(c.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
-            self.assertEqual(len(data["teams"]), 1)
-            self.assertEqual(data["teams"][0]["member_count"], 4)
-            self.assertEqual(data["teams"][0]["招募状态"], "招募中")
-            self.assertNotIn("目标人数", data["teams"][0])
-            self.assertNotIn("target_size", data["teams"][0])
-            self.assertNotIn("missing_count", data["teams"][0])
+            # 2. Direct GET /data without any passcode or Cookie -> 200 with strict 13-field whitelist & 0 master token leak
+            for ep in ("/opc/api/team-wall/data", "/opc-api/team-wall/data?refresh=1"):
+                st, hdrs, raw = self._req("GET", ep)
+                self.assertEqual(st, 200, f"Expected 200 without auth on {ep}, got {st} {raw}")
+                self.assertEqual(hdrs.get("X-Robots-Tag") or hdrs.get("x-robots-tag"), "noindex, nofollow")
+                self.assertNotIn("WX0dwJJSviUXwgksZO8caEK1ndb", raw)
+                self.assertNotIn("私密家庭收入", raw)
+                self.assertNotIn("2980元内部折扣", raw)
+                self.assertNotIn("绝不该出现在公开墙", raw)
+                data = json.loads(raw)
+                self.assertTrue(data["ok"])
+                self.assertEqual(len(data["crew"]), 2)
+                self.assertFalse(data["cached"])
+                self.assertEqual(data["feishu_team_base_url"], config.TEAM_WALL_PUBLIC_BASE_URL)
+                self.assertEqual(
+                    data["feishu_team_base_url"],
+                    "https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb",
+                )
+                for c in data["crew"]:
+                    self.assertEqual(set(c.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
+                self.assertEqual(len(data["teams"]), 1)
+                self.assertEqual(data["teams"][0]["member_count"], 4)
+                self.assertEqual(data["teams"][0]["招募状态"], "招募中")
+                self.assertNotIn("目标人数", data["teams"][0])
+                self.assertNotIn("target_size", data["teams"][0])
+                self.assertNotIn("missing_count", data["teams"][0])
 
-            # Second call hits cache
-            st2, _, raw2 = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": cookie_kv})
+            # Second call hits cache (still without auth)
+            st2, _, raw2 = self._req("GET", "/opc/api/team-wall/data")
             self.assertEqual(st2, 200)
             self.assertTrue(json.loads(raw2)["cached"])
 
             # ?refresh=1 bypasses cache
-            st3, _, raw3 = self._req("GET", "/opc/api/team-wall/data?refresh=1", headers={"Cookie": cookie_kv})
+            st3, _, raw3 = self._req("GET", "/opc/api/team-wall/data?refresh=1")
             self.assertEqual(st3, 200)
             self.assertFalse(json.loads(raw3)["cached"])
 
-            # POST /teams without 目标人数 writes to Base 2 Table 1 without 目标人数, invalidates cache, returns enriched team
-            st4, _, raw4 = self._req(
+            # 3. Direct POST /teams without passcode/Cookie writes to Base 2 Table 1, invalidates cache, returns enriched team
+            st4, hdrs4, raw4 = self._req(
                 "POST",
                 "/opc/api/team-wall/teams",
-                headers={"Cookie": cookie_kv},
                 body={
                     "队名": "新建测试队",
                     "队长微信群昵称": "鹏鹏",
@@ -573,6 +560,7 @@ class TestTeamWallHTTP(unittest.TestCase):
                 },
             )
             self.assertEqual(st4, 200)
+            self.assertEqual(hdrs4.get("X-Robots-Tag") or hdrs4.get("x-robots-tag"), "noindex, nofollow")
             res4 = json.loads(raw4)
             self.assertTrue(res4["ok"])
             self.assertEqual(res4["team"]["队名"], "新建测试队")
@@ -586,11 +574,10 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertTrue(res4["team"]["members"][0]["matched"])
             self.assertFalse(res4["team"]["members"][1]["matched"])
 
-            # Legacy client passing 目标人数 still succeeds and does not send 目标人数 to Feishu
+            # Legacy client passing 目标人数 still succeeds without auth and omits 目标人数 from Feishu write
             st4b, _, raw4b = self._req(
                 "POST",
                 "/opc/api/team-wall/teams",
-                headers={"Cookie": cookie_kv},
                 body={
                     "队名": "旧客户端兼容队",
                     "队长微信群昵称": "李翔",
@@ -611,11 +598,10 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertNotIn("目标人数", res4b["team"])
             self.assertNotIn("目标人数", self.written_teams[-1]["fields"])
 
-            # POST /profile writes to Base 2 Table 2, invalidates cache, merges into crew
-            st5, _, raw5 = self._req(
+            # 4. Direct POST /profile without passcode/Cookie writes to Base 2 Table 2, invalidates cache, merges into crew
+            st5, hdrs5, raw5 = self._req(
                 "POST",
                 "/opc/api/team-wall/profile",
-                headers={"Cookie": cookie_kv},
                 body={
                     "微信群昵称": "鹏鹏",
                     "个人背景与能提供": "最新实测背景",
@@ -623,20 +609,17 @@ class TestTeamWallHTTP(unittest.TestCase):
                 },
             )
             self.assertEqual(st5, 200)
+            self.assertEqual(hdrs5.get("X-Robots-Tag") or hdrs5.get("x-robots-tag"), "noindex, nofollow")
             res5 = json.loads(raw5)
             self.assertTrue(res5["ok"])
             self.assertTrue(res5["matched_in_wall"])
             self.assertEqual(res5["crew_record"]["个人背景与能提供"], "最新实测背景")
 
     def test_candidates_official_host_free_input_and_optional_model_http(self):
-        st, hdrs, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "test_passcode_999"})
-        self.assertEqual(st, 200)
-        cookie_kv = (hdrs.get("Set-Cookie") or hdrs.get("set-cookie") or "").split(";", 1)[0]
-
         with mock.patch("feishu_client.get_tenant_token", return_value="fake_tok"), \
              mock.patch("feishu_client._feishu_req", side_effect=self._fake_feishu_req):
-            # 1. GET /data exposes full captain_candidates & roster_names with 0 private field leakage
-            st, _, raw = self._req("GET", "/opc/api/team-wall/data?refresh=1", headers={"Cookie": cookie_kv})
+            # 1. GET /data exposes full captain_candidates & roster_names with 0 private field leakage (no auth needed)
+            st, _, raw = self._req("GET", "/opc/api/team-wall/data?refresh=1")
             self.assertEqual(st, 200)
             self.assertNotIn("绝不该出现在公开墙", raw)
             self.assertNotIn("绝不能透出的内部备注", raw)
@@ -657,11 +640,10 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertIn("不公开船员", roster_names)
             self.assertNotIn("测试账号1", roster_names)
 
-            # 2. Official host + empty 商业模式类型 succeeds & omits 商业模式类型 from Feishu write
+            # 2. Official host + empty 商业模式类型 succeeds without auth & omits 商业模式类型 from Feishu write
             st_h, _, raw_h = self._req(
                 "POST",
                 "/opc/api/team-wall/teams",
-                headers={"Cookie": cookie_kv},
                 body={
                     "队名": "案主领航共创队",
                     "队长微信群昵称": "乔不不斯（案主）",
@@ -686,7 +668,7 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertNotIn("商业模式类型", self.written_teams[-1]["fields"])
 
             # Verify GET /data?refresh=1 returns the official host team with empty 商业模式类型
-            st_g, _, raw_g = self._req("GET", "/opc/api/team-wall/data?refresh=1", headers={"Cookie": cookie_kv})
+            st_g, _, raw_g = self._req("GET", "/opc/api/team-wall/data?refresh=1")
             self.assertEqual(st_g, 200)
             teams_g = json.loads(raw_g)["teams"]
             host_team = [t for t in teams_g if t["队名"] == "案主领航共创队"][0]
@@ -694,11 +676,10 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertEqual(host_team["official_badge"], "案主领队")
             self.assertEqual(host_team["商业模式类型"], "")
 
-            # 3. Free-typed captain nickname NOT in candidate list succeeds
+            # 3. Free-typed captain nickname NOT in candidate list succeeds without auth
             st_f, _, raw_f = self._req(
                 "POST",
                 "/opc/api/team-wall/teams",
-                headers={"Cookie": cookie_kv},
                 body={
                     "队名": "自由昵称实操队",
                     "队长微信群昵称": "自由手输群昵称99",
@@ -723,7 +704,6 @@ class TestTeamWallHTTP(unittest.TestCase):
             st_bad, _, raw_bad = self._req(
                 "POST",
                 "/opc/api/team-wall/teams",
-                headers={"Cookie": cookie_kv},
                 body={
                     "队名": "非法模式拦截队",
                     "队长微信群昵称": "鹏鹏",
@@ -740,96 +720,60 @@ class TestTeamWallHTTP(unittest.TestCase):
             self.assertEqual(json.loads(raw_bad)["error_code"], "VALIDATION_ERROR")
             self.assertEqual(len(self.written_teams), before_cnt)
 
-    def test_access_code_case_insensitive_whitespace_and_cookie_compat(self):
-        orig_code = config.ACCESS_CODE
-        try:
-            config.ACCESS_CODE = "test_passcode_999"
+    def test_validation_guards_and_other_routes_auth_unchanged(self):
+        # 1. Forbidden words & validation limits are strictly enforced on POST /teams and POST /profile
+        before_teams = len(self.written_teams)
+        st_fw, hdrs_fw, raw_fw = self._req(
+            "POST",
+            "/opc/api/team-wall/teams",
+            body={
+                "队名": "违规测试队",
+                "队长微信群昵称": "鹏鹏",
+                "面向客群": "ToC",
+                "预期偏好": "不限",
+                "队伍目的": "测试拦截",
+                "队伍机制": "每周互评",
+                "招募船员偏好": "同频伙伴",
+                "招募正文": "付费进群，保底变现稳赚不赔",
+            },
+        )
+        self.assertEqual(st_fw, 400)
+        self.assertEqual(hdrs_fw.get("X-Robots-Tag") or hdrs_fw.get("x-robots-tag"), "noindex, nofollow")
+        self.assertEqual(json.loads(raw_fw)["error_code"], "VALIDATION_ERROR")
+        self.assertEqual(len(self.written_teams), before_teams)
 
-            # 1. Existing cookie issued under lowercase passcode stays valid (identical fingerprint)
-            legacy_cookie_tok = server.sign_team_wall_session()
-            legacy_cookie_kv = f"{server.TEAM_WALL_COOKIE_NAME}={legacy_cookie_tok}"
+        before_profiles = len(self.written_profiles)
+        st_pf, hdrs_pf, raw_pf = self._req(
+            "POST",
+            "/opc/api/team-wall/profile",
+            body={
+                "微信群昵称": "鹏鹏",
+                "个人背景与能提供": "提供官方托管代做服务",
+                "目前卡点与想找队友": "",
+            },
+        )
+        self.assertEqual(st_pf, 400)
+        self.assertEqual(hdrs_pf.get("X-Robots-Tag") or hdrs_pf.get("x-robots-tag"), "noindex, nofollow")
+        self.assertEqual(json.loads(raw_pf)["error_code"], "VALIDATION_ERROR")
+        self.assertEqual(len(self.written_profiles), before_profiles)
 
-            # 2. Wrong / empty / pure-whitespace passcodes return 401 on auth and header checks
-            for bad_code in ("wrong_code", "", "   ", "\t\u3000\u00a0 "):
-                st_a, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": bad_code})
-                self.assertEqual(st_a, 401, f"Expected 401 on /auth for {bad_code!r}")
-                st_b, _, _ = self._req("POST", "/opc/api/team-wall/teams", body={"access_code": bad_code, "队名": "x"})
-                self.assertEqual(st_b, 401, f"Expected 401 on /teams for {bad_code!r}")
-                st_p, _, _ = self._req("POST", "/opc/api/team-wall/profile", body={"access_code": bad_code, "微信群昵称": "鹏鹏"})
-                self.assertEqual(st_p, 401, f"Expected 401 on /profile for {bad_code!r}")
+        # 2. Other protected routes (/opc/api/evidence-pack and /opc-api/auth/login) MUST retain strict passcode check
+        st_ev, _, raw_ev = self._req(
+            "POST",
+            "/opc/api/evidence-pack",
+            body={"stage": 1, "nickname": "鹏鹏", "access_code": "wrong_code", "keywords": ["AI"]},
+        )
+        self.assertEqual(st_ev, 401)
+        ev_data = json.loads(raw_ev)
+        self.assertEqual(ev_data["error_code"], "INVALID_AUTH")
+        self.assertFalse(ev_data["quota"]["charged"])
 
-            for bad_hdr in ("wrong_code", "", "   ", "\t  "):
-                st_h, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"X-OPC-Access-Code": bad_hdr})
-                self.assertEqual(st_h, 401, f"Expected 401 on header for {bad_hdr!r}")
-
-            # 3. Lowercase, uppercase, mixed case, and ASCII/tab/full-width/NBSP whitespace pass /auth
-            valid_variants = [
-                "test_passcode_999",
-                "TEST_PASSCODE_999",
-                "TeSt_PaSsCoDe_999",
-                "  \tTEST_PASSCODE_999\t ",
-                "\u3000TEST_PASSCODE_999\u3000",
-                "\u00a0 \u3000TeSt_PaSsCoDe_999\u3000 \u00a0",
-            ]
-            issued_cookies = []
-            for variant in valid_variants:
-                st, hdrs, raw = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": variant})
-                self.assertEqual(st, 200, f"Expected 200 on /auth for {variant!r}, got {st} {raw}")
-                c_hdr = hdrs.get("Set-Cookie") or hdrs.get("set-cookie") or ""
-                self.assertIn(f"{server.TEAM_WALL_COOKIE_NAME}=", c_hdr)
-                issued_cookies.append(c_hdr.split(";", 1)[0])
-
-            with mock.patch("feishu_client.get_tenant_token", return_value="fake_tok"), \
-                 mock.patch("feishu_client._feishu_req", side_effect=self._fake_feishu_req):
-                # Legacy lowercase cookie & newly issued uppercase/padded cookie both unlock /data
-                for c_kv in (legacy_cookie_kv, issued_cookies[-1]):
-                    st, _, raw = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": c_kv})
-                    self.assertEqual(st, 200)
-                    self.assertEqual(len(json.loads(raw)["crew"]), 2)
-
-                # Direct headers (X-OPC-Access-Code, X-Access-Code, Authorization Bearer) with uppercase/mixed/spaces
-                header_cases = [
-                    {"X-OPC-Access-Code": "  TEST_PASSCODE_999  "},
-                    {"X-Access-Code": "\tTeSt_PaSsCoDe_999\t"},
-                    {"Authorization": "Bearer   TEST_PASSCODE_999  "},
-                    # Simulate UTF-8 full-width space bytes decoded as latin-1 by HTTP server
-                    {"X-OPC-Access-Code": "\u3000TEST_PASSCODE_999\u3000".encode("utf-8").decode("latin-1")},
-                ]
-                for hdrs in header_cases:
-                    st, _, raw = self._req("GET", "/opc/api/team-wall/data", headers=hdrs)
-                    self.assertEqual(st, 200, f"Expected 200 for headers {hdrs!r}, got {st} {raw}")
-
-                # POST body access_code with uppercase + full-width spaces passes auth into validation (400, not 401)
-                st_t, _, raw_t = self._req(
-                    "POST",
-                    "/opc/api/team-wall/teams",
-                    body={"access_code": "\u3000TEST_PASSCODE_999\u3000", "队名": ""},
-                )
-                self.assertEqual(st_t, 400, f"Expected 400 validation error after passing auth, got {st_t} {raw_t}")
-
-                # 4. Server config.ACCESS_CODE containing uppercase & full-width spaces normalizes cleanly
-                config.ACCESS_CODE = " \u3000TeSt_PaSsCoDe_999\t\u00a0 "
-                # Existing lowercase cookie STILL stays valid
-                st_compat, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": legacy_cookie_kv})
-                self.assertEqual(st_compat, 200)
-                st_auth2, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": "test_passcode_999"})
-                self.assertEqual(st_auth2, 200)
-                st_hdr2, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"X-OPC-Access-Code": "TEST_PASSCODE_999"})
-                self.assertEqual(st_hdr2, 200)
-
-                # 5. Rotating config.ACCESS_CODE invalidates old cookies immediately
-                config.ACCESS_CODE = "rotated_camp_code_2027"
-                st_rot, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": legacy_cookie_kv})
-                self.assertEqual(st_rot, 401)
-
-                # 6. Empty / whitespace-only server ACCESS_CODE rejects cookie and auth
-                config.ACCESS_CODE = " \u3000 "
-                st_emp1, _, _ = self._req("POST", "/opc/api/team-wall/auth", body={"access_code": " \u3000 "})
-                self.assertEqual(st_emp1, 401)
-                st_emp2, _, _ = self._req("GET", "/opc/api/team-wall/data", headers={"Cookie": legacy_cookie_kv})
-                self.assertEqual(st_emp2, 401)
-        finally:
-            config.ACCESS_CODE = orig_code
+        st_login, _, _ = self._req(
+            "POST",
+            "/opc-api/auth/login",
+            body={"mode": "student", "nickname": "鹏鹏", "access_code": "wrong_code"},
+        )
+        self.assertEqual(st_login, 403)
 
 
 if __name__ == "__main__":
