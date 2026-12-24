@@ -458,14 +458,16 @@
       ['完成首个专题后你能拿到',voyage.output]
     ];
     if (result.stage === 'work') {
-      return {stage,business:[],boarding,ai:[['本轮 AI 行动',result.action || voyage.task]]};
+      const aiBusinessImpactText = result.aiBusinessImpact ? api.aiBusinessImpactBranches[result.aiBusinessImpact] : '';
+      return {stage,business:[],boarding,ai:[['本轮 AI 行动',result.action || voyage.task]],aiBusinessImpactText};
     }
     const business = businessItems.map(item => [
       item.label + ' · ' + item.timing + (items.length > 1 ? '（' + item.role + '）' : ''),
       item.schedule === 'current' ? result.title : item.action
     ]);
     const ai = result.ai ? [[result.ai.timing,result.ai.task]] : [];
-    return {stage,business,boarding,ai};
+    const aiBusinessImpactText = result.aiBusinessImpact ? api.aiBusinessImpactBranches[result.aiBusinessImpact] : '';
+    return {stage,business,boarding,ai,aiBusinessImpactText};
   }
 
   function voyagePlan(a, r, map, gaps) {

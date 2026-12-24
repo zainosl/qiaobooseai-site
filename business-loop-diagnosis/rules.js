@@ -709,9 +709,19 @@
       title:answer.title, reason:answer.reason, action:answer.action, check:answer.check, next:answer.next,
       evidence, topic, topicKey:answer.key, eligible, service, map, priorityAxis, priorityLabel,
       closure:map.length ? closureMilestones(a) : [],
+      aiBusinessImpact: a.aiBusinessImpact,
       selected:issueLabels[a.issue || a.workType] || '一人公司经营诊断'
     };
   }
 
-  Object.assign(api,{ topics, stage, stageFields, evidenceFields, diagnose, resolvedOperatingAnswers, businessFields, userScenarioGap, demandPlan, assessForecast, forecastBlocked, forecastReady, aiExperiment });
+  
+  const aiBusinessImpactBranches = {
+    cover_all: '只交成品，客户可能直接用 AI。别靠藏工具留客。重写一次交付约定，客户提供什么事实，AI 做什么，你负责哪项判断和验收？',
+    cover_part: '部分工作能自动化。把交付拆成步骤，标出 AI 能独立完成的部分和占用工时，向客户确认哪一步仍值得单独付费。',
+    uncertain: '未来难预测，先测今天。拿一份脱敏任务对比 AI 独做与你复核后的结果，按同一标准数出能直接验收的步骤占比。',
+    stronger: '你看到了放大优势的机会。用两次同类交付核对返工是否减少、客户是否认可，再按报告首要短板做下一步。',
+    unknown: '先写一句「谁付钱，请我解决什么，怎样算完成」。列出三个步骤，逐个圈出客户自己用 AI 就能完成的部分。'
+  };
+
+  Object.assign(api,{ aiBusinessImpactBranches, topics, stage, stageFields, evidenceFields, diagnose, resolvedOperatingAnswers, businessFields, userScenarioGap, demandPlan, assessForecast, forecastBlocked, forecastReady, aiExperiment });
 })();

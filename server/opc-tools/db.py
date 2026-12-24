@@ -361,7 +361,8 @@ def is_feishu_unlocked(roster_row: Optional[Dict[str, Any]]) -> Tuple[bool, str]
         if any(k in low for k in ("解锁", "已交", "通过", "放行", "tool2", "工具2", "vip", "无限", "unlock", "yes", "true")):
             return True, f"总表解锁列：{unlock_col}"
     w02 = (roster_row.get("w02_status") or "").strip()
-    if w02 and w02 not in ("未交", "未开始", "-", "无", "待提交"):
+    # Lookup option IDs and unknown states must never grant access.
+    if w02 in ("达标(已发证)", "标杆(已发VIP券)", "已交工具1"):
         return True, f"总表 W02 状态：{w02}"
     return False, ""
 

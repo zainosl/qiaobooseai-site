@@ -206,6 +206,9 @@
     section('业务环行动',details.business,true);
     section('航海任务',details.boarding);
     section('AI 提效行动',details.ai);
+    if (details.aiBusinessImpactText) {
+      section('AI 越强，你的生意会怎样？', [['应对方向', details.aiBusinessImpactText]], true);
+    }
     if (values.problem) {
       text('最担心或仍有疑问的问题',25,700,muted,5);
       text(values.problem,30,500,ink,16);
