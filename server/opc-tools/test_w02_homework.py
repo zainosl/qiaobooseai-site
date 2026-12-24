@@ -420,7 +420,7 @@ class TestW02Homework(unittest.TestCase):
         self.assertTrue(cfg["stages"]["1"]["skill_ready"])
         self.assertTrue(cfg["stages"]["2"]["skill_ready"])
         self.assertTrue(cfg["stages"]["3"]["skill_ready"])
-        self.assertEqual(cfg["stages"]["1"]["skill_version"], "V1.8")
+        self.assertEqual(cfg["stages"]["1"]["skill_version"], "V1.9")
         self.assertEqual(cfg["stages"]["2"]["skill_version"], "V2.5")
         self.assertEqual(cfg["stages"]["3"]["skill_version"], "V2.4")
         self.assertIn("I1Y6wcJ6ai5reYkpZDaci4VwnCc", cfg["stages"]["1"]["guide_url"])
@@ -838,7 +838,7 @@ class TestW02Homework(unittest.TestCase):
     def test_07_skill_downloads_hot_swap_and_path_traversal(self):
         # All 3 final sealed Skill zips return HTTP 200 with exact expected SHA-256
         expected_sha = {
-            "1": (92704, "19fd6daffdfdde0720ee84bb9905784d9a6b1e519119b86d9f020653b50ec1c6"),
+            "1": (96450, "e587dc3e8ce55ec7cf79f3d740335636eb271c17e1e131e9ef212af6da51f3b5"),
             "2": (145190, "c74d5fead46c289179e09c4e3df462458d78cf9109ad0e762f34d923894969d5"),
             "3": (145202, "ac77d0c6aa4271cc1851d4d9b34ce6fa231820568c1fca7d629c57b9059a309c"),
         }

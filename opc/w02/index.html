@@ -3079,9 +3079,8 @@
             const pendingTip = !cfg.skillReady
               ? `<div class="stage-pending-tip">⏳ ${escapeHtml(cfg.pendingSkillTip || ('第 ' + n + ' 档工具包即将开放，放好后就能下载'))}</div>`
               : '';
-            const verBadge = cfg.skillReady && cfg.skillVersion ? ` (${escapeHtml(cfg.skillVersion)})` : '';
             const dlChip = cfg.skillReady
-              ? `<button type="button" class="quick-chip" data-action="download" data-stage="${n}">📥 下载第 ${n} 档工具包${verBadge}</button>`
+              ? `<button type="button" class="quick-chip" data-action="download" data-stage="${n}">📥 下载第 ${n} 档工具包</button>`
               : `<button type="button" class="quick-chip pending" data-action="download" data-stage="${n}">⏳ 第 ${n} 档工具包即将开放</button>`;
             const guideChip = cfg.guideUrl
               ? `<a class="quick-chip" data-action="guide" href="${escapeHtml(cfg.guideUrl)}" target="_blank" rel="noopener noreferrer">📖 查看操作指南</a>`
