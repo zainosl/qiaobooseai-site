@@ -17,7 +17,7 @@
   const directionSet = a => ['defined','tested'].includes(a.direction);
   const forecastTopics = [['marketCeiling','市场天花板'],['marketCycle','机会窗口'],['marketEntry','竞争壁垒']];
   const forecastFields = forecastTopics.map(([key]) => q[key]);
-  const businessFields = [q.direction,...forecastFields,q.userScenario,q.demand,q.offer,q.delivery,q.acquisition,q.aiUse];
+  const businessFields = [q.direction,...forecastFields,q.userScenario,q.demand,q.offer,q.delivery,q.acquisition,q.aiUse,q.aiBusinessImpact];
   const startedForecast = a => forecastTopics.some(([key]) => known(a[key]) && !['none','noTarget'].includes(a[key]));
   const marketToAssess = a => directionSet(a) || ['trial','used'].includes(a.demand)
     || ['trial','working','completed','steady'].includes(a.delivery);

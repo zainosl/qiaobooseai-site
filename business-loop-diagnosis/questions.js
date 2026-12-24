@@ -431,7 +431,15 @@ window.ClosedLoop = { profile: {
       first:'起第一版太慢', revision:'反复修改、返工或对齐',
       repeat:'有固定步骤，重复耗时', unknown
     }),
-    workNote: text('workNote','写下一项具体要求或目前耗时','例如引用都要能回到出处，或现在每次整理要 45 分钟。')
+    workNote: text('workNote','写下一项具体要求或目前耗时','例如引用都要能回到出处，或现在每次整理要 45 分钟。'),
+
+    aiBusinessImpact: choices('aiBusinessImpact', '如果 AI 持续变得更强，对你现在正在做的商业模式会有什么影响？', {
+      cover_all: '① 如果 AI 变得更强，可能会覆盖掉我现在在做的事',
+      cover_part: '② 能覆盖一部分',
+      uncertain: '③ 未来也不确定',
+      stronger: '④ AI 变强的时候，我的商业模式反而能更强',
+      unknown: '⑤ 不知道'
+    }, '想想最近一次交付，或你正准备卖的服务。第 3 项表示能说清交付，但看不准未来变化。第 5 项表示还不知道从哪里判断。'),
   };
   const profileFields = Object.entries(profile).map(([id, entry]) => ({
     id, label:entry.title, hint:entry.hint || '', max:entry.max,

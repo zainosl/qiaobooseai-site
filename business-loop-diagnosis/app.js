@@ -276,7 +276,7 @@
     { key:'demand', index:'03', title:'选用户', desc:'确认细分人群、场景与真实需求反馈', ids:['userScenario','demand'] },
     { key:'product', index:'04', title:'做产品与交付', desc:'确认服务范围、验收标准与实际付款交付情况', ids:['offer','delivery'] },
     { key:'acquisition', index:'05', title:'获客', desc:'确认新付费客户目前的来源与稳定性', ids:['acquisition'] },
-    { key:'ai', index:'06', title:'AI 提效', desc:'确认目前是否有适合用 AI 提效的具体工作', ids:['aiUse'] }
+    { key:'ai', index:'06', title:'AI 提效', desc:'确认目前是否有适合用 AI 提效的具体工作', ids:['aiUse','aiBusinessImpact'] }
   ];
 
   function renderStageGroups(fields) {
@@ -759,6 +759,24 @@
     </section>`;
   }
 
+  
+  function reportAiBusinessImpact(a) {
+    if (!a || !a.aiBusinessImpact) return '';
+    const branches = {
+      cover_all: '只交成品，客户可能直接用 AI。别靠藏工具留客。重写一次交付约定，客户提供什么事实，AI 做什么，你负责哪项判断和验收？',
+      cover_part: '部分工作能自动化。把交付拆成步骤，标出 AI 能独立完成的部分和占用工时，向客户确认哪一步仍值得单独付费。',
+      uncertain: '未来难预测，先测今天。拿一份脱敏任务对比 AI 独做与你复核后的结果，按同一标准数出能直接验收的步骤占比。',
+      stronger: '你看到了放大优势的机会。用两次同类交付核对返工是否减少、客户是否认可，再按报告首要短板做下一步。',
+      unknown: '先写一句「谁付钱，请我解决什么，怎样算完成」。列出三个步骤，逐个圈出客户自己用 AI 就能完成的部分。'
+    };
+    const text = branches[a.aiBusinessImpact];
+    if (!text) return '';
+    return `<section class="card report-ai-business-impact" aria-labelledby="report-ai-business-title">
+      <h3 id="report-ai-business-title">AI 越强，你的生意会怎样？</h3>
+      <p>${html(text)}</p>
+    </section>`;
+  }
+
   function report() {
     const r = state.result;
     const a = state.snapshot;
@@ -792,6 +810,7 @@
         ${r.map.length ? `<div class="report-overview">${stageOverview(r)}${diagnosticMap(r)}</div>` : ''}
         ${r.map.length ? reportPath(r) : ''}
         ${reportExecution(r)}
+        ${reportAiBusinessImpact(a)}
         ${r.ai ? reportAi(r) : ''}
       </section>
       ${voyage ? renderCard(voyage) : ''}
@@ -970,6 +989,16 @@
       '', '验收 · ' + md(r.check), ...(r.next ? ['',md(r.next)] : [])];
     const ai = r.ai;
     const aiPriority = priorities.find(item => item.key === 'ai');
+    
+    const aiBusinessImpactBranches = {
+      cover_all: '只交成品，客户可能直接用 AI。别靠藏工具留客。重写一次交付约定，客户提供什么事实，AI 做什么，你负责哪项判断和验收？',
+      cover_part: '部分工作能自动化。把交付拆成步骤，标出 AI 能独立完成的部分和占用工时，向客户确认哪一步仍值得单独付费。',
+      uncertain: '未来难预测，先测今天。拿一份脱敏任务对比 AI 独做与你复核后的结果，按同一标准数出能直接验收的步骤占比。',
+      stronger: '你看到了放大优势的机会。用两次同类交付核对返工是否减少、客户是否认可，再按报告首要短板做下一步。',
+      unknown: '先写一句「谁付钱，请我解决什么，怎样算完成」。列出三个步骤，逐个圈出客户自己用 AI 就能完成的部分。'
+    };
+    const impactText = a.aiBusinessImpact ? aiBusinessImpactBranches[a.aiBusinessImpact] : '';
+
     const aiNotes = ai ? ['### AI 提效 · ' + md(aiPriority ? timingText(aiPriority) : ai.timing), '',
       '当前 · ' + md(scoreText(ai.axis)) + '。' + md(ai.axis.explanation),
       ...(ai.impact ? ['这次卡在 · ' + md(ai.impact)] : []),
@@ -1013,7 +1042,12 @@
       lines.push('#### ' + (index + 1) + ' ' + md(item.label) + ' · ' + md(timingText(item)), '',
         ...(item.key === r.priorityAxis ? mainTask : [md(item.action)]), '');
     }
+    
+    if (impactText) {
+      lines.push('### AI 越强，你的生意会怎样？', '', md(impactText), '');
+    }
     lines.push(...aiNotes);
+
     const boarding = activeVoyage(r);
     if (boarding) {
       const details = voyageCardDetails(r,boarding);
