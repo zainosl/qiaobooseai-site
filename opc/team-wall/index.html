@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="/campaign-icon.svg" />
 <title>OPC 0～1 实战营 · 自由组队（船员信息墙 + 组队招募大厅）</title>
 <style>
   :root {
@@ -21,6 +22,14 @@
     --emerald-soft: #ecfdf5;
     --amber: #d97706;
     --amber-soft: #fffbeb;
+    --violet-light: #E3C4FF;
+    --violet-mid: #B172FA;
+    --violet-deep: #7F3FE0;
+    --violet-hl: #D8B8FF;
+    --gold-light: #FFF07C;
+    --gold-mid: #FFE038;
+    --gold-deep: #FFD014;
+    --gold-ink: #141414;
     --danger: #dc2626;
     --danger-soft: #fef2f2;
     --radius: 15px;
@@ -511,11 +520,83 @@
     padding: 11px 14px;
     box-shadow: 0 1px 2px rgba(15,23,42,0.02);
   }
+  .kpi.kpi-violet {
+    border-color: var(--violet-hl);
+    background: linear-gradient(180deg, #FCF9FF 0%, #FFFFFF 100%);
+  }
+  .kpi.kpi-gold {
+    border-color: #F2D66D;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+  }
   .kpi-num { font-size: 20px; font-weight: 800; line-height: 1.2; color: #0f172a; }
   .kpi-num.green { color: #059669; }
   .kpi-num.blue { color: #2563eb; }
   .kpi-num.amber { color: #d97706; }
-  .kpi-label { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .kpi-num.violet { color: var(--violet-deep); }
+  .kpi-num.gold { color: var(--gold-ink); }
+  .kpi-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .kpi-dot-violet { width: 7px; height: 7px; border-radius: 50%; background: var(--violet-deep); flex-shrink: 0; }
+  .kpi-dot-gold { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-deep); border: 1px solid #141414; flex-shrink: 0; }
+
+  /* Stage Progress Quick Filter Bar */
+  .progress-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 0 2px;
+    min-width: 0;
+  }
+  .progress-filter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+  .p-chip {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .p-chip:hover { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
+  .p-chip .c-num { font-size: 11px; opacity: 0.72; font-variant-numeric: tabular-nums; }
+  .p-chip.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+  .p-chip.active .c-num { opacity: 0.9; }
+  .p-chip.p-w02 { border-color: var(--violet-hl); background: #FCF9FF; color: #5B21B6; }
+  .p-chip.p-w02:hover { border-color: var(--violet-mid); background: #F5ECFF; color: #5B21B6; }
+  .p-chip.p-w02.active {
+    background: linear-gradient(135deg, #7F3FE0 0%, #B172FA 100%);
+    border-color: #7F3FE0;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(127, 63, 224, 0.25);
+  }
+  .p-chip.p-w01 { border-color: #F2D66D; background: #FFFDF5; color: #141414; }
+  .p-chip.p-w01:hover { border-color: var(--gold-deep); background: #FFF9DB; color: #141414; }
+  .p-chip.p-w01.active {
+    background: linear-gradient(135deg, #141414 0%, #272214 100%);
+    border-color: var(--gold-deep);
+    color: var(--gold-light);
+    box-shadow: 0 2px 7px rgba(20, 20, 20, 0.18);
+  }
 
   /* Multi-dimensional Cross-Filter Panel */
   .filter-panel {
@@ -736,6 +817,8 @@
 
   /* Crew Card */
   .card {
+    position: relative;
+    overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -749,6 +832,53 @@
   }
   .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #cbd5e1; }
   .card.is-undecided { background: linear-gradient(180deg, #fafbfd 0%, #ffffff 42%); }
+  .card.cert-tier-2 {
+    border-color: var(--violet-hl);
+    background: linear-gradient(180deg, #FCF9FF 0%, #FFFFFF 36%);
+    box-shadow: 0 2px 10px rgba(127, 63, 224, 0.09), 0 1px 2px rgba(15, 23, 42, 0.03);
+    padding-top: 17px;
+  }
+  .card.cert-tier-2::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, var(--violet-light) 0%, var(--violet-mid) 52%, var(--violet-deep) 100%);
+  }
+  .card.cert-tier-2:hover {
+    border-color: var(--violet-mid);
+    box-shadow: 0 10px 26px rgba(127, 63, 224, 0.16);
+  }
+  .card.cert-tier-1 {
+    border-color: #F2D66D;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 34%);
+    box-shadow: 0 2px 10px rgba(255, 208, 20, 0.12), 0 1px 2px rgba(15, 23, 42, 0.03);
+    padding-top: 17px;
+  }
+  .card.cert-tier-1::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, var(--gold-light) 0%, var(--gold-mid) 52%, var(--gold-deep) 100%);
+  }
+  .card.cert-tier-1:hover {
+    border-color: var(--gold-deep);
+    box-shadow: 0 10px 26px rgba(202, 138, 4, 0.15);
+  }
+  .card.cert-tier-3 { border-color: #a5f3fc; padding-top: 17px; }
+  .card.cert-tier-3::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: linear-gradient(90deg, #67e8f9 0%, #0891b2 100%); }
+  .card.cert-tier-4 { border-color: #a7f3d0; padding-top: 17px; }
+  .card.cert-tier-4::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: linear-gradient(90deg, #6ee7b7 0%, #059669 100%); }
+  .card.cert-tier-5 { border-color: #c7d2fe; padding-top: 17px; }
+  .card.cert-tier-5::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: linear-gradient(90deg, #a5b4fc 0%, #4338ca 100%); }
+  .card.cert-tier-6 { border-color: #94a3b8; padding-top: 17px; }
+  .card.cert-tier-6::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: linear-gradient(90deg, #141414 0%, #FFD014 50%, #7F3FE0 100%); }
+
   .card-head {
     display: flex;
     align-items: flex-start;
@@ -775,8 +905,80 @@
     flex-shrink: 0;
     margin-top: 1px;
   }
-  .status-decided { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-  .status-undecided { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+  .status-progress { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  .status-undecided { background: #f8fafc; color: #94a3b8; border: 1px solid #e2e8f0; }
+
+  /* Official Certificate SVG Honor Badges */
+  .cert-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: -3px;
+    min-width: 0;
+  }
+  .cert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3.5px 10px 3.5px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .cert-badge-sm {
+    padding: 2px 7px 2px 6px;
+    font-size: 10.5px;
+    gap: 3.5px;
+  }
+  .cert-badge-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    display: block;
+  }
+  .cert-badge-sm .cert-badge-icon {
+    width: 11px;
+    height: 11px;
+  }
+  .cert-theme-violet {
+    background: linear-gradient(135deg, #7F3FE0 0%, #9E5CF0 55%, #B172FA 100%);
+    color: #ffffff;
+    border: 1px solid var(--violet-hl);
+    box-shadow: 0 2px 7px rgba(127, 63, 224, 0.24);
+  }
+  .cert-theme-violet .cert-badge-icon { color: var(--violet-light); }
+  .cert-theme-gold {
+    background: linear-gradient(135deg, #141414 0%, #272214 100%);
+    color: var(--gold-light);
+    border: 1px solid var(--gold-deep);
+    box-shadow: 0 2px 6px rgba(20, 20, 20, 0.16), inset 0 0 0 0.5px rgba(255, 224, 56, 0.35);
+  }
+  .cert-theme-gold .cert-badge-icon { color: var(--gold-mid); }
+  .cert-theme-cyan {
+    background: linear-gradient(135deg, #0e7490 0%, #06b6d4 100%);
+    color: #ffffff;
+    border: 1px solid #a5f3fc;
+  }
+  .cert-theme-emerald {
+    background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+    color: #ffffff;
+    border: 1px solid #a7f3d0;
+  }
+  .cert-theme-indigo {
+    background: linear-gradient(135deg, #3730a3 0%, #6366f1 100%);
+    color: #ffffff;
+    border: 1px solid #c7d2fe;
+  }
+  .cert-theme-obsidian {
+    background: linear-gradient(135deg, #141414 0%, #312e81 100%);
+    color: #FFF07C;
+    border: 1px solid #D8B8FF;
+  }
 
   .pills { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
   .pill {
@@ -813,11 +1015,35 @@
     padding: 8px 10px;
     min-width: 0;
   }
+  .info-block.w02-block {
+    background: linear-gradient(135deg, #FAF5FF 0%, #FCF9FF 100%);
+    border-color: var(--violet-hl);
+    border-left: 3px solid var(--violet-deep);
+  }
   .info-block.dir-block { background: #fbfdff; border-color: #dbeafe; }
+  .info-block.dir-ref-block { background: #f8fafc; border-color: #e2e8f0; }
   .info-block.bio-block { background: #f0fdf4; border-color: #bbf7d0; }
   .info-block.need-block { background: #fffbeb; border-color: #fde68a; }
   .info-label { font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
+  .info-block.w02-block .info-label { color: #6D28D9; }
   .info-block.dir-block .info-label { color: #1d4ed8; }
+  .info-block.dir-ref-block .info-label { color: #64748b; }
+  .info-block.dir-ref-block .info-text { color: #475569; font-size: 12.2px; }
+  .cert-empty-note {
+    font-size: 12.2px;
+    color: #5b21b6;
+    background: #fcf9ff;
+    border: 1px dashed var(--violet-hl);
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .cert-empty-note.gold-note {
+    color: #854d0e;
+    background: #fffdf5;
+    border-color: #f2d66d;
+  }
   .info-block.bio-block .info-label { color: #047857; }
   .info-block.need-block .info-label { color: #b45309; }
   .info-text {
@@ -1530,14 +1756,14 @@
     <!-- ==================== TAB 1: 船员信息墙 ==================== -->
     <section id="view-crew">
       <div class="notice-bar" id="crew-notice">
-        <span><strong>实时同步与排序：</strong>方向与商业模式只读对齐《船员总表》公开字段，默认按「已定方向优先 → 核心能力优先 → 方向确认时间最新」排序。</span>
+        <span><strong>实时同步与排序：</strong>证书进度、方向与商业模式只读实时同步《船员总表》公开字段，默认按「第 2 关洞察者优先 → 第 1 关寻向者优先 → 其余按原规则」排序。</span>
       </div>
 
       <div class="kpi-strip" id="crew-kpis">
         <div class="kpi"><div class="kpi-num" id="kpi-crew-total">0</div><div class="kpi-label">公开墙船员</div></div>
-        <div class="kpi"><div class="kpi-num green" id="kpi-crew-decided">0</div><div class="kpi-label">已定方向（交齐模块 3）</div></div>
-        <div class="kpi"><div class="kpi-num" id="kpi-crew-undecided">0</div><div class="kpi-label">尚未定方向</div></div>
-        <div class="kpi"><div class="kpi-num blue" id="kpi-crew-cap">0</div><div class="kpi-label">已填核心能力（模块 2）</div></div>
+        <div class="kpi kpi-violet"><div class="kpi-num violet" id="kpi-crew-w02">0</div><div class="kpi-label"><span class="kpi-dot-violet"></span>第 2 关 · 洞察者</div></div>
+        <div class="kpi kpi-gold"><div class="kpi-num gold" id="kpi-crew-w01">0</div><div class="kpi-label"><span class="kpi-dot-gold"></span>第 1 关 · 寻向者</div></div>
+        <div class="kpi"><div class="kpi-num green" id="kpi-crew-open-teams">0</div><div class="kpi-label">招募中队伍</div></div>
         <div class="kpi"><div class="kpi-num amber" id="kpi-crew-aud">0 / 0</div><div class="kpi-label">ToB / ToC（已定方向）</div></div>
       </div>
 
@@ -1545,7 +1771,7 @@
         <div class="filter-top-row">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input type="text" id="crew-search" class="search-input" placeholder="搜索群昵称、核心能力、第1关方向或个人简介..." />
+            <input type="text" id="crew-search" class="search-input" placeholder="搜索群昵称、洞察者/寻向者、最新进展、核心能力或个人简介..." />
           </div>
           <div class="top-actions">
             <div class="hit-badge">当前命中 <span id="crew-hit-count">0</span> / <span id="crew-total-count">0</span> 人</div>
@@ -1553,6 +1779,14 @@
             <button type="button" class="btn-ghost" id="btn-crew-collapse">收起筛选</button>
             <button type="button" class="btn-ghost btn-clear" id="btn-crew-clear" disabled>清空筛选</button>
           </div>
+        </div>
+
+        <div class="progress-filter-bar" id="crew-progress-bar" role="group" aria-label="按关卡与证书进度筛选">
+          <span class="progress-filter-label">关卡进度：</span>
+          <button type="button" class="p-chip active" data-progress="all">全部 <span class="c-num" id="p-cnt-all">0</span></button>
+          <button type="button" class="p-chip p-w02" data-progress="w02">已拿第 2 关证书 <span class="c-num" id="p-cnt-w02">0</span></button>
+          <button type="button" class="p-chip p-w01" data-progress="w01">已拿第 1 关证书 <span class="c-num" id="p-cnt-w01">0</span></button>
+          <button type="button" class="p-chip" data-progress="in_progress">推进中 <span class="c-num" id="p-cnt-in_progress">0</span></button>
         </div>
 
         <div class="filter-matrix" id="crew-filter-matrix">
@@ -1571,6 +1805,7 @@
         <div class="group-bar-left">
           <span class="group-bar-label">视图分组：</span>
           <button type="button" class="g-tab active" data-mode="all">平铺全部</button>
+          <button type="button" class="g-tab" data-mode="certTier">按关卡进度</button>
           <button type="button" class="g-tab" data-mode="dirStatus">按方向状态</button>
           <button type="button" class="g-tab" data-mode="audience">按面向客群</button>
           <button type="button" class="g-tab" data-mode="model">按商业模式类型</button>
@@ -1581,8 +1816,8 @@
         <div class="sort-wrap">
           <span class="group-bar-label">排序：</span>
           <select id="crew-sort" class="sort-select" aria-label="船员排序方式">
-            <option value="dir_newest" selected>默认：已定方向优先 · 确认时间最新在前</option>
-            <option value="dir_oldest">已定方向优先 · 确认时间最早在前</option>
+            <option value="cert_newest" selected>默认：第 2 关洞察者优先 → 第 1 关寻向者优先 → 其余按原规则</option>
+            <option value="dir_oldest">证书优先 · 确认时间最早在前</option>
             <option value="time_newest">全部按方向确认时间（最新在前）</option>
           </select>
         </div>
@@ -1668,6 +1903,18 @@
     '钟蔚案主',
   ]);
 
+  const DEFAULT_STAGE_META = {
+    1: { stage: 1, code: 'W01', title: '找方向', badge: '寻向者', certName: '启航证书', theme: 'gold', enabled: true },
+    2: { stage: 2, code: 'W02', title: '做预判', badge: '洞察者', certName: '洞察证书', theme: 'violet', enabled: true },
+    3: { stage: 3, code: 'W03', title: '找需求', badge: '探需者', certName: '探需证书', theme: 'cyan', enabled: false },
+    4: { stage: 4, code: 'W04', title: '做产品', badge: '造物者', certName: '造物证书', theme: 'emerald', enabled: false },
+    5: { stage: 5, code: 'W05', title: '跑闭环', badge: '掌舵者', certName: '掌舵证书', theme: 'indigo', enabled: false },
+    6: { stage: 6, code: 'W06', title: '总通关', badge: '通关王', certName: '通关王证书', theme: 'obsidian', enabled: false },
+  };
+  let STAGE_META = Object.assign({}, DEFAULT_STAGE_META);
+
+  const CERT_ICON_SVG = '<svg class="cert-badge-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Z" stroke="currentColor" stroke-width="1.7" fill="currentColor" fill-opacity="0.18"/><path d="M8.1 7l1.3 1.3L12.1 5.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 11.4L6.2 17.6l3.8-2 3.8 2-1-6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   let CREW_DATA = [];
   let CREW_BY_NAME = {};
   let CAPTAIN_CANDIDATES = [];
@@ -1702,6 +1949,7 @@
   ];
 
   const ORDERS = {
+    certTier: ['第 6 关 · 通关王', '第 5 关 · 掌舵者', '第 4 关 · 造物者', '第 3 关 · 探需者', '第 2 关 · 洞察者', '第 1 关 · 寻向者', '推进中'],
     dirStatus: ['已定方向', '尚未定方向'],
     audience: ['ToB', 'ToC', '尚未定方向'],
     model: ['咨询诊断与定制服务', '课程社群与知识产品', 'AI工具与工作流产品', '内容IP与流量变现', '消费体验与实体零售', '尚未定方向'],
@@ -1711,6 +1959,13 @@
   };
 
   const DOT_COLORS = {
+    '第 6 关 · 通关王': '#141414',
+    '第 5 关 · 掌舵者': '#4338ca',
+    '第 4 关 · 造物者': '#059669',
+    '第 3 关 · 探需者': '#0891b2',
+    '第 2 关 · 洞察者': '#7F3FE0',
+    '第 1 关 · 寻向者': '#FFD014',
+    '推进中': '#94a3b8',
     '已定方向': '#059669',
     '尚未定方向': '#94a3b8',
     'ToB': '#4338ca',
@@ -1736,7 +1991,8 @@
 
   let activePage = 'crew';
   let crewGroupMode = 'all';
-  let crewSortMode = 'dir_newest';
+  let crewSortMode = 'cert_newest';
+  let crewProgressFilter = 'all';
   let crewOnlyCap = false;
 
   const crewSel = { dirStatus: new Set(), audience: new Set(), model: new Set(), goal: new Set(), low: new Set(), high: new Set() };
@@ -1797,9 +2053,56 @@
     return s;
   }
 
+  function renderCertBadge(stageObj, compact = false) {
+    const stNum = Number(stageObj.stage) || 1;
+    const meta = STAGE_META[stNum] || DEFAULT_STAGE_META[stNum] || { stage: stNum, title: stageObj.title || '', badge: stageObj.badge || '', theme: 'violet' };
+    const badgeName = stageObj.badge || meta.badge || '';
+    const titleName = stageObj.title || meta.title || '';
+    const theme = meta.theme || (stNum === 2 ? 'violet' : stNum === 1 ? 'gold' : 'indigo');
+    const tip = `${titleName ? `第 ${stNum} 关「${titleName}」` : `第 ${stNum} 关`} · 已获「${badgeName}」证书`;
+    return `<span class="cert-badge cert-theme-${esc(theme)} ${compact ? 'cert-badge-sm' : ''}" data-stage="${stNum}" title="${esc(tip)}">${CERT_ICON_SVG}<span>第 ${stNum} 关 · ${esc(badgeName)}</span></span>`;
+  }
+
+  function normalizeStages(rawStages, raw) {
+    let list = [];
+    if (Array.isArray(rawStages) && rawStages.length) {
+      list = rawStages.map(s => {
+        const st = Number(s.stage) || 0;
+        const meta = STAGE_META[st] || DEFAULT_STAGE_META[st] || {};
+        return {
+          stage: st,
+          title: String(s.title || meta.title || '').trim(),
+          badge: String(s.badge || meta.badge || '').trim(),
+          certified: Boolean(s.certified),
+          status: String(s.status || '').trim(),
+          summary: String(s.summary || '').trim(),
+        };
+      }).filter(s => s.stage > 0);
+    } else {
+      list = [
+        {
+          stage: 1,
+          title: '找方向',
+          badge: '寻向者',
+          certified: Boolean(raw.w01_certified),
+          status: String(raw.w01_status || '').trim(),
+          summary: String(raw['第1关选定方向'] || '').trim(),
+        },
+        {
+          stage: 2,
+          title: '做预判',
+          badge: '洞察者',
+          certified: Boolean(raw.w02_certified),
+          status: String(raw.w02_status || '').trim(),
+          summary: String(raw.w02_summary || '').trim(),
+        },
+      ];
+    }
+    return list;
+  }
+
   function normalizeCrewRecord(raw, idx) {
     const name = String(raw['微信名（群昵称）'] || '').trim();
-    const dirStatus = String(raw['方向状态'] || '').trim() || '尚未定方向';
     const audience = String(raw['面向客群'] || '').trim();
     const model = String(raw['商业模式类型'] || '').trim();
     const goal = String(raw['目标'] || '').trim() || '待补充';
@@ -1812,8 +2115,32 @@
     const bio = String(raw['个人背景与能提供'] || '').trim();
     const need = String(raw['目前卡点与想找队友'] || '').trim();
 
+    const stages = normalizeStages(raw.stages, raw);
+    const certifiedStages = stages.filter(s => s.certified).sort((a, b) => b.stage - a.stage);
+    const stageMap = {};
+    stages.forEach(s => { stageMap[s.stage] = s; });
+    const w01Certified = Boolean(raw.w01_certified || (stageMap[1] && stageMap[1].certified));
+    const w02Certified = Boolean(raw.w02_certified || (stageMap[2] && stageMap[2].certified));
+    const w01Status = String(raw.w01_status || (stageMap[1] && stageMap[1].status) || '').trim();
+    const w02Status = String(raw.w02_status || (stageMap[2] && stageMap[2].status) || '').trim();
+    const w02Summary = String(raw.w02_summary || (stageMap[2] && stageMap[2].summary) || '').trim();
+    const computedHighest = certifiedStages.length ? certifiedStages[0].stage : 0;
+    const highestCertifiedStage = Math.max(Number(raw.highest_certified_stage) || 0, computedHighest);
+
+    let dirStatus = String(raw['方向状态'] || '').trim() || '尚未定方向';
+    if ((highestCertifiedStage >= 1 || w02Summary) && dirStatus === '尚未定方向') {
+      dirStatus = '已定方向';
+    }
+
+    let certTier = '推进中';
+    if (highestCertifiedStage > 0) {
+      const topMeta = STAGE_META[highestCertifiedStage] || DEFAULT_STAGE_META[highestCertifiedStage];
+      const topBadge = (certifiedStages[0] && certifiedStages[0].badge) || (topMeta && topMeta.badge) || '';
+      certTier = `第 ${highestCertifiedStage} 关 · ${topBadge}`;
+    }
+
     let tier = 0;
-    if (dirStatus === '已定方向' || dir1) tier = 3;
+    if (dirStatus === '已定方向' || dir1 || w02Summary || highestCertifiedStage >= 1) tier = 3;
     else if (coreCap) tier = 2;
     else if (goal !== '待补充' || low !== '待补充' || exact !== '待补充') tier = 1;
 
@@ -1835,6 +2162,16 @@
       bio,
       need,
       tier,
+      stages,
+      certifiedStages,
+      certCount: certifiedStages.length,
+      highestCertifiedStage,
+      certTier,
+      w01Certified,
+      w02Certified,
+      w01Status,
+      w02Status,
+      w02Summary,
     };
   }
 
@@ -1845,6 +2182,9 @@
       ? raw.members.map(m => {
           const mName = String(m.name || '').trim();
           const mOfficial = Boolean(m.is_official_host) || isOfficialHostName(mName);
+          const mStages = normalizeStages(m.stages, m);
+          const mCerts = mStages.filter(s => s.certified).sort((a, b) => b.stage - a.stage);
+          const mHighest = Math.max(Number(m.highest_certified_stage) || 0, mCerts.length ? mCerts[0].stage : 0);
           return {
             role: String(m.role || '队员'),
             name: mName,
@@ -1857,6 +2197,9 @@
             exact: String(m['精确预期'] || '').trim(),
             coreCap: String(m['核心能力'] || '').trim(),
             dir1: String(m['第1关选定方向'] || '').trim(),
+            w02Summary: String(m.w02_summary || '').trim(),
+            highestCertifiedStage: mHighest,
+            certifiedStages: mCerts,
           };
         })
       : [];
@@ -1912,6 +2255,23 @@
   }
 
   function hydratePayload(data) {
+    if (Array.isArray(data.stage_meta) && data.stage_meta.length) {
+      const nextMeta = Object.assign({}, DEFAULT_STAGE_META);
+      data.stage_meta.forEach(m => {
+        const st = Number(m.stage);
+        if (!st) return;
+        nextMeta[st] = {
+          stage: st,
+          code: String(m.code || (nextMeta[st] && nextMeta[st].code) || `W0${st}`),
+          title: String(m.title || (nextMeta[st] && nextMeta[st].title) || ''),
+          badge: String(m.badge || (nextMeta[st] && nextMeta[st].badge) || ''),
+          certName: String(m.cert_name || (nextMeta[st] && nextMeta[st].certName) || ''),
+          theme: String(m.theme || (nextMeta[st] && nextMeta[st].theme) || 'indigo'),
+          enabled: Boolean(m.enabled),
+        };
+      });
+      STAGE_META = nextMeta;
+    }
     const rawCrew = Array.isArray(data.crew) ? data.crew : [];
     const rawTeams = Array.isArray(data.teams) ? data.teams : [];
     CREW_DATA = rawCrew.map(normalizeCrewRecord);
@@ -2082,16 +2442,18 @@
   function updateCrewKpis() {
     const total = CREW_DATA.length;
     const decidedList = CREW_DATA.filter(c => c.dirStatus === '已定方向');
-    const undecided = total - decidedList.length;
+    const w02Cnt = CREW_DATA.filter(c => c.w02Certified).length;
+    const w01Cnt = CREW_DATA.filter(c => c.w01Certified).length;
+    const openTeamsCnt = TEAM_DATA.filter(t => t.status === '招募中').length;
     const capCnt = CREW_DATA.filter(c => Boolean(c.coreCap)).length;
     const tobCnt = decidedList.filter(c => c.audience === 'ToB').length;
     const tocCnt = decidedList.filter(c => c.audience === 'ToC').length;
 
     $('crew-tab-badge').textContent = String(total);
     $('kpi-crew-total').textContent = String(total);
-    $('kpi-crew-decided').textContent = String(decidedList.length);
-    $('kpi-crew-undecided').textContent = String(undecided);
-    $('kpi-crew-cap').textContent = String(capCnt);
+    $('kpi-crew-w02').textContent = String(w02Cnt);
+    $('kpi-crew-w01').textContent = String(w01Cnt);
+    $('kpi-crew-open-teams').textContent = `${openTeamsCnt} 支`;
     $('kpi-crew-aud').textContent = `${tobCnt} / ${tocCnt}`;
     $('crew-total-count').textContent = String(total);
     $('btn-crew-cap').textContent = `仅看有核心能力 (${capCnt})`;
@@ -2100,7 +2462,16 @@
   function sortCrewList(list) {
     return [...list].sort((a, b) => {
       if (crewSortMode === 'time_newest') {
-        return (b.confirmTs - a.confirmTs) || (b.tier - a.tier) || (a.idx - b.idx);
+        return (b.confirmTs - a.confirmTs) || (b.highestCertifiedStage - a.highestCertifiedStage) || (b.tier - a.tier) || (a.idx - b.idx);
+      }
+      // Primary: Stage 2 Insight certified -> Stage 1 Seeker certified -> In-progress
+      if (b.highestCertifiedStage !== a.highestCertifiedStage) {
+        return b.highestCertifiedStage - a.highestCertifiedStage;
+      }
+      if (b.highestCertifiedStage >= 2) {
+        const w02SumDiff = (b.w02Summary ? 1 : 0) - (a.w02Summary ? 1 : 0);
+        if (w02SumDiff !== 0) return w02SumDiff;
+        if (b.certCount !== a.certCount) return b.certCount - a.certCount;
       }
       if (b.tier !== a.tier) return b.tier - a.tier; // 3(已定方向) > 2(有核心能力) > 1(仅M1) > 0(未交)
       if (crewSortMode === 'dir_oldest') {
@@ -2109,13 +2480,22 @@
         if (!a.confirmTs && b.confirmTs) return 1;
         return a.idx - b.idx;
       }
-      // Default: dir_newest (within same tier, newest 方向确认时间 first)
+      // Default: cert_newest (within same cert tier & original tier, newest 方向确认时间 first)
       return (b.confirmTs - a.confirmTs) || (a.idx - b.idx);
     });
   }
 
+  function matchProgressBucket(item, bucket) {
+    if (bucket === 'all') return true;
+    if (bucket === 'w02') return item.w02Certified;
+    if (bucket === 'w01') return item.w01Certified;
+    if (bucket === 'in_progress') return item.highestCertifiedStage === 0;
+    return true;
+  }
+
   function matchCrew(item, ignoreKey) {
     const q = $('crew-search').value.trim().toLowerCase();
+    if (ignoreKey !== 'progress' && !matchProgressBucket(item, crewProgressFilter)) return false;
     if (crewOnlyCap && !item.coreCap) return false;
     for (const dim of CREW_DIMS) {
       if (dim.key === ignoreKey) continue;
@@ -2123,10 +2503,12 @@
       if (set.size > 0 && !set.has(item[dim.key])) return false;
     }
     if (q) {
+      const stageText = item.stages.map(s => `${s.title} ${s.badge} ${s.status} ${s.summary}`).join(' ');
       const hay = [
         item.name, item.dirStatus, item.audience, item.model,
         item.goal, item.low, item.high, item.exact,
-        item.coreCap, item.dir1, item.bio, item.need,
+        item.coreCap, item.dir1, item.w02Summary, item.bio, item.need,
+        item.certTier, stageText,
       ].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
@@ -2134,6 +2516,16 @@
   }
 
   function renderCrewFilters() {
+    // Progress quick-filter counts (respecting other active filters)
+    const progressPool = CREW_DATA.filter(item => matchCrew(item, 'progress'));
+    $('p-cnt-all').textContent = String(progressPool.length);
+    $('p-cnt-w02').textContent = String(progressPool.filter(c => c.w02Certified).length);
+    $('p-cnt-w01').textContent = String(progressPool.filter(c => c.w01Certified).length);
+    $('p-cnt-in_progress').textContent = String(progressPool.filter(c => c.highestCertifiedStage === 0).length);
+    document.querySelectorAll('#crew-progress-bar .p-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.progress === crewProgressFilter);
+    });
+
     for (const dim of CREW_DIMS) {
       const wrap = $(`crew-chips-${dim.key}`);
       const pool = CREW_DATA.filter(item => matchCrew(item, dim.key));
@@ -2157,6 +2549,10 @@
     const strip = $('crew-active-strip');
     const q = $('crew-search').value.trim();
     const tags = [];
+    if (crewProgressFilter !== 'all') {
+      const pLabels = { w02: '已拿第 2 关证书', w01: '已拿第 1 关证书', in_progress: '推进中' };
+      tags.push({ type: 'progress', text: `关卡进度：${pLabels[crewProgressFilter] || crewProgressFilter}` });
+    }
     for (const dim of CREW_DIMS) {
       for (const val of crewSel[dim.key]) tags.push({ type: 'dim', dim: dim.key, val, text: `${dim.label}：${val}` });
     }
@@ -2176,7 +2572,8 @@
     strip.querySelectorAll('button').forEach(b => {
       b.addEventListener('click', () => {
         const t = tags[Number(b.dataset.idx)];
-        if (t.type === 'dim') crewSel[t.dim].delete(t.val);
+        if (t.type === 'progress') crewProgressFilter = 'all';
+        else if (t.type === 'dim') crewSel[t.dim].delete(t.val);
         else if (t.type === 'cap') { crewOnlyCap = false; $('btn-crew-cap').classList.remove('active-toggle'); }
         else if (t.type === 'q') { $('crew-search').value = ''; }
         renderCrew();
@@ -2186,6 +2583,19 @@
 
   function renderCrewCard(item) {
     const isDecided = item.dirStatus === '已定方向';
+    const hasCert = item.certifiedStages.length > 0;
+    const cardTierClass = item.highestCertifiedStage > 0
+      ? `cert-tier-${item.highestCertifiedStage}`
+      : (isDecided ? '' : 'is-undecided');
+
+    const statusBadgeHtml = hasCert
+      ? ''
+      : `<span class="status-pill ${isDecided ? 'status-progress' : 'status-undecided'}">${isDecided ? '推进中 · 已定方向' : '尚未定方向'}</span>`;
+
+    const certBadgesHtml = hasCert
+      ? `<div class="cert-badges-row">${item.certifiedStages.map(s => renderCertBadge(s, false)).join('')}</div>`
+      : '';
+
     const audPill = item.audience ? `<span class="pill pill-aud-${esc(item.audience)}">${esc(item.audience)}</span>` : '';
     const modelPill = item.model ? `<span class="pill pill-model">${esc(item.model)}</span>` : '';
     const goalPill = `<span class="pill pill-goal-${esc(item.goal)}">目标：${esc(item.goal)}</span>`;
@@ -2194,11 +2604,16 @@
       : '<span class="pill pill-exact-empty">预期：待补充</span>';
 
     let blocks = '';
+    if (item.w02Summary) {
+      blocks += `<div class="info-block w02-block"><div class="info-label">✦ 第 2 关 · 最新进展</div><p class="info-text">${esc(item.w02Summary)}</p></div>`;
+      if (item.dir1) {
+        blocks += `<div class="info-block dir-ref-block"><div class="info-label">第 1 关选定方向（初版参考）</div><p class="info-text">${esc(item.dir1)}</p></div>`;
+      }
+    } else if (item.dir1) {
+      blocks += `<div class="info-block dir-block"><div class="info-label">第1关选定方向</div><p class="info-text">${esc(item.dir1)}</p></div>`;
+    }
     if (item.coreCap) {
       blocks += `<div class="info-block"><div class="info-label">核心能力</div><p class="info-text">${esc(item.coreCap)}</p></div>`;
-    }
-    if (item.dir1) {
-      blocks += `<div class="info-block dir-block"><div class="info-label">第1关选定方向</div><p class="info-text">${esc(item.dir1)}</p></div>`;
     }
     if (item.bio) {
       blocks += `<div class="info-block bio-block"><div class="info-label">个人背景与能提供</div><p class="info-text">${esc(item.bio)}</p></div>`;
@@ -2207,23 +2622,32 @@
       blocks += `<div class="info-block need-block"><div class="info-label">目前卡点与想找队友</div><p class="info-text">${esc(item.need)}</p></div>`;
     }
     if (!blocks) {
-      blocks = '<p class="empty-placeholder">尚未提交第1关能力与方向信息</p>';
+      if (item.highestCertifiedStage >= 2) {
+        blocks = '<p class="cert-empty-note">已通过第 2 关「做预判」并获洞察证书，欢迎去微信大群私聊交流最新实战进展</p>';
+      } else if (item.highestCertifiedStage === 1) {
+        blocks = '<p class="cert-empty-note gold-note">已通过第 1 关「找方向」并获启航证书，欢迎去微信大群私聊交流</p>';
+      } else {
+        blocks = '<p class="empty-placeholder">尚未提交第1关能力与方向信息</p>';
+      }
     }
 
     const timeNote = item.confirmText
       ? `方向确认：${esc(item.confirmText)}`
-      : '方向待确认';
+      : (item.highestCertifiedStage >= 2
+          ? '第 2 关 · 洞察者已发证'
+          : (item.highestCertifiedStage === 1 ? '第 1 关 · 寻向者已发证' : '方向待确认'));
 
     return `
-      <article class="card ${isDecided ? '' : 'is-undecided'}">
+      <article class="card ${cardTierClass}" data-crew-name="${esc(item.name)}" data-highest-stage="${item.highestCertifiedStage}">
         <div class="card-head">
           <span class="crew-name">${esc(item.name)}</span>
-          <span class="status-pill ${isDecided ? 'status-decided' : 'status-undecided'}">${esc(item.dirStatus)}</span>
+          ${statusBadgeHtml}
         </div>
+        ${certBadgesHtml}
         <div class="pills">${audPill}${modelPill}${goalPill}${exactPill}</div>
         <div class="info-blocks">${blocks}</div>
         <div class="card-foot">
-          <span class="mtime-note" title="来源：《船员总表》方向确认时间">${timeNote}</span>
+          <span class="mtime-note" title="来源：《船员总表》实时同步">${timeNote}</span>
           <button type="button" class="copy-nick-btn" data-copy-name="${esc(item.name)}">📋 复制微信昵称去大群联系</button>
         </div>
       </article>
@@ -2316,7 +2740,15 @@
     $('btn-crew-collapse').textContent = col ? '展开筛选' : '收起筛选';
   });
 
+  document.querySelectorAll('#crew-progress-bar .p-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      crewProgressFilter = btn.dataset.progress || 'all';
+      renderCrew();
+    });
+  });
+
   $('btn-crew-clear').addEventListener('click', () => {
+    crewProgressFilter = 'all';
     for (const dim of CREW_DIMS) crewSel[dim.key].clear();
     crewOnlyCap = false;
     $('btn-crew-cap').classList.remove('active-toggle');
@@ -2539,21 +2971,26 @@
       `;
     }
 
+    const certBadgesHtml = Array.isArray(m.certifiedStages) && m.certifiedStages.length
+      ? m.certifiedStages.map(s => renderCertBadge(s, true)).join('')
+      : '';
     const aud = m.audience ? `<span class="pill pill-aud-${esc(m.audience)}">${esc(m.audience)}</span>` : '';
     const mod = m.model ? `<span class="pill pill-model">${esc(m.model)}</span>` : '';
     const exp = m.exact && m.exact !== '待补充' ? `<span class="pill pill-exact">预期：${esc(m.exact)}</span>` : '';
+    const w02Html = m.w02Summary ? `<div class="mp-line"><strong style="color:#6D28D9;">第2关进展：</strong>${esc(m.w02Summary)}</div>` : '';
     const capHtml = m.coreCap ? `<div class="mp-line"><strong>核心能力：</strong>${esc(m.coreCap)}</div>` : '';
     const dirHtml = m.dir1
       ? `<div class="mp-line"><strong>第1关方向：</strong>${esc(m.dir1)}</div>`
-      : (m.matched ? '<div class="mp-line"><strong>第1关方向：</strong><span style="color:#94a3b8;">尚未定方向</span></div>' : '');
+      : (m.matched && !(m.highestCertifiedStage >= 1) ? '<div class="mp-line"><strong>第1关方向：</strong><span style="color:#94a3b8;">尚未定方向</span></div>' : '');
 
     return `
       <div class="member-profile ${isCap ? 'is-captain' : ''}">
         <div class="mp-top">
           <span class="role-badge ${isCap ? 'role-captain' : 'role-member'}">${esc(m.role)}</span>
           <span class="mp-name">${esc(m.name)}</span>
-          ${aud}${mod}${exp}
+          ${certBadgesHtml}${aud}${mod}${exp}
         </div>
+        ${w02Html}
         ${capHtml}
         ${dirHtml}
       </div>

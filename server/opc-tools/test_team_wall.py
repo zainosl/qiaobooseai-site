@@ -44,7 +44,14 @@ SAMPLE_RAW_MASTER = [
             "方向确认时间": "2026-12-19 12:45",
             "个人背景与能提供": "",
             "目前卡点与想找队友": "",
+            "W01 找方向": "达标(已发证)",
+            "W02 做预判": "达标(已发证)",
+            "W02-模块1-一句话": "模块1初版切口",
+            "W02-模块2-一句话": "聚焦青少年PBL寒暑假营标准化放量，锁定家长口碑复购",
             # Sensitive / private fields that MUST NEVER leak:
+            "手机号": "13800138000",
+            "微信号": "wx_private_pengpeng",
+            "W02-最新预判报告": {"text": "个人报告", "link": "https://qiaoboose.com/opc/r/secret_job_1"},
             "模块1私密原文": "私密家庭收入细节绝不能泄露",
             "实付费用底账": "2980元内部折扣",
             "内部助教跟进备注": "高潜学员内部备注",
@@ -67,6 +74,8 @@ SAMPLE_RAW_MASTER = [
             "方向确认时间": "2026-12-19 16:15",
             "个人背景与能提供": "老背景",
             "目前卡点与想找队友": "老卡点",
+            "W01 找方向": "标杆(已发VIP券)",
+            "W02 做预判": "已交工具1",
             "私密红线": "绝对私密",
         },
     },
@@ -197,14 +206,106 @@ class TestTeamWallUnit(unittest.TestCase):
         self.assertEqual(len(crew), 2)
         names = [c["微信名（群昵称）"] for c in crew]
         self.assertEqual(names, ["鹏鹏", "李翔"])
-        expected_keys = set(team_wall.MASTER_PUBLIC_WHITELIST)
-        self.assertEqual(len(expected_keys), 13)
+        self.assertEqual(len(team_wall.MASTER_PUBLIC_WHITELIST), 13)
+        expected_keys = set(team_wall.CREW_PUBLIC_OUTPUT_KEYS)
         for rec in crew:
             self.assertEqual(set(rec.keys()), expected_keys)
         dumped = json.dumps(crew, ensure_ascii=False)
         self.assertNotIn("私密家庭收入", dumped)
         self.assertNotIn("2980元内部折扣", dumped)
         self.assertNotIn("不公开船员", dumped)
+        self.assertNotIn("13800138000", dumped)
+        self.assertNotIn("wx_private_pengpeng", dumped)
+        self.assertNotIn("secret_job_1", dumped)
+
+    def test_stages_cert_detection_skip_stage_and_no_fabrication(self):
+        # Verify 6-stage extensible registry metadata
+        meta = team_wall.get_public_stage_meta()
+        self.assertEqual([m["stage"] for m in meta], [1, 2, 3, 4, 5, 6])
+        self.assertEqual([m["badge"] for m in meta], ["寻向者", "洞察者", "探需者", "造物者", "掌舵者", "通关王"])
+        self.assertEqual([m["enabled"] for m in meta], [True, True, False, False, False, False])
+        self.assertNotIn("status_fields", json.dumps(meta, ensure_ascii=False))
+
+        # Verify certification parser positive & negative cases
+        for pos in ("达标(已发证)", "标杆(已发VIP券)", "已发证", "已通关"):
+            self.assertTrue(team_wall.is_stage_certified(pos), f"Expected certified for {pos}")
+        for neg in ("", "未交", "需补齐", "已交工具1", "待发证", "待审核", "未达标", "未通关"):
+            self.assertFalse(team_wall.is_stage_certified(neg), f"Expected NOT certified for {neg}")
+
+        # Verify multi-module priority + dual certified + skip-stage backfill + empty summary (no fabrication)
+        raw_cases = [
+            SAMPLE_RAW_MASTER[0],  # 鹏鹏: W01+W02 certified, M2 overrides M1
+            SAMPLE_RAW_MASTER[1],  # 李翔: W01 VIP certified, W02 已交工具1 (not certified)
+            {
+                "record_id": "rec_skip_xiaozhi",
+                "fields": {
+                    "微信名（群昵称）": "小志",
+                    "是否纳入公开墙": "是",
+                    "方向状态": "尚未定方向",
+                    "面向客群": "",
+                    "商业模式类型": "",
+                    "目标": "成就影响",
+                    "预期下限": "1–2档(副业/个体)",
+                    "预期上限": "3–4档",
+                    "精确预期": "保2争3",
+                    "核心能力": "",
+                    "第1关选定方向": "",
+                    "方向确认时间": "",
+                    "W01 找方向": "",
+                    "W02 做预判": "达标(已发证)",
+                    "W02-模块1-一句话": "",
+                    "手机号": "13999999999",
+                },
+            },
+            {
+                "record_id": "rec_in_progress",
+                "fields": {
+                    "微信名（群昵称）": "推进中同学",
+                    "是否纳入公开墙": "是",
+                    "方向状态": "尚未定方向",
+                    "W01 找方向": "未交",
+                    "W02 做预判": "",
+                },
+            },
+        ]
+        crew = team_wall.sanitize_master_records(raw_cases)
+        by_name = {c["微信名（群昵称）"]: c for c in crew}
+
+        # 鹏鹏: dual certified, highest=2, M2 summary prioritized over M1
+        p = by_name["鹏鹏"]
+        self.assertTrue(p["w01_certified"])
+        self.assertTrue(p["w02_certified"])
+        self.assertEqual(p["highest_certified_stage"], 2)
+        self.assertEqual(p["w02_summary"], "聚焦青少年PBL寒暑假营标准化放量，锁定家长口碑复购")
+        self.assertEqual(len(p["stages"]), 2)
+        self.assertEqual(p["stages"][0]["badge"], "寻向者")
+        self.assertTrue(p["stages"][0]["certified"])
+        self.assertEqual(p["stages"][1]["badge"], "洞察者")
+        self.assertTrue(p["stages"][1]["certified"])
+        self.assertEqual(p["stages"][1]["summary"], p["w02_summary"])
+
+        # 李翔: W01 certified only, W02 not certified
+        lx = by_name["李翔"]
+        self.assertTrue(lx["w01_certified"])
+        self.assertFalse(lx["w02_certified"])
+        self.assertEqual(lx["highest_certified_stage"], 1)
+        self.assertEqual(lx["w02_status"], "已交工具1")
+        self.assertEqual(lx["w02_summary"], "")
+
+        # 小志 (skip-stage/backfill): W02 certified, NEVER "尚未定方向", NEVER fabricate w02_summary
+        xz = by_name["小志"]
+        self.assertFalse(xz["w01_certified"])
+        self.assertTrue(xz["w02_certified"])
+        self.assertEqual(xz["highest_certified_stage"], 2)
+        self.assertEqual(xz["方向状态"], "已定方向")
+        self.assertEqual(xz["w02_summary"], "")
+        self.assertEqual(xz["stages"][1]["summary"], "")
+        self.assertNotIn("13999999999", json.dumps(xz, ensure_ascii=False))
+
+        # 推进中同学: uncertified stays 尚未定方向
+        ip = by_name["推进中同学"]
+        self.assertEqual(ip["highest_certified_stage"], 0)
+        self.assertEqual(ip["方向状态"], "尚未定方向")
 
     def test_profile_latest_merge(self):
         crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
@@ -213,11 +314,13 @@ class TestTeamWallUnit(unittest.TestCase):
         by_name = {c["微信名（群昵称）"]: c for c in merged}
         self.assertEqual(by_name["鹏鹏"]["个人背景与能提供"], "新版背景：10年项目设计经验")
         self.assertEqual(by_name["鹏鹏"]["目前卡点与想找队友"], "新版卡点：想找获客搭子")
+        self.assertTrue(by_name["鹏鹏"]["w02_certified"])
+        self.assertEqual(by_name["鹏鹏"]["highest_certified_stage"], 2)
         # Partial non-empty override keeps existing non-empty value for empty field
         self.assertEqual(by_name["李翔"]["个人背景与能提供"], "新背景覆盖")
         self.assertEqual(by_name["李翔"]["目前卡点与想找队友"], "老卡点")
         for rec in merged:
-            self.assertEqual(set(rec.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
+            self.assertEqual(set(rec.keys()), set(team_wall.CREW_PUBLIC_OUTPUT_KEYS))
 
     def test_team_member_splitting_autolink_and_fallback(self):
         crew = team_wall.sanitize_master_records(SAMPLE_RAW_MASTER)
@@ -514,9 +617,13 @@ class TestTeamWallHTTP(unittest.TestCase):
                 self.assertNotIn("私密家庭收入", raw)
                 self.assertNotIn("2980元内部折扣", raw)
                 self.assertNotIn("绝不该出现在公开墙", raw)
+                self.assertNotIn("13800138000", raw)
+                self.assertNotIn("wx_private_pengpeng", raw)
+                self.assertNotIn("secret_job_1", raw)
                 data = json.loads(raw)
                 self.assertTrue(data["ok"])
                 self.assertEqual(len(data["crew"]), 2)
+                self.assertEqual(len(data["stage_meta"]), 6)
                 self.assertFalse(data["cached"])
                 self.assertEqual(data["feishu_team_base_url"], config.TEAM_WALL_PUBLIC_BASE_URL)
                 self.assertEqual(
@@ -524,7 +631,7 @@ class TestTeamWallHTTP(unittest.TestCase):
                     "https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb",
                 )
                 for c in data["crew"]:
-                    self.assertEqual(set(c.keys()), set(team_wall.MASTER_PUBLIC_WHITELIST))
+                    self.assertEqual(set(c.keys()), set(team_wall.CREW_PUBLIC_OUTPUT_KEYS))
                 self.assertEqual(len(data["teams"]), 1)
                 self.assertEqual(data["teams"][0]["member_count"], 4)
                 self.assertEqual(data["teams"][0]["招募状态"], "招募中")

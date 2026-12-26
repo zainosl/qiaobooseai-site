@@ -71,7 +71,7 @@ def _is_test_nickname(nick: str) -> bool:
     s = (nick or "").strip()
     return (not s) or bool(_TEST_NICKNAME_RE.match(s))
 
-# Hardcoded Base 1 read-only gate & 13-field whitelist
+# Hardcoded Base 1 read-only gate & public whitelist
 MASTER_GATE_FIELD = "是否纳入公开墙"
 MASTER_GATE_VALUE = "是"
 MASTER_PUBLIC_WHITELIST: Tuple[str, ...] = (
@@ -89,6 +89,98 @@ MASTER_PUBLIC_WHITELIST: Tuple[str, ...] = (
     "个人背景与能提供",
     "目前卡点与想找队友",
 )
+
+# Configurable 6-stage voyage metadata registry (Stages 1-2 enabled now; enable Stages 3-6 via config only)
+STAGE_REGISTRY: Tuple[Dict[str, Any], ...] = (
+    {
+        "stage": 1,
+        "code": "W01",
+        "title": "找方向",
+        "badge": "寻向者",
+        "cert_name": "启航证书",
+        "theme": "gold",
+        "enabled": True,
+        "status_fields": ("W01 找方向",),
+        "summary_fields": ("第1关选定方向",),
+    },
+    {
+        "stage": 2,
+        "code": "W02",
+        "title": "做预判",
+        "badge": "洞察者",
+        "cert_name": "洞察证书",
+        "theme": "violet",
+        "enabled": True,
+        "status_fields": ("W02 做预判",),
+        "summary_fields": (
+            "W02-模块3-一句话",
+            "W02-模块2-一句话",
+            "W02-模块1-一句话",
+            "W02-一句话",
+            "第2关最新进展",
+            "第2关一句话",
+            "W02一句话",
+        ),
+    },
+    {
+        "stage": 3,
+        "code": "W03",
+        "title": "找需求",
+        "badge": "探需者",
+        "cert_name": "探需证书",
+        "theme": "cyan",
+        "enabled": False,
+        "status_fields": ("W03 找需求",),
+        "summary_fields": ("W03-一句话", "第3关最新进展"),
+    },
+    {
+        "stage": 4,
+        "code": "W04",
+        "title": "做产品",
+        "badge": "造物者",
+        "cert_name": "造物证书",
+        "theme": "emerald",
+        "enabled": False,
+        "status_fields": ("W04 做产品",),
+        "summary_fields": ("W04-一句话", "第4关最新进展"),
+    },
+    {
+        "stage": 5,
+        "code": "W05",
+        "title": "跑闭环",
+        "badge": "掌舵者",
+        "cert_name": "掌舵证书",
+        "theme": "indigo",
+        "enabled": False,
+        "status_fields": ("W05 跑闭环", "W05 成交与交付"),
+        "summary_fields": ("W05-一句话", "第5关最新进展"),
+    },
+    {
+        "stage": 6,
+        "code": "W06",
+        "title": "总通关",
+        "badge": "通关王",
+        "cert_name": "通关王证书",
+        "theme": "obsidian",
+        "enabled": False,
+        "status_fields": ("W06 总通关", "W06 商业复盘"),
+        "summary_fields": ("W06-一句话", "第6关最新进展"),
+    },
+)
+
+CREW_STAGE_PUBLIC_FIELDS: Tuple[str, ...] = (
+    "stages",
+    "highest_certified_stage",
+    "w01_certified",
+    "w02_certified",
+    "w01_status",
+    "w02_status",
+    "w02_summary",
+)
+CREW_PUBLIC_OUTPUT_KEYS: Tuple[str, ...] = MASTER_PUBLIC_WHITELIST + CREW_STAGE_PUBLIC_FIELDS
+
+_CERT_NEG_RE = re.compile(r"(?:未发证|未颁证|未通关|未达标|待发证|待审核|待补齐|需补齐|未交|未提交|未开始)")
+_CERT_POS_RE = re.compile(r"(?:已发证|已颁证|已发VIP|标杆|达标|已通关|通关)")
 
 # Valid Feishu SingleSelect options for Base 2 Table 1 (自由组队招募表)
 VALID_AUDIENCES = ("ToB", "ToC")
@@ -275,12 +367,86 @@ def _feishu_list_all_records(app_token: str, table_id: str, token: str) -> List[
     return items
 
 
-def sanitize_master_records(raw_items: List[Dict[str, Any]]) -> List[Dict[str, str]]:
-    """Enforce hardcoded gate (是否纳入公开墙 == '是') and exact 13-field whitelist.
+def get_public_stage_meta() -> List[Dict[str, Any]]:
+    """Return safe public metadata for Stages 1-6 (zero internal Feishu column names)."""
+    return [
+        {
+            "stage": int(item["stage"]),
+            "code": str(item["code"]),
+            "title": str(item["title"]),
+            "badge": str(item["badge"]),
+            "cert_name": str(item["cert_name"]),
+            "theme": str(item["theme"]),
+            "enabled": bool(item["enabled"]),
+        }
+        for item in STAGE_REGISTRY
+    ]
 
-    Every returned dict contains ONLY the 13 keys in MASTER_PUBLIC_WHITELIST (0 extra keys).
+
+def is_stage_certified(status_text: str) -> bool:
+    """Return True when a Feishu stage status indicates certificate issued / stage passed."""
+    s = (status_text or "").strip()
+    if not s:
+        return False
+    if _CERT_NEG_RE.search(s):
+        return False
+    return bool(_CERT_POS_RE.search(s))
+
+
+def _first_nonempty_cell(fields: Dict[str, Any], col_names: Tuple[str, ...]) -> str:
+    for col in col_names:
+        val = feishu_client._cell_to_text(fields.get(col))
+        if val:
+            return val
+    return ""
+
+
+def extract_crew_stages(fields: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract strictly whitelisted public stage progress & certification status from Base 1 fields."""
+    stages: List[Dict[str, Any]] = []
+    highest_certified = 0
+    stage_by_num: Dict[int, Dict[str, Any]] = {}
+
+    for meta in STAGE_REGISTRY:
+        if not meta.get("enabled"):
+            continue
+        stage_num = int(meta["stage"])
+        status = _first_nonempty_cell(fields, meta["status_fields"])
+        summary = _first_nonempty_cell(fields, meta["summary_fields"])
+        certified = is_stage_certified(status)
+        if certified and stage_num > highest_certified:
+            highest_certified = stage_num
+        entry = {
+            "stage": stage_num,
+            "title": str(meta["title"]),
+            "badge": str(meta["badge"]),
+            "certified": certified,
+            "status": status,
+            "summary": summary,
+        }
+        stages.append(entry)
+        stage_by_num[stage_num] = entry
+
+    s1 = stage_by_num.get(1) or {"certified": False, "status": "", "summary": ""}
+    s2 = stage_by_num.get(2) or {"certified": False, "status": "", "summary": ""}
+    return {
+        "stages": stages,
+        "highest_certified_stage": highest_certified,
+        "w01_certified": bool(s1["certified"]),
+        "w02_certified": bool(s2["certified"]),
+        "w01_status": str(s1["status"]),
+        "w02_status": str(s2["status"]),
+        "w02_summary": str(s2["summary"]),
+    }
+
+
+def sanitize_master_records(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Enforce hardcoded gate (是否纳入公开墙 == '是') and strict public whitelist.
+
+    Every returned dict contains ONLY CREW_PUBLIC_OUTPUT_KEYS (13 base public fields +
+    7 whitelisted stage/certification progress fields; 0 private keys ever enter).
     """
-    crew: List[Dict[str, str]] = []
+    crew: List[Dict[str, Any]] = []
     for rec in raw_items:
         fields = rec.get("fields") or {}
         gate = feishu_client._cell_to_text(fields.get(MASTER_GATE_FIELD))
@@ -289,8 +455,14 @@ def sanitize_master_records(raw_items: List[Dict[str, Any]]) -> List[Dict[str, s
         nick = feishu_client._cell_to_text(fields.get("微信名（群昵称）"))
         if not nick:
             continue
-        # Strictly build a fresh dict containing ONLY the 13 whitelisted keys
-        clean = {col: feishu_client._cell_to_text(fields.get(col)) for col in MASTER_PUBLIC_WHITELIST}
+        # Strictly build a fresh dict containing ONLY whitelisted public keys
+        clean: Dict[str, Any] = {col: feishu_client._cell_to_text(fields.get(col)) for col in MASTER_PUBLIC_WHITELIST}
+        stage_info = extract_crew_stages(fields)
+        clean.update(stage_info)
+        # Prevent skip-stage / backfilled certified members (e.g., W02 certified with empty W01 structured fields)
+        # from being misclassified as "尚未定方向".
+        if (clean["highest_certified_stage"] >= 1 or clean["w02_summary"]) and clean["方向状态"] in ("", "尚未定方向"):
+            clean["方向状态"] = "已定方向"
         crew.append(clean)
     return crew
 
@@ -393,17 +565,24 @@ def extract_latest_profiles(raw_profile_items: List[Dict[str, Any]]) -> Dict[str
 
 
 def merge_profiles_into_crew(
-    crew: List[Dict[str, str]],
+    crew: List[Dict[str, Any]],
     latest_profiles: Dict[str, Dict[str, str]],
-) -> List[Dict[str, str]]:
+) -> List[Dict[str, Any]]:
     """Overlay non-empty Table 2 profile fields onto matching Base 1 whitelist crew records.
 
-    Output records strictly preserve ONLY the 13 whitelisted keys.
+    Output records strictly preserve ONLY CREW_PUBLIC_OUTPUT_KEYS.
     """
-    merged: List[Dict[str, str]] = []
+    merged: List[Dict[str, Any]] = []
     for item in crew:
-        row = {col: item.get(col, "") for col in MASTER_PUBLIC_WHITELIST}
-        nick_key = row["微信名（群昵称）"].strip().lower()
+        row: Dict[str, Any] = {col: item.get(col, "") for col in MASTER_PUBLIC_WHITELIST}
+        row["stages"] = copy.deepcopy(item.get("stages") or [])
+        row["highest_certified_stage"] = int(item.get("highest_certified_stage") or 0)
+        row["w01_certified"] = bool(item.get("w01_certified"))
+        row["w02_certified"] = bool(item.get("w02_certified"))
+        row["w01_status"] = str(item.get("w01_status") or "")
+        row["w02_status"] = str(item.get("w02_status") or "")
+        row["w02_summary"] = str(item.get("w02_summary") or "")
+        nick_key = str(row["微信名（群昵称）"]).strip().lower()
         prof = latest_profiles.get(nick_key)
         if prof:
             if prof.get("个人背景与能提供"):
@@ -414,12 +593,12 @@ def merge_profiles_into_crew(
     return merged
 
 
-def build_crew_lookup(crew: List[Dict[str, str]]) -> Tuple[Dict[str, Dict[str, str]], Dict[str, Dict[str, str]]]:
+def build_crew_lookup(crew: List[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
     """Build exact-strip and lowercase lookup maps from sanitized Base 1 crew list."""
-    exact: Dict[str, Dict[str, str]] = {}
-    lower: Dict[str, Dict[str, str]] = {}
+    exact: Dict[str, Dict[str, Any]] = {}
+    lower: Dict[str, Dict[str, Any]] = {}
     for c in crew:
-        n = c["微信名（群昵称）"].strip()
+        n = str(c["微信名（群昵称）"]).strip()
         if not n:
             continue
         exact[n] = c
@@ -430,8 +609,8 @@ def build_crew_lookup(crew: List[Dict[str, str]]) -> Tuple[Dict[str, Dict[str, s
 def _build_member_card(
     nick: str,
     role: str,
-    exact_map: Dict[str, Dict[str, str]],
-    lower_map: Dict[str, Dict[str, str]],
+    exact_map: Dict[str, Dict[str, Any]],
+    lower_map: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
     clean_nick = nick.strip()
     if is_official_host_nickname(clean_nick):
@@ -447,6 +626,11 @@ def _build_member_card(
             "精确预期": "",
             "核心能力": "",
             "第1关选定方向": "",
+            "highest_certified_stage": 0,
+            "w01_certified": False,
+            "w02_certified": False,
+            "w02_summary": "",
+            "stages": [],
         }
     hit = exact_map.get(clean_nick) or lower_map.get(clean_nick.lower())
     if hit:
@@ -462,6 +646,11 @@ def _build_member_card(
             "精确预期": hit["精确预期"],
             "核心能力": hit["核心能力"],
             "第1关选定方向": hit["第1关选定方向"],
+            "highest_certified_stage": int(hit.get("highest_certified_stage") or 0),
+            "w01_certified": bool(hit.get("w01_certified")),
+            "w02_certified": bool(hit.get("w02_certified")),
+            "w02_summary": str(hit.get("w02_summary") or ""),
+            "stages": copy.deepcopy(hit.get("stages") or []),
         }
     return {
         "role": role,
@@ -475,6 +664,11 @@ def _build_member_card(
         "精确预期": "",
         "核心能力": "",
         "第1关选定方向": "",
+        "highest_certified_stage": 0,
+        "w01_certified": False,
+        "w02_certified": False,
+        "w02_summary": "",
+        "stages": [],
     }
 
 
@@ -612,6 +806,7 @@ def _fetch_live_payload() -> Dict[str, Any]:
 
     return {
         "crew": crew,
+        "stage_meta": get_public_stage_meta(),
         "captain_candidates": captain_candidates,
         "roster_names": roster_names,
         "teams": teams,
