@@ -84,10 +84,10 @@
   .topnav {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 12px 18px 0;
+    padding: 11px 18px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .topnav-row1 {
     display: flex;
@@ -162,12 +162,18 @@
   .action-btn.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
   .action-btn.blue:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
 
+  .page-tabs-wrap {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+  }
   .page-tabs {
     display: flex;
     align-items: center;
     gap: 6px;
-    border-top: 1px solid #f1f5f9;
-    padding-top: 2px;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -178,7 +184,7 @@
     border: none;
     background: transparent;
     color: #64748b;
-    padding: 10px 14px;
+    padding: 11px 14px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -214,19 +220,271 @@
   .page {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 18px 18px 84px;
+    padding: 16px 18px 84px;
   }
+
+  /* Unified Top Pinned Playbook & Conventions Card */
+  .team-guide-card {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-top: 3px solid #2563eb;
+    border-radius: 15px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 14px rgba(37,99,235,0.05);
+  }
+  .guide-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-width: 0;
+  }
+  .guide-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .guide-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  .guide-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .guide-toggle-btn {
+    appearance: none;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .guide-toggle-btn:hover { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
+  .team-guide-card.is-collapsed .guide-toggle-btn {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.2);
+  }
+  .team-guide-card.is-collapsed .guide-toggle-btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+  .guide-collapsed-summary {
+    display: none;
+    margin: 7px 0 0;
+    font-size: 12.4px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .team-guide-card.is-collapsed .guide-collapsed-summary { display: block; }
+  .team-guide-card.is-collapsed .guide-body { display: none; }
+
+  .guide-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .guide-purpose {
+    background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+    padding: 9px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    font-size: 13px;
+    color: #1e293b;
+    line-height: 1.55;
+  }
+  .guide-purpose-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1d4ed8;
+    white-space: nowrap;
+  }
+  .guide-purpose-text {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+  }
+  .guide-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 11px 14px;
+    min-width: 0;
+  }
+  .guide-panel-rules {
+    background: #fcfdfd;
+    border-color: #dbeafe;
+  }
+  .guide-panel-title {
+    margin: 0 0 8px;
+    font-size: 12.8px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .guide-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .guide-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.52;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .guide-step-num {
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .guide-rules {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .guide-rules li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.52;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .guide-rule-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #059669;
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+
+  /* Integrated Captain Maintenance Sub-block inside Top Guide */
+  .guide-captain-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 9px 13px;
+    min-width: 0;
+  }
+  .guide-captain-box summary {
+    font-size: 12.8px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+  }
+  .guide-captain-box summary::-webkit-details-marker { display: none; }
+  .guide-captain-hint {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: #2563eb;
+    white-space: nowrap;
+  }
+  .guide-captain-box[open] .guide-captain-hint::before { content: "收起 ▴"; }
+  .guide-captain-box:not([open]) .guide-captain-hint::before { content: "点击展开 3 步指引 ▾"; }
+  .guide-captain-body {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 12.4px;
+    color: #334155;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+  }
+  .guide-captain-steps {
+    margin: 0;
+    padding-left: 18px;
+    flex: 1 1 320px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.55;
+  }
+  .guide-feishu-btn { flex-shrink: 0; }
 
   /* Notice Strips */
   .notice-bar {
     background: #ffffff;
     border: 1px solid #dbeafe;
     border-left: 4px solid #2563eb;
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    font-size: 12.5px;
-    color: #334155;
+    border-radius: 11px;
+    padding: 8px 13px;
+    margin-bottom: 12px;
+    font-size: 12.3px;
+    color: #475569;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -798,41 +1056,6 @@
   .apply-btn:hover { background: #1d4ed8; }
   .apply-btn:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
 
-  /* Captain Maintenance Helper Card */
-  .helper-card {
-    margin-top: 24px;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 14px 18px;
-    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
-  }
-  .helper-card summary {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #0f172a;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .helper-card summary::-webkit-details-marker { display: none; }
-  .helper-body {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #f1f5f9;
-    font-size: 12.6px;
-    color: #334155;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .helper-body ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
-
   /* Modals & Forms */
   .modal-backdrop {
     position: fixed;
@@ -1141,12 +1364,25 @@
   .empty-state-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0; }
   .empty-state-sub { font-size: 13px; color: #64748b; margin: 0; max-width: 460px; line-height: 1.6; }
 
-  @media (max-width: 720px) {
-    .topnav { padding: 10px 12px 0; gap: 8px; }
-    .brand-title { font-size: 16px; }
-    .action-btn { padding: 5px 10px; font-size: 12px; }
-    .page-tab { padding: 8px 10px; font-size: 13.5px; }
-    .page { padding: 14px 12px 72px; }
+  @media (max-width: 768px) {
+    .topnav { padding: 9px 12px; gap: 7px; }
+    .topnav-row1 { gap: 7px; }
+    .brand-title { font-size: 15.5px; }
+    .sync-pill { font-size: 11px; padding: 2px 8px; }
+    .nav-actions { gap: 6px; }
+    .action-btn { padding: 5px 9px; font-size: 11.8px; }
+    .page { padding: 11px 12px 72px; }
+    .team-guide-card { padding: 11px 13px; margin-bottom: 10px; border-radius: 13px; }
+    .guide-title { font-size: 14.5px; }
+    .guide-toggle-btn { padding: 4px 10px; font-size: 11.8px; }
+    .guide-collapsed-summary { font-size: 12px; margin-top: 6px; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-purpose { padding: 8px 11px; font-size: 12.4px; }
+    .guide-panel { padding: 10px 12px; }
+    .guide-captain-box { padding: 8px 11px; }
+    .guide-feishu-btn { width: 100%; }
+    .page-tabs-wrap { padding: 0 8px; margin-bottom: 11px; border-radius: 12px; }
+    .page-tab { padding: 9px 10px; font-size: 13.5px; }
     .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-strip .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .search-wrap { flex: 1 1 100%; max-width: 100%; }
@@ -1180,7 +1416,7 @@
 
 <!-- Main App Shell -->
 <div id="app-shell" class="hidden">
-  <div class="topnav-wrap" id="unified-topnav">
+  <header class="topnav-wrap" id="unified-topnav">
     <div class="topnav">
       <div class="topnav-row1">
         <div class="brand">
@@ -1190,7 +1426,7 @@
         <div class="nav-actions" id="nav-actions">
           <button type="button" class="action-btn" id="btn-refresh-data" title="跳过缓存强制从飞书拉取最新数据">🔄 刷新同步</button>
           <button type="button" class="action-btn primary" id="btn-open-profile">✏️ 补充 / 更新我的简介</button>
-          <button type="button" class="action-btn blue hidden" id="btn-open-create">+ 创建新队伍</button>
+          <button type="button" class="action-btn blue" id="btn-open-create">+ 创建新队伍</button>
           <a
             id="link-feishu-manage"
             class="action-btn hidden"
@@ -1200,20 +1436,101 @@
           >队长加人 / 改满员（去飞书表）↗</a>
         </div>
       </div>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- Unified Top Pinned Playbook & Conventions -->
+    <section class="team-guide-card" id="team-guide-card" aria-label="自由组队玩法与约定">
+      <div class="guide-head">
+        <div class="guide-title-wrap">
+          <h2 class="guide-title">🧭 自由组队玩法与约定</h2>
+          <span class="guide-pill">先看 30 秒</span>
+        </div>
+        <button
+          type="button"
+          class="guide-toggle-btn"
+          id="btn-toggle-guide"
+          aria-expanded="true"
+          aria-controls="team-guide-body"
+        >收起说明 ▴</button>
+      </div>
+      <p class="guide-collapsed-summary" id="team-guide-summary">
+        找同频搭子按课程节奏真行动、互看作业提前排雷 · 含 3 步玩法 / 4 条轻约定 / 队长维护指引
+      </p>
+
+      <div class="guide-body" id="team-guide-body">
+        <div class="guide-purpose">
+          <span class="guide-purpose-tag">🎯 组队核心目的</span>
+          <span class="guide-purpose-text">不是多拉聊天群，而是找同频搭子互相推一把，按课程节奏真行动、互看作业提前排雷、把每一关跑出结果。</span>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-panel">
+            <h3 class="guide-panel-title">🚀 3 步极简玩法</h3>
+            <ol class="guide-steps">
+              <li>
+                <span class="guide-step-num">1</span>
+                <span>逛「船员信息墙」看人，或进「组队招募大厅」选队（也可点「+ 创建新队伍」当队长发起新队，随时点「补充 / 更新我的简介」亮出你的背景与诉求）；</span>
+              </li>
+              <li>
+                <span class="guide-step-num">2</span>
+                <span>看中队伍或同频船员，回微信大群私聊双向确认；</span>
+              </li>
+              <li>
+                <span class="guide-step-num">3</span>
+                <span>聊妥后自行拉小群开干（约好一起推进课程、互看作业或结伴找真客户验需求）。</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="guide-panel guide-panel-rules">
+            <h3 class="guide-panel-title">📌 4 条轻约定</h3>
+            <ul class="guide-rules">
+              <li><span class="guide-rule-dot"></span><span>完全自愿、自由组队、随时调整，不设硬性人数上限；</span></li>
+              <li><span class="guide-rule-dot"></span><span>官方不硬分组、不代拉群、不进小群托管；</span></li>
+              <li><span class="guide-rule-dot"></span><span>小群专注晒作业与互提真问题，不代做、不承诺赚钱；</span></li>
+              <li><span class="guide-rule-dot"></span><span>正式通关作业照常回原关卡入口与大群提交。</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <details class="guide-captain-box" id="guide-captain-details">
+          <summary>
+            <span>🛠️ 队长如何维护队伍？（加人 / 改满员）</span>
+            <span class="guide-captain-hint" aria-hidden="true"></span>
+          </summary>
+          <div class="guide-captain-body">
+            <ol class="guide-captain-steps">
+              <li>点击右侧按钮打开独立飞书《自由组队招募表》，找到你创建的队伍行。</li>
+              <li>在「已确认成员昵称」列用逗号、顿号或换行追加队员的微信群昵称，系统自动从《船员信息墙》关联带出队员的客群、商业模式、预期、核心能力与第 1 关方向。</li>
+              <li>队伍不设硬性人数上限，如需按实际节奏暂停招募，把「招募状态」切为「已满员」，回到本页点「🔄 刷新同步」即可即时更新。</li>
+            </ol>
+            <a
+              id="link-feishu-manage-guide"
+              class="action-btn primary guide-feishu-btn"
+              href="https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb"
+              target="_blank"
+              rel="noopener noreferrer"
+            >打开飞书《自由组队招募表》↗</a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Primary Dual Tabs -->
+    <div class="page-tabs-wrap" id="primary-tabs-wrap">
       <nav class="page-tabs" id="primary-tabs" aria-label="主页面切换">
         <button type="button" class="page-tab active" data-page="crew">船员信息墙 <span class="tab-badge" id="crew-tab-badge">0</span></button>
         <button type="button" class="page-tab" data-page="hall">组队招募大厅 <span class="tab-badge" id="hall-tab-badge">0 队</span></button>
       </nav>
     </div>
-  </div>
-
-  <div class="page">
 
     <!-- ==================== TAB 1: 船员信息墙 ==================== -->
     <section id="view-crew">
       <div class="notice-bar" id="crew-notice">
-        <span><strong>实时同步与分组说明：</strong>方向与商业模式只读对齐《船员总表》公开字段；点击右上角「补充 / 更新我的简介」即可随时追加个人背景与想找队友，提交后立即生效。</span>
-        <span class="notice-sub">默认按「已定方向优先 → 已填核心能力优先 → 方向确认时间排序」展示。公约提醒：官方不进小群托管，正式作业统一回大群提交。</span>
+        <span><strong>实时同步与排序：</strong>方向与商业模式只读对齐《船员总表》公开字段，默认按「已定方向优先 → 核心能力优先 → 方向确认时间最新」排序。</span>
       </div>
 
       <div class="kpi-strip" id="crew-kpis">
@@ -1277,8 +1594,7 @@
     <!-- ==================== TAB 2: 组队招募大厅 ==================== -->
     <section id="view-hall" class="hidden">
       <div class="notice-bar hall-notice" id="hall-notice">
-        <span><strong>组队公约与同步机制：</strong>点「+ 创建新队伍」将直接写入独立飞书《自由组队招募表》实时同步；小群只晒作业与互提问题，正式作业统一回大群提交，官方不进小群托管。</span>
-        <span class="notice-sub">队伍不设硬性人数上限，按实际节奏由队长随时开启或暂停招募；点击右上角「队长加人 / 改满员（去飞书表）」即可追加成员昵称或切换招募状态，本页将自动联表带出每位队员的能力与商业模式。</span>
+        <span><strong>实时同步与排序：</strong>队伍卡片实时同步独立飞书《自由组队招募表》并自动关联队员档案，默认按「招募中优先 · 最新发布在前」排序。</span>
       </div>
 
       <div class="kpi-strip" id="hall-kpis">
@@ -1312,27 +1628,6 @@
       </div>
 
       <div id="hall-container"></div>
-
-      <details class="helper-card">
-        <summary>
-          <span>队长如何维护队伍？（加已确认成员 / 切换「已满员」）</span>
-          <span style="font-size:12px;font-weight:500;color:#64748b;">点击展开 / 收起</span>
-        </summary>
-        <div class="helper-body">
-          <ol>
-            <li>点击右侧按钮打开独立飞书《自由组队招募表》，找到你创建的队伍行。</li>
-            <li>在「已确认成员昵称」列用逗号、顿号或换行追加队员的微信群昵称，系统自动从《船员信息墙》关联带出队员的客群、商业模式、预期、核心能力与第 1 关方向。</li>
-            <li>队伍不设硬性人数上限，如需按实际节奏暂停招募，把「招募状态」切为「已满员」，回到本页点「🔄 刷新同步」即可即时更新。</li>
-          </ol>
-          <a
-            id="link-feishu-manage-bottom"
-            class="action-btn primary"
-            href="https://scn56ft587i4.feishu.cn/wiki/Tc0bwOwpHisBuqkrA1scWXhrnWb"
-            target="_blank"
-            rel="noopener noreferrer"
-          >打开飞书《自由组队招募表》↗</a>
-        </div>
-      </details>
     </section>
 
   </div>
@@ -1661,8 +1956,8 @@
     FEISHU_TEAM_BASE_URL = data.feishu_team_base_url || DEFAULT_FEISHU_TEAM_URL;
     SYNCED_AT = data.synced_at || '';
 
-    $('link-feishu-manage').href = FEISHU_TEAM_BASE_URL;
-    $('link-feishu-manage-bottom').href = FEISHU_TEAM_BASE_URL;
+    if ($('link-feishu-manage')) $('link-feishu-manage').href = FEISHU_TEAM_BASE_URL;
+    if ($('link-feishu-manage-guide')) $('link-feishu-manage-guide').href = FEISHU_TEAM_BASE_URL;
     $('sync-status-text').textContent = SYNCED_AT
       ? `飞书双库实时同步 · ${SYNCED_AT.slice(11, 19)}`
       : '飞书双库实时同步';
@@ -1733,6 +2028,40 @@
   $('app-modal').addEventListener('click', e => { if (e.target.id === 'app-modal') closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+  /* ---------- Top Guide Expand / Collapse ---------- */
+  const guideCardEl = $('team-guide-card');
+  const guideToggleBtn = $('btn-toggle-guide');
+  const guideMedia = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+  let guideUserToggled = false;
+
+  function setGuideExpanded(expanded) {
+    if (!guideCardEl || !guideToggleBtn) return;
+    guideCardEl.classList.toggle('is-collapsed', !expanded);
+    guideToggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    guideToggleBtn.textContent = expanded ? '收起说明 ▴' : '展开全部 ▾';
+  }
+
+  setGuideExpanded(!(guideMedia && guideMedia.matches));
+
+  if (guideToggleBtn) {
+    guideToggleBtn.addEventListener('click', () => {
+      guideUserToggled = true;
+      const isCurrentlyCollapsed = guideCardEl.classList.contains('is-collapsed');
+      setGuideExpanded(isCurrentlyCollapsed);
+    });
+  }
+
+  if (guideMedia) {
+    const onGuideMediaChange = (e) => {
+      if (!guideUserToggled) setGuideExpanded(!e.matches);
+    };
+    if (typeof guideMedia.addEventListener === 'function') {
+      guideMedia.addEventListener('change', onGuideMediaChange);
+    } else if (typeof guideMedia.addListener === 'function') {
+      guideMedia.addListener(onGuideMediaChange);
+    }
+  }
+
   /* ---------- Page Tab Switching ---------- */
   function switchPage(page) {
     activePage = page;
@@ -1740,8 +2069,6 @@
     $('view-crew').classList.toggle('hidden', page !== 'crew');
     $('view-hall').classList.toggle('hidden', page !== 'hall');
 
-    $('btn-open-profile').classList.toggle('hidden', page !== 'crew');
-    $('btn-open-create').classList.toggle('hidden', page !== 'hall');
     $('link-feishu-manage').classList.toggle('hidden', page !== 'hall');
   }
 
