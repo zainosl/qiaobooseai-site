@@ -531,6 +531,20 @@
       color: var(--amber-deep);
     }
 
+    .quick-chip.primary-dl {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 5px 11px;
+    }
+
+    .quick-chip.primary-dl:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+      color: #FFFFFF;
+    }
+
     .stage-pending-tip {
       font-size: 11.5px;
       color: var(--amber-deep);
@@ -956,6 +970,109 @@
       padding: 26px 28px 30px;
     }
 
+    .submit-card-body[hidden] {
+      display: none !important;
+    }
+
+    /* 第 1 档未提交新人首屏减压引导区 */
+    .starter-collapsed-box {
+      padding: 24px 28px 26px;
+      background: linear-gradient(180deg, #FBFBF8 0%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .starter-collapsed-box[hidden] {
+      display: none !important;
+    }
+
+    .starter-lead {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+    }
+
+    .starter-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-starter-dl {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 5px 14px rgba(15, 76, 58, 0.20);
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .btn-starter-dl:hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-starter-guide {
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-starter-guide:hover {
+      background: var(--bg-soft-green);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .btn-expand-form {
+      background: var(--bg-soft-amber);
+      color: var(--amber-deep);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-expand-form:hover {
+      background: #FEF0C7;
+      border-color: rgba(180, 83, 9, 0.45);
+    }
+
+    /* .md 电脑端提交提示条 */
+    .md-desktop-tip {
+      background: #F6FBF8;
+      border: 1px solid rgba(15, 76, 58, 0.20);
+      border-left: 3.5px solid var(--brand);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #1E3F33;
+      line-height: 1.6;
+    }
+
     /* 表单步骤块 */
     .form-step {
       margin-bottom: 28px;
@@ -1295,12 +1412,13 @@
       border: 1.5px dashed #D3CEC0;
       border-radius: 10px;
       background: #FFFFFF;
-      padding: 20px 18px;
+      padding: 22px 18px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
       transition: all 0.16s ease;
       cursor: pointer;
     }
@@ -1311,35 +1429,31 @@
       background: var(--bg-soft-green);
     }
 
-    .image-empty-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .image-empty-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: var(--bg-subtle);
-      display: flex;
+    .btn-img-choose-primary {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--brand);
-      flex-shrink: 0;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.18);
+      transition: background 0.15s ease, transform 0.12s ease;
     }
 
-    .image-empty-text {
-      font-size: 13.5px;
-      color: var(--ink-primary);
-      font-weight: 500;
+    .btn-img-choose-primary:hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
     }
 
-    .image-empty-sub {
+    .image-empty-sub-paste {
       font-size: 12px;
       color: var(--ink-muted);
-      margin-top: 2px;
+      line-height: 1.55;
     }
 
     .image-preview-wrap {
@@ -1909,6 +2023,171 @@
       border: 1px solid var(--border-hairline);
     }
 
+    /* ===================== 下载后 3 步直通卡弹窗 ===================== */
+    .dl-warn-banner {
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      border-left: 4px solid #DC2626;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #991B1B;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .dl-zip-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: #FFFFFF;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .dl-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dl-step-card {
+      background: #FAF9F5;
+      border: 1px solid #EAE6DC;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+
+    .dl-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dl-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .dl-step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .dl-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .dl-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(15, 76, 58, 0.28);
+      color: var(--brand);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .dl-tool-btn:hover {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+
+    .dl-tool-note {
+      font-size: 12px;
+      color: #92400E;
+      background: var(--bg-soft-amber);
+      border: 1px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      line-height: 1.5;
+    }
+
+    .dl-step-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .dl-prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 76, 58, 0.22);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .dl-prompt-code {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--brand);
+      user-select: all;
+    }
+
+    .dl-copy-btn {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: 1px solid var(--brand);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .dl-copy-btn:hover {
+      background: var(--brand-hover);
+    }
+
+    .dl-stage1-shortcut {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--bg-soft-green);
+      border: 1px solid rgba(15, 76, 58, 0.16);
+      font-size: 12.5px;
+      color: #1F4437;
+      line-height: 1.55;
+    }
+
+    .dl-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
     /* ===================== Toast 轻提示 ===================== */
     .toast {
       position: fixed;
@@ -2227,15 +2506,42 @@
       }
     }
 
+    @media (max-width: 768px) {
+      .md-desktop-tip {
+        background: #FFF8EB;
+        border: 1.5px solid rgba(217, 119, 6, 0.45);
+        border-left: 4px solid var(--amber);
+        color: #92400E;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+      }
+    }
+
     @media (max-width: 540px) {
       .page-shell {
         padding: 20px 14px 0;
       }
 
       .submit-card-head,
-      .submit-card-body {
+      .submit-card-body,
+      .starter-collapsed-box {
         padding-left: 16px;
         padding-right: 16px;
+      }
+
+      .dl-tool-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .starter-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-starter-dl,
+      .btn-starter-guide,
+      .btn-expand-form {
+        justify-content: center;
       }
 
       .celebration-card,
@@ -2251,11 +2557,6 @@
       .btn-submit-main {
         font-size: 14.5px;
         padding: 14px 16px;
-      }
-
-      .image-empty-zone {
-        flex-direction: column;
-        align-items: flex-start;
       }
 
       .step-plain-hint {
@@ -2318,7 +2619,7 @@
         <input id="loginCodeInput" class="login-input" type="text" placeholder="如有班班给的 8 位绑定码可填在这里" autocomplete="off" />
       </div>
       <div class="login-err" id="loginErr"></div>
-      <button type="button" class="login-btn" id="btnLoginConfirm">就是我，进入交作业 →</button>
+      <button type="button" class="login-btn" id="btnLoginConfirm">就是我，领工具包 / 交作业 →</button>
       <button type="button" class="login-code-toggle" id="btnToggleCode" hidden>我有班班给的绑定码 ▾</button>
       <div class="login-note" id="loginNote">💡 换手机或电脑时再选一次就行，进度都在；不小心选错了联系班班帮你重置。</div>
     </div>
@@ -2342,7 +2643,7 @@
           <span class="sailor-verified-dot" aria-hidden="true"></span>
           <span>我是：<strong id="sailorNameDisplay">未确认</strong></span>
           <span class="sailor-divider">·</span>
-          <button type="button" class="expect-edit-btn" id="btnEditExpect" title="点击修改我在第 1 站定下的目标预期">我的目标预期：<span class="sailor-stage-tag" id="sailorExpectDisplay">1→4</span> <span style="font-size:11px;color:var(--ink-muted)">✎</span></button>
+          <button type="button" class="expect-edit-btn" id="btnEditExpect" title="点击修改我在第 1 站定下的目标预期">我的目标预期：<span class="sailor-stage-tag" id="sailorExpectDisplay">待确认</span> <span style="font-size:11px;color:var(--ink-muted)">✎</span></button>
         </div>
         <button type="button" class="btn-switch-account" id="btnSwitchAccount" style="display:none">切换昵称</button>
       </div>
@@ -2434,10 +2735,20 @@
         </div>
         <div class="submit-head-tools">
           <span class="resubmit-badge" id="resubmitBadge" style="display:none">本档已交过 · 随时可重交覆盖更新</span>
+          <button type="button" class="btn-ghost-sm" id="btnCollapseStage1Form" style="display:none">收起表单 ▲</button>
         </div>
       </div>
 
-      <div class="submit-card-body">
+      <div class="starter-collapsed-box" id="stage1CollapsedBox" hidden>
+        <p class="starter-lead">还没跑 AI？先下载第 1 档工具包，按弹窗里的 3 步跑出 3 样成果（完整报告 .md、五步法图、一段话），跑完再点右侧按钮展开交作业。</p>
+        <div class="starter-actions">
+          <button type="button" class="btn-starter-dl" id="btnStarterDownload1">📥 下载第 1 档工具包</button>
+          <a class="btn-starter-guide" id="btnStarterGuide1" href="#" target="_blank" rel="noopener noreferrer" style="display:none">📖 查看第 1 档操作指南</a>
+          <button type="button" class="btn-expand-form" id="btnExpandStage1Form">已跑完 AI？点此展开交作业 ▾</button>
+        </div>
+      </div>
+
+      <div class="submit-card-body" id="submitCardBody">
 
         <!-- 第 1 样：上传完整分析报告 -->
         <div class="form-step">
@@ -2449,6 +2760,7 @@
             </div>
           </div>
           <p class="step-plain-hint">就是 AI 跑完自动保存的那份文字报告文件，文件名以 <strong>.md</strong> 结尾，点下方框选文件或直接拖进来。</p>
+          <div class="md-desktop-tip" id="mdDesktopTip">💻 建议在电脑端提交：在 AI 文件卡片点下载存到桌面再选；若没见到 .md 文件，直接让 AI 输出可下载的 .md</div>
 
           <input type="file" id="mdFileInput" accept=".md,.markdown" hidden />
 
@@ -2487,22 +2799,18 @@
               <span class="step-req">第 2 样</span>
             </div>
           </div>
-          <p class="step-plain-hint">AI 生成的那张五步法总结图；支持直接选图、拖拽，或者截图后按 <strong>Ctrl+V / Cmd+V</strong> 直接粘贴。</p>
+          <p class="step-plain-hint">AI 生成的那张五步法总结图；直接点下方按钮选择图片文件，也可拖拽进来或按 Ctrl+V / Cmd+V 粘贴。</p>
 
           <div class="step-panel" id="imagePanel">
             <div class="image-slot" id="imageSlot" style="border-bottom:none">
               <input type="file" id="imgFileInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
 
-              <div class="image-empty-zone" id="imageEmptyZone" tabindex="0" role="button" aria-label="粘贴或上传五步法图片">
-                <div class="image-empty-left">
-                  <div class="image-empty-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                  </div>
-                  <div>
-                    <div class="image-empty-text">点这里选图片、拖进来，或截图后直接按 Ctrl+V / Cmd+V 粘贴</div>
-                    <div class="image-empty-sub">支持常见图片（PNG / JPG / WebP）· 20MB 以内</div>
-                  </div>
-                </div>
+              <div class="image-empty-zone" id="imageEmptyZone" tabindex="0" role="button" aria-label="选择或粘贴五步法图片">
+                <button type="button" class="btn-img-choose-primary" id="btnChooseImgFile">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  <span>点击选择图片文件</span>
+                </button>
+                <div class="image-empty-sub-paste">或 Ctrl+V / Cmd+V 粘贴图片 · 也支持拖拽上传（PNG / JPG / WebP，20MB 以内）</div>
               </div>
 
               <div class="image-preview-wrap" id="imagePreviewWrap">
@@ -2604,6 +2912,9 @@
       // ===================== 1. 默认三档官方口径（上线后由 /opc/api/w02/config 热更新覆盖） =====================
       const API_BASE = '/opc/api/w02';
       const MIN_SUMMARY_FRONTEND_CHARS = 30;
+      const DOUBAO_WORKBENCH_URL = 'https://www.doubao.com/download/desktop';
+      const WORKBUDDY_OFFICIAL_URL = 'https://www.workbuddy.cn/';
+      const START_SKILL_PROMPT = '学习这个技能';
 
       const STAGES = {
         1: {
@@ -2614,7 +2925,6 @@
           title: '找需求切入点，检查初版商业模式',
           subtitle: '副业年 3–10 万 / 全职个体年 15–50 万 · 14 天首单保命账',
           skillName: 'Skill 1',
-          skillVersion: 'V1.9',
           zipName: 'opc-s2-stage1-lifeline.zip',
           skillReady: true,
           unlockHint: '',
@@ -2633,7 +2943,6 @@
           title: '竞品KSF和规模放量分析',
           subtitle: '工作室年 50–150 万 / 小规模标准化年 150–500 万 · 轻合伙人放量算账',
           skillName: 'Skill 2',
-          skillVersion: 'V2.5',
           zipName: 'opc-s2-stage2-scale.zip',
           skillReady: true,
           unlockHint: '提交第 1 档作业后立即解锁',
@@ -2652,7 +2961,6 @@
           title: '市场终局和天花板分析',
           subtitle: '体系化增长年 500 万–1 亿+ · 市场与 AI 双变化、壁垒与双天花板',
           skillName: 'Skill 3',
-          skillVersion: 'V2.4',
           zipName: 'opc-s2-stage3-ceiling.zip',
           skillReady: true,
           unlockHint: '提交第 2 档作业后立即解锁',
@@ -2763,7 +3071,6 @@
           if (remote.title) target.title = remote.title;
           if (remote.subtitle) target.subtitle = remote.subtitle;
           if (remote.skill_name) target.skillName = remote.skill_name;
-          if (remote.skill_version) target.skillVersion = remote.skill_version;
           if (remote.zip_name) target.zipName = remote.zip_name;
           if (typeof remote.skill_ready === 'boolean') target.skillReady = remote.skill_ready;
           if (typeof remote.unlock_hint === 'string') target.unlockHint = remote.unlock_hint;
@@ -2797,6 +3104,60 @@
         }
       }
 
+      function openDownloadGuideModal(stage) {
+        const stageNum = Number(stage);
+        const cfg = STAGES[stageNum];
+        if (!cfg) return;
+        const zipName = cfg.zipName || `opc-s2-stage${stageNum}.zip`;
+        const stage1ShortcutHtml = stageNum === 1
+          ? '<div class="dl-stage1-shortcut">💡 找不到第 1 关三段话？去飞书【个人成长文档】或微信大群搜自己昵称直接复制即可</div>'
+          : '';
+        openModal('下载后 3 步直接开跑', `
+          <div class="dl-warn-banner" id="dlWarnBanner">
+            ⚠️ 已开始下载 <code class="dl-zip-code">${escapeHtml(zipName)}</code> — 千万不要双击解压！直接把整个压缩包拖给 AI
+          </div>
+          <div class="dl-steps-list">
+            <div class="dl-step-card">
+              <div class="dl-step-head">
+                <span class="dl-step-badge">第 1 步</span>
+                <span class="dl-step-title">打开支持技能包的 AI 工具</span>
+              </div>
+              <div class="dl-tool-grid">
+                <a class="dl-tool-btn" id="dlBtnDoubao" href="${DOUBAO_WORKBENCH_URL}" target="_blank" rel="noopener noreferrer">🖥️ 豆包工作台云电脑 ↗</a>
+                <a class="dl-tool-btn" id="dlBtnWorkbuddy" href="${WORKBUDDY_OFFICIAL_URL}" target="_blank" rel="noopener noreferrer">🤖 腾讯 WorkBuddy ↗</a>
+              </div>
+              <div class="dl-tool-note">⚠️ 别用普通手机/网页版豆包，不支持拖技能压缩包</div>
+            </div>
+            <div class="dl-step-card">
+              <div class="dl-step-head">
+                <span class="dl-step-badge">第 2 &amp; 3 步</span>
+                <span class="dl-step-title">拖入压缩包，发送启动词</span>
+              </div>
+              <p class="dl-step-desc">把刚下载的 <strong>${escapeHtml(zipName)}</strong> 整个拖进 AI 对话框（不要解压），然后发送下面这句启动词即可开始：</p>
+              <div class="dl-prompt-bar">
+                <code class="dl-prompt-code" id="dlStartPromptCode">${START_SKILL_PROMPT}</code>
+                <button type="button" class="dl-copy-btn" id="btnCopyStartPrompt">📋 一键复制</button>
+              </div>
+              ${stage1ShortcutHtml}
+            </div>
+          </div>
+          <div class="dl-modal-footer">
+            <button type="button" class="btn-celeb-primary" id="btnCloseDlGuide">我知道了，先去跑 AI</button>
+          </div>
+        `, false);
+
+        const copyBtn = document.getElementById('btnCopyStartPrompt');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyToClipboard(START_SKILL_PROMPT, '📋 已复制启动词：学习这个技能', copyBtn);
+          });
+        }
+        const closeBtn = document.getElementById('btnCloseDlGuide');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', closeModal);
+        }
+      }
+
       function downloadSkillPack(stage) {
         const cfg = STAGES[stage];
         if (!cfg) return;
@@ -2822,7 +3183,7 @@
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast(`📥 已开始下载 ${cfg.skillName} 技能包：${cfg.zipName}`);
+            openDownloadGuideModal(stage);
           })
           .catch((err) => showToast('⚠ ' + (err.message || '下载失败，请稍后重试')));
       }
@@ -2836,6 +3197,7 @@
         unlockedMax: 1,
         activeStage: 1,
         freshlyUnlocked: null,
+        stage1FormExpanded: false,
         submissions: {},
         lastCelebration: null,
         draft: {
@@ -2880,6 +3242,12 @@
         formStageEyebrow: document.getElementById('formStageEyebrow'),
         formStageTitle: document.getElementById('formStageTitle'),
         resubmitBadge: document.getElementById('resubmitBadge'),
+        btnCollapseStage1Form: document.getElementById('btnCollapseStage1Form'),
+        stage1CollapsedBox: document.getElementById('stage1CollapsedBox'),
+        btnStarterDownload1: document.getElementById('btnStarterDownload1'),
+        btnStarterGuide1: document.getElementById('btnStarterGuide1'),
+        btnExpandStage1Form: document.getElementById('btnExpandStage1Form'),
+        submitCardBody: document.getElementById('submitCardBody'),
         mdFileInput: document.getElementById('mdFileInput'),
         mdDropzone: document.getElementById('mdDropzone'),
         mdFileCard: document.getElementById('mdFileCard'),
@@ -2891,6 +3259,7 @@
         compositeBox: document.getElementById('compositeBox'),
         imgFileInput: document.getElementById('imgFileInput'),
         imageEmptyZone: document.getElementById('imageEmptyZone'),
+        btnChooseImgFile: document.getElementById('btnChooseImgFile'),
         imagePreviewWrap: document.getElementById('imagePreviewWrap'),
         imagePreviewImg: document.getElementById('imagePreviewImg'),
         imageMetaText: document.getElementById('imageMetaText'),
@@ -3025,14 +3394,23 @@
 
       function expectKey(name) { return 'w02_expect_' + (name || ''); }
       function loadExpect(name) {
-        if (!name) return '1→4';
-        try { return localStorage.getItem(expectKey(name)) || '1→4'; } catch (e) { return '1→4'; }
+        if (!name) return '';
+        try { return localStorage.getItem(expectKey(name)) || ''; } catch (e) { return ''; }
+      }
+
+      function parseExpectUpper(expectStr) {
+        const raw = String(expectStr || '').trim();
+        if (!raw || raw === '待确认') return null;
+        if (/5\+/.test(raw)) return 6;
+        const nums = raw.match(/\d+/g);
+        if (!nums || nums.length === 0) return null;
+        return parseInt(nums[nums.length - 1], 10);
       }
 
       function renderSailor() {
         if (els.sailorNameDisplay) els.sailorNameDisplay.textContent = state.sailorName || '未确认';
         if (state.sailorName && !state.sailorExpect) state.sailorExpect = loadExpect(state.sailorName);
-        els.sailorExpectDisplay.textContent = state.sailorExpect || '1→4';
+        els.sailorExpectDisplay.textContent = state.sailorExpect || '待确认';
       }
 
       function renderLadder() {
@@ -3079,8 +3457,9 @@
             const pendingTip = !cfg.skillReady
               ? `<div class="stage-pending-tip">⏳ ${escapeHtml(cfg.pendingSkillTip || ('第 ' + n + ' 档工具包即将开放，放好后就能下载'))}</div>`
               : '';
+            const dlPrimaryClass = (n === 1 && !isSubmitted) ? ' primary-dl' : '';
             const dlChip = cfg.skillReady
-              ? `<button type="button" class="quick-chip" data-action="download" data-stage="${n}">📥 下载第 ${n} 档工具包</button>`
+              ? `<button type="button" class="quick-chip${dlPrimaryClass}" data-action="download" data-stage="${n}">📥 下载第 ${n} 档工具包</button>`
               : `<button type="button" class="quick-chip pending" data-action="download" data-stage="${n}">⏳ 第 ${n} 档工具包即将开放</button>`;
             const guideChip = cfg.guideUrl
               ? `<a class="quick-chip" data-action="guide" href="${escapeHtml(cfg.guideUrl)}" target="_blank" rel="noopener noreferrer">📖 查看操作指南</a>`
@@ -3222,6 +3601,12 @@
         if (alreadySubmitted) {
           return `重新提交${cfg.shortLabel}作业（直接覆盖更新）→`;
         }
+        if (state.activeStage === 1) {
+          const upper = parseExpectUpper(state.sailorExpect);
+          if (upper !== null && upper <= 2) {
+            return '提交第 1 档，完成本关作业 →';
+          }
+        }
         if (cfg.nextStageNum) {
           return `交齐${cfg.shortLabel}作业，立刻解锁第 ${cfg.nextStageNum} 档 →`;
         }
@@ -3257,10 +3642,36 @@
       function renderForm() {
         const cfg = STAGES[state.activeStage];
         const alreadySubmitted = Boolean(state.submissions[state.activeStage]);
+        const isStage1Newcomer = state.activeStage === 1 && !alreadySubmitted;
+        const shouldCollapseForm = isStage1Newcomer && !state.stage1FormExpanded;
 
         els.formStageEyebrow.textContent = `${cfg.shortLabel} · ${cfg.officialName}`;
-        els.formStageTitle.textContent = alreadySubmitted ? `查看 / 重新提交${cfg.shortLabel}作业` : `提交${cfg.shortLabel}作业`;
+        els.formStageTitle.textContent = alreadySubmitted
+          ? `查看 / 重新提交${cfg.shortLabel}作业`
+          : (shouldCollapseForm ? '先领第 1 档工具包，跑完再来交作业' : `提交${cfg.shortLabel}作业`);
         els.resubmitBadge.style.display = alreadySubmitted ? 'inline-block' : 'none';
+        if (els.btnCollapseStage1Form) {
+          els.btnCollapseStage1Form.style.display = (isStage1Newcomer && state.stage1FormExpanded) ? 'inline-block' : 'none';
+        }
+        if (els.stage1CollapsedBox) {
+          els.stage1CollapsedBox.hidden = !shouldCollapseForm;
+        }
+        if (els.submitCardBody) {
+          els.submitCardBody.hidden = shouldCollapseForm;
+        }
+        if (els.btnStarterDownload1) {
+          els.btnStarterDownload1.textContent = STAGES[1].skillReady
+            ? '📥 下载第 1 档工具包'
+            : '⏳ 第 1 档工具包即将开放';
+        }
+        if (els.btnStarterGuide1) {
+          if (STAGES[1].guideUrl) {
+            els.btnStarterGuide1.href = STAGES[1].guideUrl;
+            els.btnStarterGuide1.style.display = 'inline-flex';
+          } else {
+            els.btnStarterGuide1.style.display = 'none';
+          }
+        }
 
         if (state.draft.file) {
           els.mdDropzone.style.display = 'none';
@@ -3528,6 +3939,9 @@
             const blob = items[i].getAsFile();
             if (blob) {
               e.preventDefault();
+              if (state.activeStage === 1 && !state.submissions[1] && !state.stage1FormExpanded) {
+                state.stage1FormExpanded = true;
+              }
               handleImageFile(blob, `剪贴板粘贴图片（${formatBytes(blob.size)}）`);
               return;
             }
@@ -3570,7 +3984,7 @@
         const isResubmit = Boolean(state.submissions[stageNum]);
 
         els.btnSubmitMain.disabled = true;
-        els.btnSubmitMain.innerHTML = '<span class="spinner"></span><span>正在帮你保存作业并解锁下一档…</span>';
+        els.btnSubmitMain.innerHTML = '<span class="spinner"></span><span>正在帮你保存并同步作业…</span>';
 
         try {
           const fd = new FormData();
@@ -3674,13 +4088,13 @@
         const lowerOpts = ['1', '2', '3', '4'];
         const upperOpts = ['3', '4', '5', '5+'];
         const presets = ['1→3', '1→4', '2→4', '2→5+'];
-        const cur = state.sailorExpect || '1→4';
+        const cur = state.sailorExpect || '';
         const m = /^([1-4])\s*(?:→|–|-)\s*(3|4|5\+?)$/.exec(cur);
         const curL = m ? m[1] : '1';
-        const curU = m ? m[2] : '4';
+        const curU = m ? m[2] : '3';
 
         openModal('修改我的目标预期', `
-          <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:14px;line-height:1.6;">这是你在第 1 站定下的商业阶段目标（比如 <strong>1→4</strong> 表示从副业/个体起步，目标做到小成/工作室）。</p>
+          <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:14px;line-height:1.6;">这是你在第 1 站定下的商业阶段目标（比如 <strong>1→3</strong> 表示从副业/个体起步，目标做到工作室规模）。</p>
           <div class="expect-opt-grid" id="expectOptGrid">
             ${presets.map((v) => `<button type="button" class="expect-opt ${v === cur ? 'active' : ''}" data-expect="${v}">${v}</button>`).join('')}
           </div>
@@ -3739,6 +4153,7 @@
             state.sailorExpect = val;
             try { localStorage.setItem(expectKey(state.sailorName), val); } catch (e) {}
             renderSailor();
+            renderForm();
             closeModal();
             showToast(`预期档位已同步设为 ${val}`);
           } catch (err) {
@@ -3866,8 +4281,31 @@
         );
       });
 
+      // 第 1 档未提交首屏减压：直接下载 / 展开 / 收起表单
+      if (els.btnStarterDownload1) {
+        els.btnStarterDownload1.addEventListener('click', () => downloadSkillPack(1));
+      }
+      if (els.btnExpandStage1Form) {
+        els.btnExpandStage1Form.addEventListener('click', () => {
+          state.stage1FormExpanded = true;
+          renderForm();
+        });
+      }
+      if (els.btnCollapseStage1Form) {
+        els.btnCollapseStage1Form.addEventListener('click', () => {
+          state.stage1FormExpanded = false;
+          renderForm();
+        });
+      }
+
       // 步骤 2：图片上传、拖拽与放大
       els.btnReplaceImg.addEventListener('click', () => els.imgFileInput.click());
+      if (els.btnChooseImgFile) {
+        els.btnChooseImgFile.addEventListener('click', (e) => {
+          e.stopPropagation();
+          els.imgFileInput.click();
+        });
+      }
       els.imageEmptyZone.addEventListener('click', () => els.imgFileInput.click());
       els.imageEmptyZone.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -3991,6 +4429,7 @@
         state.unlockedMax = 1;
         state.activeStage = 1;
         state.freshlyUnlocked = null;
+        state.stage1FormExpanded = false;
         state.submissions = {};
         state.expandedHistory = {};
         state.lastCelebration = null;
@@ -4072,6 +4511,9 @@
         if (exp) {
           state.sailorExpect = exp;
           try { localStorage.setItem(expectKey(state.sailorName), exp); } catch (e) {}
+        } else if (Object.prototype.hasOwnProperty.call(st, 'expect')) {
+          state.sailorExpect = '';
+          try { localStorage.removeItem(expectKey(state.sailorName)); } catch (e) {}
         } else {
           state.sailorExpect = loadExpect(state.sailorName);
         }
@@ -4209,14 +4651,14 @@
           fields.forEach((f) => { f.hidden = (f === codeField); });
           codeToggle.hidden = !(me && me.auth_mode === 'device');
           codeToggle.textContent = '我有班班给的绑定码 ▾';
-          els.btnLoginConfirm.textContent = '就是我，进入交作业 →';
+          els.btnLoginConfirm.textContent = '就是我，领工具包 / 交作业 →';
           note.textContent = '💡 换手机或电脑时再选一次就行，进度都在；不小心选错了联系班班帮你重置。';
           note.hidden = false;
         } else {
           title.textContent = '先选一下你的微信群昵称';
           desc.textContent = '选好你的微信群昵称，就能查看进度并提交第 2 站作业。';
           fields.forEach((f) => { f.hidden = (f === codeField); });
-          els.btnLoginConfirm.textContent = '就是我，进入交作业 →';
+          els.btnLoginConfirm.textContent = '就是我，领工具包 / 交作业 →';
           note.textContent = '💡 换手机或电脑时再选一次就行，进度都在。';
           note.hidden = false;
         }
