@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="/campaign-icon.svg" />
+<title>OPT 实战：一人公司 AI 落地与假设验证｜10 分钟全国路演（1068 号）</title>
+<meta name="description" content="一堂 AI 大航海 1068 号案主钟蔚（乔不不斯）10 分钟全国路演演示：把一堂商业方法论与 AI 封装成开源工具和 12 周 6 关实战营，帮有专业积累、不想盲目裸辞的职场人跑通一人公司 0→1 商业闭环。" />
+<link rel="canonical" href="https://qiaoboose.com/opc/roadshow/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://qiaoboose.com/opc/roadshow/" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="OPT 实战：一人公司 AI 落地与假设验证｜10 分钟全国路演" />
+<meta property="og:description" content="把一堂商业方法论与 AI 封装成开源工具和 12 周 6 关实战营，帮有专业积累、不想盲目裸辞的职场人，跑通一人公司 0→1 商业闭环。" />
+<meta property="og:image" content="https://qiaoboose.com/assets/v4/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="OPT 实战：一人公司 AI 落地与假设验证｜10 分钟全国路演" />
+<meta name="twitter:description" content="把一堂商业方法论与 AI 封装成开源工具和 12 周 6 关实战营，跑通一人公司 0→1 商业闭环。" />
+<meta name="twitter:image" content="https://qiaoboose.com/assets/v4/og-cover.png" />
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-warm: #EFECE4;
+    --green: #14332A;
+    --green-mid: #1E4A3D;
+    --green-soft: #E7EFEA;
+    --ink: #172722;
+    --ink-muted: #526660;
+    --gold: #B68A47;
+    --gold-bright: #E8C483;
+    --gold-soft: #F7EFE1;
+    --violet: #6B49A3;
+    --violet-soft: #F2ECFA;
+    --rose-soft: #FBF1EE;
+    --rose-ink: #9E4335;
+    --border: rgba(20, 51, 42, 0.11);
+    --shadow: 0 12px 34px rgba(20, 51, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0F1915;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', 'SF Pro Display', 'Microsoft YaHei', -apple-system, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0F1915;
+  }
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    flex-shrink: 0;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(1);
+    background: var(--bg);
+    overflow: hidden;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Viewport-level controls (native crisp size on any split width) */
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(247, 245, 240, 0.22);
+    background: rgba(16, 36, 30, 0.74);
+    color: #F7F5F0;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    opacity: 0.35;
+    transition: opacity 0.16s, background 0.16s;
+  }
+  .nav-arrow:hover { opacity: 1; background: rgba(20, 51, 42, 0.96); }
+  .nav-arrow:disabled { opacity: 0.16; cursor: default; }
+  #nav-prev { left: 14px; }
+  #nav-next { right: 14px; }
+  #ext-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 36, 30, 0.88);
+    border: 1px solid rgba(232, 196, 131, 0.36);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    color: #F7F5F0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #ext-bar button {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #F7F5F0;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  #ext-bar button:hover, #ext-bar button.on {
+    background: var(--gold-bright);
+    color: var(--green);
+    border-color: var(--gold-bright);
+  }
+  #ext-meta {
+    padding: 0 6px;
+    color: var(--gold-bright);
+    font-weight: 700;
+  }
+  .ext-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(232, 196, 131, 0.28);
+    flex-shrink: 0;
+  }
+  #ext-bar a.ext-home {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(232, 196, 131, 0.14);
+    border: 1px solid rgba(232, 196, 131, 0.44);
+    color: #F2D7A5;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  #ext-bar a.ext-home:hover, #ext-bar a.ext-home:focus-visible {
+    background: var(--gold-bright);
+    color: var(--green);
+    border-color: var(--gold-bright);
+    outline: none;
+  }
+  .ip-card-link {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .ip-card-link:hover, .ip-card-link:focus-visible {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(232, 196, 131, 0.72);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+    outline: none;
+  }
+  .lv-head-link {
+    display: inline-block;
+    font-size: 17px;
+    color: var(--gold-bright);
+    font-weight: 800;
+    margin-bottom: 10px;
+    text-decoration: none;
+    transition: opacity 0.16s ease, color 0.16s ease;
+  }
+  .lv-head-link:hover, .lv-head-link:focus-visible {
+    color: #FFFFFF;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    outline: none;
+  }
+  a.lv-item {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  }
+  a.lv-item:hover, a.lv-item:focus-visible {
+    background: rgba(232, 196, 131, 0.18);
+    border-color: rgba(232, 196, 131, 0.56);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  .lv-foot-link {
+    display: block;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.16);
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+    text-decoration: none;
+    transition: color 0.16s ease;
+  }
+  .lv-foot-link:hover, .lv-foot-link:focus-visible {
+    color: var(--gold-bright);
+    outline: none;
+  }
+  @media (max-width: 1180px) {
+    .nav-arrow { display: none; }
+  }
+  @media (max-width: 720px) {
+    #ext-bar {
+      bottom: max(14px, env(safe-area-inset-bottom));
+      width: calc(100vw - 24px);
+      max-width: 366px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 8px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      white-space: normal;
+    }
+    #ext-bar button, #ext-bar a.ext-home {
+      font-size: 12px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+    #ext-meta {
+      font-size: 12px;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .ext-sep { display: none; }
+  }
+  @media (min-width: 1400px) and (min-height: 780px) {
+    #ext-bar {
+      bottom: 5px;
+      padding: 4px 10px;
+      opacity: 0.86;
+      transition: opacity 0.2s;
+    }
+    #ext-bar button, #ext-bar a.ext-home {
+      padding: 3px 10px;
+      font-size: 12.5px;
+    }
+    #ext-bar:hover { opacity: 1; }
+  }
+
+  /* Slide base */
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    padding: 54px 76px 76px;
+    display: none;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .slide.active { display: flex; }
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--green) 0%, var(--green-mid) 68%, var(--gold) 100%);
+  }
+
+  .slide-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .kicker {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .slide-title {
+    font-size: 44px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+  }
+  .head-pill {
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(20, 51, 42, 0.14);
+    white-space: nowrap;
+  }
+  .head-pill.violet {
+    background: var(--violet-soft);
+    color: var(--violet);
+    border-color: rgba(107, 73, 163, 0.24);
+  }
+  .head-pill.gold {
+    background: var(--gold-soft);
+    color: #8A6222;
+    border-color: rgba(182, 138, 71, 0.32);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+  .card-dark {
+    background: linear-gradient(145deg, #14332A 0%, #1C4539 100%);
+    color: #F7F5F0;
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(20, 51, 42, 0.22);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .badge-gold { background: var(--gold-soft); color: #8A6222; }
+  .badge-green { background: var(--green-soft); color: var(--green); }
+  .badge-violet { background: var(--violet-soft); color: var(--violet); }
+  .badge-rose { background: var(--rose-soft); color: var(--rose-ink); }
+
+  /* Persistent slide HUD */
+  #hud {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .hud-left {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(20, 51, 42, 0.52);
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+  }
+  .hud-chip {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(20, 51, 42, 0.14);
+    color: var(--green);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 7px 16px;
+    border-radius: 999px;
+  }
+  .hud-chip.btn { cursor: pointer; }
+  .hud-chip.btn.on { background: var(--green); color: #F7F5F0; }
+  .slide-p01-active #hud .hud-left { color: rgba(247, 245, 240, 0.65); }
+
+  /* Speaker cue bar */
+  #cue-bar {
+    position: absolute;
+    left: 60px;
+    right: 60px;
+    bottom: 68px;
+    background: rgba(16, 36, 30, 0.95);
+    color: #F7F5F0;
+    border: 1px solid rgba(232, 196, 131, 0.5);
+    border-radius: 18px;
+    padding: 20px 28px;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+  }
+  #cue-bar.visible { display: block; }
+  .cue-top { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 18px; color: var(--gold-bright); font-weight: 700; }
+  .cue-body { font-size: 22px; line-height: 1.5; color: #FFFFFF; }
+
+  /* ==================== P01 HERO + IP PORTRAIT ==================== */
+  .p01-slide {
+    background:
+      radial-gradient(900px 600px at 88% 12%, rgba(232, 196, 131, 0.12), transparent 55%),
+      linear-gradient(135deg, #102B23 0%, #163B30 58%, #1D493C 100%);
+    color: #F7F5F0;
+    padding: 66px 84px 82px;
+    justify-content: space-between;
+  }
+  .p01-slide::before {
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-bright) 52%, rgba(255,255,255,0.22) 100%);
+  }
+  .p01-top { display: flex; justify-content: space-between; align-items: center; }
+  .p01-tag {
+    background: rgba(247, 245, 240, 0.10);
+    border: 1px solid rgba(232, 196, 131, 0.42);
+    color: #F2D7A5;
+    padding: 11px 24px;
+    border-radius: 999px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .p01-num { font-size: 24px; font-weight: 800; color: #F2D7A5; letter-spacing: 0.06em; }
+  .p01-main {
+    display: grid;
+    grid-template-columns: 1.24fr 0.86fr;
+    gap: 54px;
+    align-items: center;
+  }
+  .p01-h1 {
+    font-size: 74px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    margin-bottom: 24px;
+  }
+  .p01-h1 span { color: var(--gold-bright); }
+  .p01-one-liner {
+    font-size: 27px;
+    line-height: 1.56;
+    color: rgba(247, 245, 240, 0.90);
+    margin-bottom: 34px;
+    max-width: 960px;
+  }
+  .ip-card {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(232, 196, 131, 0.34);
+    border-radius: 24px;
+    padding: 24px 30px;
+  }
+  .ip-avatar {
+    width: 134px;
+    height: 134px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, var(--gold-bright), #B68A47);
+    flex-shrink: 0;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+  }
+  .ip-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #14332A;
+  }
+  .ip-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .ip-name { font-size: 32px; font-weight: 800; color: #FFFFFF; }
+  .ip-role { font-size: 20px; font-weight: 600; color: var(--gold-bright); }
+  .ip-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ip-pill {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(247, 245, 240, 0.92);
+    font-size: 18px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .ip-pill.gold {
+    background: rgba(232, 196, 131, 0.18);
+    border-color: rgba(232, 196, 131, 0.45);
+    color: #F6DFB3;
+  }
+  .p01-right { display: flex; flex-direction: column; gap: 20px; }
+  .p01-card {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 26px 30px;
+  }
+  .p01-card.accent {
+    border-color: rgba(232, 196, 131, 0.58);
+    background: rgba(232, 196, 131, 0.13);
+  }
+  .p01-card-k { font-size: 19px; font-weight: 700; color: var(--gold-bright); margin-bottom: 8px; }
+  .p01-card-v { font-size: 25px; font-weight: 800; line-height: 1.4; color: #FFFFFF; }
+  .p01-card-s { margin-top: 7px; font-size: 19px; line-height: 1.48; color: rgba(247, 245, 240, 0.78); }
+
+  /* ==================== P02 BIG METRICS ==================== */
+  .audience-strip {
+    display: grid;
+    grid-template-columns: 0.95fr 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .aud-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .aud-box.lead {
+    background: var(--green);
+    color: #F7F5F0;
+    border-color: var(--green);
+  }
+  .aud-k { font-size: 17px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+  .aud-box.lead .aud-k { color: var(--gold-bright); }
+  .aud-v { font-size: 21px; font-weight: 800; color: var(--green); line-height: 1.35; }
+  .aud-box.lead .aud-v { color: #FFFFFF; font-size: 23px; }
+  .aud-s { font-size: 17px; color: var(--ink-muted); margin-top: 4px; line-height: 1.4; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    padding: 28px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 7px;
+    background: var(--green);
+  }
+  .kpi-card.gold::after { background: var(--gold); }
+  .kpi-card.violet::after { background: var(--violet); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+  .kpi-label { font-size: 22px; font-weight: 800; color: var(--green); }
+  .kpi-num {
+    font-size: 74px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 8px 0;
+  }
+  .kpi-num small { font-size: 32px; font-weight: 800; margin-left: 6px; }
+  .kpi-card.gold .kpi-num { color: #9A6E26; }
+  .kpi-card.violet .kpi-num { color: var(--violet); }
+  .kpi-num.combo { font-size: 46px; line-height: 1.18; white-space: nowrap; }
+  .kpi-desc { font-size: 19px; color: var(--ink-muted); line-height: 1.42; }
+
+  .aux-strip {
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 19px;
+    color: var(--ink-muted);
+  }
+  .aux-strip strong { color: var(--green); }
+  .route-mini { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--green); }
+  .route-mini .done { background: var(--green); color: #F7F5F0; padding: 4px 12px; border-radius: 999px; font-size: 17px; }
+  .route-mini .next { background: #FFFFFF; border: 1px solid var(--border); color: var(--ink-muted); padding: 4px 12px; border-radius: 999px; font-size: 17px; }
+
+  /* ==================== P03 BEFORE -> AFTER GROWTH ==================== */
+  .p03-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+  }
+  .growth-card {
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .gc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .gc-role { font-size: 27px; font-weight: 800; color: var(--green); }
+  .ba-row {
+    display: grid;
+    grid-template-columns: 1fr 44px 1.18fr;
+    gap: 10px;
+    align-items: stretch;
+    flex: 1;
+  }
+  .ba-box {
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .ba-box.before {
+    background: #F4F2EC;
+    border: 1px solid rgba(20, 51, 42, 0.08);
+  }
+  .ba-box.after {
+    background: linear-gradient(150deg, #EAF3EE 0%, #F5FAF7 100%);
+    border: 1.5px solid rgba(20, 51, 42, 0.22);
+  }
+  .ba-tag {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .ba-box.before .ba-tag { color: var(--rose-ink); }
+  .ba-box.after .ba-tag { color: var(--green); }
+  .ba-text { font-size: 20px; line-height: 1.5; color: var(--ink-muted); }
+  .ba-box.after .ba-text { color: var(--ink); font-weight: 600; }
+  .ba-box.after .ba-text strong { color: var(--green); font-weight: 800; }
+  .ba-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .gc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    color: var(--ink-muted);
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .gc-foot strong { color: #8A6222; }
+
+  /* ==================== P04 & P05 OBSTACLE 3-COL ==================== */
+  .hurdle-grid {
+    display: grid;
+    grid-template-columns: 1fr 48px 1.08fr 48px 1.06fr;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+  }
+  .h-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .h-col {
+    padding: 34px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  .h-col.prob { border-top: 6px solid var(--rose-ink); }
+  .h-col.meth { border-top: 6px solid var(--gold); background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%); }
+  .h-col.res { border-top: 6px solid var(--green); }
+  .h-title { font-size: 31px; font-weight: 800; color: var(--green); line-height: 1.28; margin-top: 10px; }
+  .h-p { font-size: 22px; line-height: 1.58; color: var(--ink-muted); }
+  .h-p strong { color: var(--ink); }
+  .h-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .h-list li {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-size: 20px;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+  .h-list li strong { color: var(--green); }
+  .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mini-stat {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 20px 20px;
+    border: 1px solid var(--border);
+  }
+  .mini-stat .n { font-size: 52px; font-weight: 900; color: var(--green); line-height: 1.05; }
+  .mini-stat .n.gold { color: #9A6E26; }
+  .mini-stat .l { font-size: 18px; font-weight: 700; color: var(--ink-muted); margin-top: 6px; }
+  .dark-result {
+    background: var(--green);
+    color: #F7F5F0;
+    border-radius: 16px;
+    padding: 22px 24px;
+    font-size: 22px;
+    line-height: 1.52;
+    font-weight: 600;
+  }
+  .dark-result span { color: var(--gold-bright); font-weight: 800; }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    height: 270px;
+    padding: 22px 18px 14px;
+    background: var(--bg);
+    border-radius: 18px;
+  }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar-val { font-size: 22px; font-weight: 900; color: var(--green); margin-bottom: 6px; }
+  .bar-fill { width: 76%; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #1F5544 0%, #14332A 100%); }
+  .bar-fill.gold { background: linear-gradient(180deg, #D0A25B 0%, #B68A47 100%); }
+  .bar-lbl { font-size: 16px; color: var(--ink-muted); font-weight: 700; margin-top: 8px; text-align: center; }
+
+  /* ==================== P06 OBSTACLE 3 ==================== */
+  .p06-grid {
+    display: grid;
+    grid-template-columns: 0.84fr 1.16fr;
+    gap: 26px;
+    flex: 1;
+    min-height: 0;
+  }
+  .p06-stack { display: flex; flex-direction: column; gap: 16px; }
+  .tri-box {
+    padding: 20px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tri-box.b-rose { border-left: 6px solid var(--rose-ink); }
+  .tri-box.b-gold { border-left: 6px solid var(--gold); }
+  .tri-box.b-violet { border-left: 6px solid var(--violet); background: linear-gradient(145deg, #FAF7FE 0%, #FFFFFF 100%); }
+  .tri-h { font-size: 23px; font-weight: 800; color: var(--green); }
+  .tri-p { font-size: 19px; line-height: 1.5; color: var(--ink-muted); }
+  .tri-p strong { color: var(--ink); }
+  .p06-visual { padding: 18px; display: flex; flex-direction: column; }
+  .img-stage {
+    flex: 1;
+    min-height: 0;
+    background: #FFFFFF;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .img-stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+  /* ==================== P07 AI ASSETS ==================== */
+  .p07-top {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 20px;
+  }
+  .sys-card { padding: 16px 18px 18px; display: flex; flex-direction: column; }
+  .sys-title { font-size: 23px; font-weight: 800; color: var(--green); }
+  .sys-img-wrap {
+    flex: 1;
+    min-height: 0;
+    background: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid rgba(20, 51, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin: 10px 0 12px;
+  }
+  .sys-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .sys-desc { font-size: 18px; line-height: 1.46; color: var(--ink-muted); }
+  .sys-desc strong { color: var(--ink); }
+  .packs-banner { padding: 20px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .packs-head { display: flex; justify-content: space-between; align-items: center; }
+  .packs-chips {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .pack-chip {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(232, 196, 131, 0.34);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 17px;
+    color: #F7F5F0;
+    font-weight: 600;
+  }
+  .pack-chip span { color: var(--gold-bright); font-weight: 800; margin-right: 6px; }
+
+  /* ==================== P08 TEAM + OPEN HUB ==================== */
+  .p08-grid {
+    display: grid;
+    grid-template-columns: 0.94fr 1.06fr;
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+  }
+  .team-left { display: flex; flex-direction: column; gap: 16px; }
+  .team-intro {
+    padding: 22px 26px;
+    font-size: 22px;
+    line-height: 1.5;
+    font-weight: 700;
+  }
+  .team-intro span { color: var(--gold-bright); }
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .pillar-card {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pillar-n { font-size: 16px; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .pillar-t { font-size: 23px; font-weight: 800; color: var(--green); margin-bottom: 8px; line-height: 1.28; }
+  .pillar-d { font-size: 18px; line-height: 1.5; color: var(--ink-muted); }
+  .p08-right { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* ==================== P09 ONWARD + VALUES ==================== */
+  .onward-banner {
+    padding: 28px 36px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .onward-top { display: flex; justify-content: space-between; align-items: center; }
+  .onward-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .o-step {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(232, 196, 131, 0.35);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .o-step.now {
+    background: rgba(232, 196, 131, 0.18);
+    border-color: var(--gold-bright);
+  }
+  .o-step .ok { font-size: 16px; font-weight: 800; color: var(--gold-bright); margin-bottom: 4px; }
+  .o-step .ot { font-size: 24px; font-weight: 800; color: #FFFFFF; }
+  .o-step .od { font-size: 17px; color: rgba(247, 245, 240, 0.78); margin-top: 4px; }
+
+  .val-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+  }
+  .v-card {
+    padding: 36px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .v-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--green); }
+  .v-card.c2::after { background: var(--gold); }
+  .v-card.c3::after { background: var(--violet); }
+  .v-num { font-size: 56px; font-weight: 900; color: rgba(20, 51, 42, 0.12); line-height: 1; margin-bottom: 12px; }
+  .v-h { font-size: 32px; font-weight: 800; color: var(--green); line-height: 1.32; margin-bottom: 16px; }
+  .v-p { font-size: 21px; line-height: 1.58; color: var(--ink-muted); }
+
+  /* ==================== P10 CONVERSION CLOSING ==================== */
+  .p10-top {
+    display: grid;
+    grid-template-columns: 1.16fr 0.84fr;
+    gap: 24px;
+    margin-bottom: 22px;
+  }
+  .path-card { padding: 26px 30px; }
+  .path-card.gold-ring { border: 2px solid rgba(182, 138, 71, 0.5); }
+  .path-title { font-size: 28px; font-weight: 800; color: var(--green); margin: 12px 0 14px; }
+  .val4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .val4-item { background: var(--bg); border-radius: 12px; padding: 14px 16px; font-size: 18px; line-height: 1.42; color: var(--ink-muted); }
+  .val4-item strong { display: block; color: var(--green); font-size: 19px; margin-bottom: 3px; }
+  .step2-list { display: flex; flex-direction: column; gap: 12px; }
+  .step2-item { background: var(--bg); border-radius: 12px; padding: 16px 18px; font-size: 19px; line-height: 1.48; color: var(--ink-muted); }
+  .step2-item strong { color: var(--green); }
+
+  .p10-bottom {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.34fr 0.66fr;
+    gap: 24px;
+  }
+  .qr-box { padding: 12px 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .qr-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .links-vote { padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  .lv-links { display: flex; flex-direction: column; gap: 8px; }
+  .lv-item {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 16px;
+  }
+  .lv-item strong { color: var(--gold-bright); display: block; font-size: 17px; }
+  .lv-item span { color: rgba(247, 245, 240, 0.82); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ==================== P01 COVER + IP ==================== -->
+    <section class="slide p01-slide active" data-time="00:00–00:45" data-cue="自然笃定开场：先用一句话自我介绍（钟蔚/乔不不斯、一堂 3 年老同学、8 年 AI 产品负责人、1463→1068 接续），再讲清 1v1 瓶颈与本轮 12 周 6 关核心假设。">
+      <div class="p01-top">
+        <div class="p01-tag">一堂 AI 大航海 · 10 分钟全国路演</div>
+        <div class="p01-num">案主编号 1068 · 钟蔚（乔不不斯）</div>
+      </div>
+
+      <div class="p01-main">
+        <div>
+          <h1 class="p01-h1"><span>OPT</span> 实战：一人公司<br/>AI 落地与假设验证</h1>
+          <p class="p01-one-liner">把一堂商业方法论与 AI 封装成开源工具和 12 周 6 关实战营，帮有专业积累、不想盲目裸辞的职场人，跑通一人公司 0→1 商业闭环。</p>
+
+          <a class="ip-card ip-card-link" data-home-link="p01-ip-card" href="https://qiaoboose.com/" target="_blank" rel="noopener noreferrer" title="访问乔不不斯官网 qiaoboose.com">
+            <div class="ip-avatar">
+              <img src="./assets/00-avatar.png" alt="钟蔚（乔不不斯）头像" />
+            </div>
+            <div>
+              <div class="ip-name-row">
+                <span class="ip-name">钟蔚（乔不不斯）</span>
+                <span class="ip-role">本轮 1068 号案主</span>
+              </div>
+              <div class="ip-pills">
+                <span class="ip-pill">一堂 3 年老同学</span>
+                <span class="ip-pill">8 年 AI 产品负责人</span>
+                <span class="ip-pill">AI Native 一人公司实践者</span>
+                <span class="ip-pill gold">上届 1463 号突破先锋 &amp; 案例开源双 TOP10</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <div class="p01-right">
+          <div class="p01-card">
+            <div class="p01-card-k">01 · 上一轮起点（1463 号 · 0 → 0.5）</div>
+            <div class="p01-card-v">3 个月 1v1 服务 7 位早期共创伙伴</div>
+            <div class="p01-card-s">跑通一堂之外第一条自然获客路径，验证了服务真需求</div>
+          </div>
+          <div class="p01-card">
+            <div class="p01-card-k">02 · 撞上的真实瓶颈</div>
+            <div class="p01-card-v">纯靠 1v1 手把手，时间很快见顶</div>
+            <div class="p01-card-s">帮不了几个人，必须升级成“商业方法论 + 开源 AI 工具”</div>
+          </div>
+          <div class="p01-card accent">
+            <div class="p01-card-k">03 · 本轮核心假设（1068 号）</div>
+            <div class="p01-card-v">12 周 6 关实战营 + 开源工具，批量验证 0→1 闭环</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:18px;"></div>
+    </section>
+
+    <!-- ==================== P02 OUTCOMES & BIG METRICS ==================== -->
+    <section class="slide" data-time="00:45–01:45" data-cue="一上来先亮成果！先说清面向哪两类职场人（-1~0 没方向 / 0~1 没排雷拿不到首单），再干脆报出 6 组超大可量化数字，最后轻量带过 12 周 6 关与目标。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">01 · 成果总览｜面向什么人，1 个月跑出了什么结果</div>
+          <h2 class="slide-title">满 1 个月实盘成绩单：让 64 位职场人从想法模糊走向商业排雷</h2>
+        </div>
+        <div class="head-pill gold">12 周目标：保守 10% / 进取 20% 跑通闭环</div>
+      </div>
+
+      <div class="audience-strip">
+        <div class="aud-box lead">
+          <div class="aud-k">精准服务人群</div>
+          <div class="aud-v">有专业积累、不想盲目裸辞、想探索一人公司的职场人</div>
+        </div>
+        <div class="aud-box">
+          <div class="aud-k">卡点一 · 还没起步（-1 ~ 0）</div>
+          <div class="aud-v">手里有本事，但方向散乱</div>
+          <div class="aud-s">不知道先切哪一门生意，迟迟迈不出第一步</div>
+        </div>
+        <div class="aud-box">
+          <div class="aud-k">卡点二 · 动手没跑通（0 ~ 1）</div>
+          <div class="aud-v">没排商业风险，拿不到首单</div>
+          <div class="aud-s">尝试不少却没接上真实客户，一直跑不出闭环</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">公开观察员群</span><span class="badge badge-green">透明追更池</span></div>
+          <div class="kpi-num">150<small>+ 人</small></div>
+          <div class="kpi-desc">持续围观实盘进展、免费领开源工具与每周排雷案例</div>
+        </div>
+
+        <div class="card kpi-card gold">
+          <div class="kpi-top"><span class="kpi-label">有效实战船员</span><span class="badge badge-gold">12 周 6 关开跑</span></div>
+          <div class="kpi-num">64<small>位</small></div>
+          <div class="kpi-desc">从 0.5 个人 1v1 雏形，正式跑起系统化 6 关实战营</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">第 1 关「找方向」持证</span><span class="badge badge-green">含 4 位标杆</span></div>
+          <div class="kpi-num">34<small>位</small></div>
+          <div class="kpi-desc">动手起步人数 15 → 37 → 50，34 人锁定清晰商业切口</div>
+        </div>
+
+        <div class="card kpi-card violet">
+          <div class="kpi-top"><span class="kpi-label">第 2 关「做预判」持证</span><span class="badge badge-violet">紫罗兰洞察者</span></div>
+          <div class="kpi-num">8<small>位 + 4 在审</small></div>
+          <div class="kpi-desc">算清红海账、工时边界与止损线，避开伤筋动骨大坑</div>
+        </div>
+
+        <div class="card kpi-card gold">
+          <div class="kpi-top"><span class="kpi-label">第 3 关冲锋小分队</span><span class="badge badge-gold">迈进真实市场</span></div>
+          <div class="kpi-num">5<small>人领跑</small></div>
+          <div class="kpi-desc">创客带队率先出发，带着自检资料访谈老客与企业客群</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">AI 开源资产与同路人</span><span class="badge badge-green">复利底座</span></div>
+          <div class="kpi-num combo">5+ Skill · 6 Bot · 7 创客</div>
+          <div class="kpi-desc">开源指南与工具、多角色协同、飞书舰桥及自然加入的 7 位创客</div>
+        </div>
+      </div>
+
+      <div class="aux-strip">
+        <div class="route-mini">
+          <span>12 周 6 关：</span>
+          <span class="done">1 找方向</span>→
+          <span class="done">2 做预判</span>→
+          <span class="done">3 找需求</span>→
+          <span class="next">4 做产品</span>→
+          <span class="next">5 卖产品</span>→
+          <span class="next">6 商业复盘</span>
+        </div>
+        <div><strong>运营机制同步跑通：</strong>周节奏 · 倒计时海报 · 荣誉墙发证 · 飞书分层跟进</div>
+      </div>
+    </section>
+
+    <!-- ==================== P03 BEFORE -> AFTER GROWTH ==================== -->
+    <section class="slide" data-time="01:45–03:15" data-cue="不要念小字表格，让全场 3 秒一眼看见 4 位同学的真实成长！细讲案例 1（砍泛大众进冲锋队）与案例 4（算透止损线砍重团队），快带案例 2 和 3，点题：真工具先保命、再聚焦。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">02 · 真实用户成长｜Before 卡在哪里 → After 走到了哪一步</div>
+          <h2 class="slide-title">数字只是表层：真正珍贵的，是 4 位同学一眼看得见的商业蜕变</h2>
+        </div>
+        <div class="head-pill">4 类典型卡点 · 全部脱敏自真实作业</div>
+      </div>
+
+      <div class="p03-grid">
+        <div class="card growth-card">
+          <div class="gc-head">
+            <div class="gc-role">案例 1｜线下健康管理从业者</div>
+            <span class="badge badge-gold">已进第 3 关冲锋队</span>
+          </div>
+          <div class="ba-row">
+            <div class="ba-box before">
+              <div class="ba-tag">BEFORE · 原来卡在哪</div>
+              <div class="ba-text">凭直觉想做面向泛大众的健康科普与轻服务，差点一头扎进流量获客红海。</div>
+            </div>
+            <div class="ba-arrow">→</div>
+            <div class="ba-box after">
+              <div class="ba-tag">AFTER · 成长到了哪一步</div>
+              <div class="ba-text">算清获客账果断砍掉泛大众，聚焦<strong>「40–52 岁女性创始人状态管理」</strong>，已进冲锋队<strong>分层访谈老客、预约精准企业客群</strong>。</div>
+            </div>
+          </div>
+          <div class="gc-foot"><span>核心取舍：砍宽人群，锁高信任熟人链路</span><strong>已过第 2 关 · 真实市场验真中</strong></div>
+        </div>
+
+        <div class="card growth-card">
+          <div class="gc-head">
+            <div class="gc-role">案例 2｜技术背景 AI 服务者</div>
+            <span class="badge badge-green">第 2 关已过 · 约访老客</span>
+          </div>
+          <div class="ba-row">
+            <div class="ba-box before">
+              <div class="ba-tag">BEFORE · 原来卡在哪</div>
+              <div class="ba-text">技术过硬但边界太虚，什么都能接，既想接定制开发又想拉重团队，差点重交付累垮。</div>
+            </div>
+            <div class="ba-arrow">→</div>
+            <div class="ba-box after">
+              <div class="ba-tag">AFTER · 成长到了哪一步</div>
+              <div class="ba-text">算清每周 10 小时产能上限，果断砍掉 ERP 集成与政府项目，收窄为<strong>中小企业老板 4 周 AI 工作流落地带教</strong>，已约老客验首单。</div>
+            </div>
+          </div>
+          <div class="gc-foot"><span>核心取舍：划清硬边界，体面收口轻工作室</span><strong>避开重交付泥潭</strong></div>
+        </div>
+
+        <div class="card growth-card">
+          <div class="gc-head">
+            <div class="gc-role">案例 3｜品牌与创始人内容顾问</div>
+            <span class="badge badge-green">第 2 关已过 · 回访验新案</span>
+          </div>
+          <div class="ba-row">
+            <div class="ba-box before">
+              <div class="ba-tag">BEFORE · 原来卡在哪</div>
+              <div class="ba-text">担心写稿剪片被 AI 工具迅速拉平，焦虑到一度纠结盲目招人扩张、把服务包做重。</div>
+            </div>
+            <div class="ba-arrow">→</div>
+            <div class="ba-box after">
+              <div class="ba-tag">AFTER · 成长到了哪一步</div>
+              <div class="ba-text">做完 18 个月 AI 替代反测，果断放弃招人，把交付死锁在<strong>当面诊断、差异化定位与按月复盘拍板</strong>，守住轻结构回访老客。</div>
+            </div>
+          </div>
+          <div class="gc-foot"><span>核心取舍：剥离易归零表层活，锁死硬判断</span><strong>反测看清 AI 边界</strong></div>
+        </div>
+
+        <div class="card growth-card">
+          <div class="gc-head">
+            <div class="gc-role">案例 4｜十年一线硬件产品经理</div>
+            <span class="badge badge-gold">第 2 关已过 · 两周小步验真</span>
+          </div>
+          <div class="ba-row">
+            <div class="ba-box before">
+              <div class="ba-tag">BEFORE · 原来卡在哪</div>
+              <div class="ba-text">错把 49.9 元工具包当全盘生意，又幻想硬冲年 500 万重团队，差点重投入踩大坑。</div>
+            </div>
+            <div class="ba-arrow">→</div>
+            <div class="ba-box after">
+              <div class="ba-tag">AFTER · 成长到了哪一步</div>
+              <div class="ba-text">算透止损线果断刹车，剥离 50% 通用模板，聚焦<strong>硬件立项决策与红笔批改</strong>，先用<strong>两周极低成本小步验真</strong>。</div>
+            </div>
+          </div>
+          <div class="gc-foot"><span>核心取舍：先保命止损，再聚焦高价值诊断</span><strong>避开伤筋动骨投入</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P04 HURDLE 1 ==================== -->
+    <section class="slide" data-time="03:15–04:15" data-cue="一页讲透第一道坎：冷启动怎么把泛兴趣变成真动手？严格按“真问题 → 一堂方法论 → 拿到什么结果”三段推演，节奏利落。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">03 · 真实坎坷 ①｜冷启动：从观察员到实战船员</div>
+          <h2 class="slide-title">刚开船观望多、诉求散：怎么把泛兴趣变成真动手？</h2>
+        </div>
+        <div class="head-pill">一个真问题 → 一堂方法论 → 真实结果</div>
+      </div>
+
+      <div class="hurdle-grid">
+        <div class="card h-col prob">
+          <div>
+            <span class="badge badge-rose">真问题</span>
+            <h3 class="h-title">诉求五花八门，<br/>直接灌课没人敢动</h3>
+          </div>
+          <p class="h-p">
+            刚启动招募时，有人还没想好干不干，有人上来就想学获客。如果按老习惯先把 12 周大课闷头录满，<strong>大家根本不知道从哪下手，观望多、行动少</strong>，我们也摸不清真卡点到底在哪。
+          </p>
+          <div style="margin-top:auto; background:var(--rose-soft); color:var(--rose-ink); padding:16px 20px; border-radius:14px; font-size:19px; font-weight:700;">
+            核心风险：闭门造完 12 周大课，却打不中用户最痛的第一道卡点。
+          </div>
+        </div>
+
+        <div class="h-arrow">→</div>
+
+        <div class="card h-col meth">
+          <div>
+            <span class="badge badge-gold">用什么一堂方法解决</span>
+            <h3 class="h-title">《需求洞察》+《关键假设》<br/>+《转化率黑客》</h3>
+          </div>
+          <ul class="h-list">
+            <li><strong>先做轻量诊断钩子：</strong>不先做满 12 周大课，用 AI 几天搭起公开 <strong>3 分钟《商业闭环在线诊断页》</strong>，点开即可免费体检。</li>
+            <li><strong>用数据校准关键假设：</strong>先收集真实诊断数据，看清绝大多数人到底卡在哪一关，再决定首月火力打在哪。</li>
+            <li><strong>透明公开过程与触点：</strong>同步上线航海总览页与实盘宣发，把大脑里的框架变成人人可体验的公开入口。</li>
+          </ul>
+        </div>
+
+        <div class="h-arrow">→</div>
+
+        <div class="card h-col res">
+          <div>
+            <span class="badge badge-green">解决后拿到什么结果</span>
+            <h3 class="h-title">54 份真数据钉死切口，<br/>64 位船员正式开跑</h3>
+          </div>
+          <div class="stat-pair">
+            <div class="mini-stat">
+              <div class="n">&gt;80%</div>
+              <div class="l">卡在找不到清晰方向</div>
+            </div>
+            <div class="mini-stat">
+              <div class="n gold">&gt;90%</div>
+              <div class="l">卡在前两关（方向与预判）</div>
+            </div>
+          </div>
+          <div class="dark-result" style="margin-top:auto;">
+            首月重心立刻钉死在前两关 → 聚拢 <span>150+ 观察员</span>、<span>64 位有效实战船员</span>，公开推进还自然吸引了 <span>7 位同频创客</span>。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P05 HURDLE 2 ==================== -->
+    <section class="slide" data-time="04:15–05:15" data-cue="一页讲透第二道坎：第 1 关找方向怎么帮下班族迈出第一步？自嘲“2 小时 45 分钟带练讲到累垮只多 2 证”，引出《转化率黑客》狠降阻力，亮出 15→37→50→34 证爬坡图。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">04 · 真实坎坷 ②｜第 1 关「找方向」破冰之战</div>
+          <h2 class="slide-title">2 小时 45 分钟带练累垮只增 2 证：怎么帮下班族迈出第一步？</h2>
+        </div>
+        <div class="head-pill">一个真问题 → 一堂方法论 → 真实结果</div>
+      </div>
+
+      <div class="hurdle-grid">
+        <div class="card h-col prob">
+          <div>
+            <span class="badge badge-rose">真问题</span>
+            <h3 class="h-title">做了很全的大课，<br/>大部分人却动不起来</h3>
+          </div>
+          <p class="h-p">
+            刚进第 1 关，我按老习惯做了套很全的大课，结果首周 54 位外部船员<strong>仅 15 人动手、2 人拿证</strong>。我急着拉 25 人开了 <strong>2 小时 45 分钟集中带练</strong>，讲到快虚脱，最后也<strong>只多出 2 张证</strong>。
+          </p>
+          <div style="margin-top:auto; background:var(--rose-soft); color:var(--rose-ink); padding:16px 20px; border-radius:14px; font-size:19px; font-weight:700;">
+            病根真相：下班族每晚只剩半小时碎片时间，看到 3 小时大课本能就会退缩。
+          </div>
+        </div>
+
+        <div class="h-arrow">→</div>
+
+        <div class="card h-col meth">
+          <div>
+            <span class="badge badge-gold">用什么一堂方法解决</span>
+            <h3 class="h-title">《转化率黑客（狠降阻力）》<br/>+《任务拆解》</h3>
+          </div>
+          <ul class="h-list">
+            <li><strong>砍掉长课与大杂烩带练：</strong>把红点挖掘、底牌梳理、三灯排雷拆成碎片时间就能推进一小段的极轻步骤。</li>
+            <li><strong>AI 寻向对话教练：</strong>封装成随时能聊起来的对话 Skill，下班只有 20 分钟也能顺着往前推。</li>
+            <li><strong>拉满推进触点与正反馈：</strong>配合周节奏倒计时海报、荣誉墙与定制《寻向者》发证激励，用飞书工作台分层跟进。</li>
+          </ul>
+        </div>
+
+        <div class="h-arrow">→</div>
+
+        <div class="card h-col res">
+          <div>
+            <span class="badge badge-green">解决后拿到什么结果</span>
+            <h3 class="h-title">动手人数一路爬坡，<br/>34 位同学拿证锁方向</h3>
+          </div>
+          <div class="bar-chart" style="margin-top:auto;">
+            <div class="bar-col">
+              <div class="bar-val">15人</div>
+              <div class="bar-fill" style="height:28%;"></div>
+              <div class="bar-lbl">首周厚大课</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-val">37人</div>
+              <div class="bar-fill" style="height:64%;"></div>
+              <div class="bar-lbl">拆轻对话步</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-val">50人</div>
+              <div class="bar-fill" style="height:88%;"></div>
+              <div class="bar-lbl">持续破冰</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-val" style="color:#9A6E26;">34证</div>
+              <div class="bar-fill gold" style="height:72%;"></div>
+              <div class="bar-lbl">寻向者持证</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P06 HURDLE 3 (CLIMAX) ==================== -->
+    <section class="slide" data-time="05:15–06:30" data-cue="全场最硬核的一道坎！讲清连撞黑盒卡死与长文信息过载两堵墙，用《商业预判》+《人机双三角》+ 挑战版标准 24 小时彻底翻盘，指右边实拍图展示“极简 3 步 + 首屏 30 秒看懂”。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">05 · 真实坎坷 ③｜第 2 关「做预判」连撞两堵墙后的 24 小时翻盘</div>
+          <h2 class="slide-title">从封闭黑盒与几千字长文，改成“极简 3 步 + 首屏 30 秒看懂”</h2>
+        </div>
+        <div class="head-pill violet">挑战版分水岭：从“我用过了”到“别人愿意用”</div>
+      </div>
+
+      <div class="p06-grid">
+        <div class="p06-stack">
+          <div class="card tri-box b-rose">
+            <span class="badge badge-rose" style="width:fit-content;">真问题 · 连撞两堵墙</span>
+            <div class="tri-h">先踩黑盒网页坑，再遭信息过载吐槽</div>
+            <div class="tri-p">
+              ① 搭了“填表一键出长报告”封闭网页：高峰卡死、AI 跑偏插不上话、复杂账算歪；② 改完工具后，认真同学发来两段语音直言：<strong>指南字太多发怵、报告几千字重复看不进去</strong>。
+            </div>
+          </div>
+
+          <div class="card tri-box b-gold">
+            <span class="badge badge-gold" style="width:fit-content;">一堂方法论 · 《商业预判》+《人机双三角》</span>
+            <div class="tri-h">当晚推倒重来 + 24 小时两刀硬改造</div>
+            <div class="tri-p">
+              <strong>做预判不是填表算命。</strong>当晚推倒黑盒改 3 档无口令对话 Skill（脚本锁算账与门禁）；24 小时内把指南砍成<strong>极简 3 步</strong>，内置自动弹出<strong>浏览器一页纸分层战报</strong>（首屏 30 秒看总判定、2 个致命风险和 14 天第一步，细节折叠）。
+            </div>
+          </div>
+
+          <div class="card tri-box b-violet">
+            <span class="badge badge-violet" style="width:fit-content;">解决后拿到什么结果</span>
+            <div class="tri-h">8 位拿紫罗兰证（4 在审）+ 5 人冲锋队见真客</div>
+            <div class="tri-p">
+              口碑立刻反转，多位同学真靠排雷砍掉高危方向；创客刘苏顺势带领 <strong>5 人领跑冲锋小分队</strong>（4 位已持二关证）带着 AI 转出的访谈提纲，率先走进真实市场见真客户。
+            </div>
+          </div>
+        </div>
+
+        <div class="card p06-visual">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 6px;">
+            <strong style="font-size:21px; color:var(--green);">24 小时硬改造实景：极简 3 步指南 × 原生网页分层战报</strong>
+            <span class="badge badge-green">把“一眼看懂”做成工具原生能力</span>
+          </div>
+          <div class="img-stage">
+            <img src="./assets/05-guide-vs-report.png" alt="极简指南与分层战报对比" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P07 AI ACCUMULATION ==================== -->
+    <section class="slide" data-time="06:30–07:30" data-cue="承接前面 24 小时改完所有工具：揭秘 AI 到底沉淀了什么！依次指读三套每天都在运转的 AI 底层系统实景，再用底部条快速对齐一堂十大官方 AI 任务包。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">06 · AI 沉淀了什么｜从临时用 AI 到每天运转的底层系统</div>
+          <h2 class="slide-title">不靠通宵硬扛：3 套 AI 底层系统 + 对照一堂十大官方任务包沉淀</h2>
+        </div>
+        <div class="head-pill">人盯商业判断 · AI 扛并行生产</div>
+      </div>
+
+      <div class="p07-top">
+        <div class="card sys-card">
+          <div class="sys-title">系统一｜Orca 6 个独立 Bot 协同</div>
+          <div class="sys-img-wrap">
+            <img src="./assets/06-ai-orca-bots.png" alt="Orca多角色协同实景" />
+          </div>
+          <div class="sys-desc">人只盯<strong>商业判断、体验拍板、真人交流</strong>；写网页、改 Skill、核表、出海报发证拆给 6 个隔离 Bot 并行跑。</div>
+        </div>
+
+        <div class="card sys-card">
+          <div class="sys-title">系统二｜直连飞书运营工作台「舰桥」</div>
+          <div class="sys-img-wrap">
+            <img src="./assets/07-ai-feishu-bridge.png" alt="飞书运营工作台舰桥实景" />
+          </div>
+          <div class="sys-desc">把 <strong>64 位船员</strong>通关进度与卡点一屏拉平，谁负责、谁已触达、下一步做什么一目了然，告别人工翻聊天记录。</div>
+        </div>
+
+        <div class="card sys-card">
+          <div class="sys-title">系统三｜内容一鱼多吃 + 双标准 Skill</div>
+          <div class="sys-img-wrap">
+            <img src="./assets/08-ai-content-skill.png" alt="内容一鱼多吃与双标准Skill实景" />
+          </div>
+          <div class="sys-desc">用人机双三角锁住审美与真相，一手实盘拆给公众号、观察员群与朋友圈复用，案主与宣传组<strong>同一把尺子</strong>发声。</div>
+        </div>
+      </div>
+
+      <div class="card-dark packs-banner">
+        <div class="packs-head">
+          <div style="font-size:21px; font-weight:800; color:#FFFFFF;">对照一堂 01–10 十大官方 AI 任务包：全部落成可复用开源资产</div>
+          <div style="font-size:18px; color:var(--gold-bright); font-weight:700;">5+ 套开源 Skill · 公开知识库 · 运营工作台 · 公开体验入口</div>
+        </div>
+        <div class="packs-chips">
+          <div class="pack-chip"><span>01</span>场景梳理（6 关地图）</div>
+          <div class="pack-chip"><span>02</span>搓 Partner（对话教练）</div>
+          <div class="pack-chip"><span>03</span>封装 5+ 开源 Skill</div>
+          <div class="pack-chip"><span>04</span>双三角验收清单</div>
+          <div class="pack-chip"><span>05</span>公开知识库 + 3 步指南</div>
+          <div class="pack-chip"><span>06</span>Agent 助理流水线</div>
+          <div class="pack-chip"><span>07</span>6 个独立 Bot 分身</div>
+          <div class="pack-chip"><span>08</span>VibeCoding 公开网页</div>
+          <div class="pack-chip"><span>09</span>飞书舰桥工作台</div>
+          <div class="pack-chip"><span>10</span>qiaoboose.com 阵地</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P08 TEAM ACCUMULATION ==================== -->
+    <section class="slide" data-time="07:30–08:20" data-cue="讲清团队沉淀：这 7 位创客不是硬招来的，是公开透明推进中同频走过来的；讲透四根协作支柱如何保证投入波动时主线依然稳稳往前跑，并亮出右侧公开阵地实拍。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">07 · 团队沉淀了什么｜从一个人单打独斗到 8 人轻盈异步协同</div>
+          <h2 class="slide-title">不是硬招来的，是公开推进中自然同频走过来的 7 位一堂创客</h2>
+        </div>
+        <div class="head-pill">透明机制托底 · 投入波动也不掉链</div>
+      </div>
+
+      <div class="p08-grid">
+        <div class="team-left">
+          <div class="card-dark team-intro">
+            全过程透明公开，自然吸引了 <span>7 位认同方向的一堂同学</span>作为创客加入——我们把“靠默契碰运气”，沉淀成一套 <span>4 根支柱</span> 的轻盈异步协作体系：
+          </div>
+
+          <div class="pillar-grid">
+            <div class="card pillar-card">
+              <div>
+                <div class="pillar-n">PILLAR 01</div>
+                <div class="pillar-t">五组清晰分工</div>
+                <div class="pillar-d">按<strong>教学、运营、数据、宣传、AI</strong>五组各守边界，创客刘苏牵头带冲锋队，不互相踩脚。</div>
+              </div>
+            </div>
+
+            <div class="card pillar-card">
+              <div>
+                <div class="pillar-n">PILLAR 02</div>
+                <div class="pillar-t">周会看真数据拍板</div>
+                <div class="pillar-d">每次周会只看真实卡点数据与关键假设，发现阻力立刻当场拍板迭代，不陷入情绪空耗。</div>
+              </div>
+            </div>
+
+            <div class="card pillar-card">
+              <div>
+                <div class="pillar-n">PILLAR 03</div>
+                <div class="pillar-t">知识库 + 舰桥异步接力</div>
+                <div class="pillar-d">规则与进展全部回写飞书总表与知识库，成员投入有波动时，主线交接依然稳稳往前跑。</div>
+              </div>
+            </div>
+
+            <div class="card pillar-card">
+              <div>
+                <div class="pillar-n">PILLAR 04</div>
+                <div class="pillar-t">宣传双标准 Skill 对齐</div>
+                <div class="pillar-d">观察员群素材与朋友圈素材沉淀成统一 Skill，让案主与宣传组用同一把尺子对外发声。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p08-right">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:21px; color:var(--green);">对外公开沉淀阵地实拍（诊断页 · 首次大航海知识库 · 荣誉墙）</strong>
+            <span class="badge badge-green">点开即查</span>
+          </div>
+          <div class="img-stage">
+            <img src="./assets/09-public-hub-showcase.png" alt="公开入口实拍汇总" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P09 ONWARD + VALUES ==================== -->
+    <section class="slide" data-time="08:20–09:10" data-cue="拉高格局与温度！上半句预告接下来 2 个月最硬核的后半程实盘，下半句放慢语速，字字诚恳亮出我们真正在践行的 3 条价值观主张，打动同路人。">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">08 · 继续往前走与价值观主张</div>
+          <h2 class="slide-title">12 周才走完第一个月：后半程继续透明实盘，守住 3 条底线</h2>
+        </div>
+        <div class="head-pill gold">不画暴富大饼 · 用真进展吸引同路人</div>
+      </div>
+
+      <div class="card-dark onward-banner">
+        <div class="onward-top">
+          <div style="font-size:24px; font-weight:800; color:#FFFFFF;">接下来 2 个月最硬核后半程：5 人冲锋队已经出发，全过程继续透明开源</div>
+          <span style="font-size:18px; color:var(--gold-bright); font-weight:700;">第 3 → 第 6 关 · 真实市场验真与首单闭环</span>
+        </div>
+        <div class="onward-steps">
+          <div class="o-step now">
+            <div class="ok">第 3 关 · 正在冲锋</div>
+            <div class="ot">真客户访谈验真</div>
+            <div class="od">带着自检清单走出屏幕见真客</div>
+          </div>
+          <div class="o-step">
+            <div class="ok">第 4 关 · 即将启动</div>
+            <div class="ot">做出最小产品</div>
+            <div class="od">能介绍、能报价、能交付的最小方案</div>
+          </div>
+          <div class="o-step">
+            <div class="ok">第 5 关 · 硬核检验</div>
+            <div class="ot">真实报价拿首单</div>
+            <div class="od">争取第一笔陌生人真实订单闭环</div>
+          </div>
+          <div class="o-step">
+            <div class="ok">第 6 关 · 系统沉淀</div>
+            <div class="ot">商业复盘升级</div>
+            <div class="od">沉淀可持续运转的一人商业系统</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="val-cards">
+        <div class="card v-card">
+          <div>
+            <div class="v-num">01</div>
+            <div class="v-h">不鼓吹盲目裸辞，<br/>用科学验证换真实自由</div>
+            <div class="v-p">先排雷、先验真、小步跑通闭环。把冲动赌一把变成算清账再出手，让普通职场人也能走得稳。</div>
+          </div>
+        </div>
+
+        <div class="card v-card c2">
+          <div>
+            <div class="v-num">02</div>
+            <div class="v-h">商业方法论定骨架，<br/>AI 放大个人能力边界</div>
+            <div class="v-p">人盯商业判断、AI 扛并行执行，把“一眼看懂”做成工具原生能力，坚决拒绝用 AI 批量造废话。</div>
+          </div>
+        </div>
+
+        <div class="card v-card c3">
+          <div>
+            <div class="v-num">03</div>
+            <div class="v-h">全过程透明开源，<br/>把真实踩坑变成路标</div>
+            <div class="v-p">不藏着掖着、不画暴富大饼。踩过的坑公开成工具和文档，真正同频的伙伴自然会走在一起。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P10 CONVERSION CLOSING ==================== -->
+    <section class="slide" data-time="09:10–10:00" data-cue="真诚松弛的转化率黑客式收口：先给零阻力高价值的观察员群（备注「围观」拿 4 项当下价值），再给想 3–6 个月跑通 0→1 的同学 3 分钟诊断 + 发上船卡备注「预约二期」，微笑感谢并为 1068 号拉票！">
+      <div class="slide-head" style="margin-bottom:20px; padding-bottom:14px;">
+        <div>
+          <div class="kicker">09 · 留给同路人的两个轻邀请（高价值 · 零压力）</div>
+          <h2 class="slide-title">按你现在的节奏加入我们：先拿开源价值，再决定何时上船</h2>
+        </div>
+        <div class="head-pill">微信：qiaoboose01 · 全程公开透明</div>
+      </div>
+
+      <div class="p10-top">
+        <div class="card path-card">
+          <span class="badge badge-green">路径 1 · 零阻力高动力｜扫码加微信 qiaoboose01 备注「围观」</span>
+          <div class="path-title">直接进观察员群，立刻拿走 4 项当下硬价值</div>
+          <div class="val4-grid">
+            <div class="val4-item"><strong>1. 追更后 2 个月拿首单实盘</strong>亲眼看 64 位同路人约真客、报价与交付复盘</div>
+            <div class="val4-item"><strong>2. 第一时间免费领 6 关武器库</strong>前两关开源 Skill 与 3–6 关新模板群内直领</div>
+            <div class="val4-item"><strong>3. 每周脱敏排雷案例 + 直播</strong>看不同行业真实 Before/After 方案拆解</div>
+            <div class="val4-item"><strong>4. 低压力浸润同频实干圈</strong>不盲目裸辞，先看懂门道攒足判断力再下场</div>
+          </div>
+        </div>
+
+        <div class="card path-card gold-ring">
+          <span class="badge badge-gold">路径 2 · 精准筛种子｜3 分钟诊断 + 备注「预约二期」</span>
+          <div class="path-title">打算 3–6 个月跑通 0→1，极简两步</div>
+          <div class="step2-list">
+            <div class="step2-item"><strong>第 1 步：</strong>免费体验 <strong>qiaoboose.com/business-loop-diagnosis/</strong>，3 分钟测清你当下卡在哪一关，自动生成专属<strong>「上船卡」</strong>。</div>
+            <div class="step2-item"><strong>第 2 步：</strong>加微信 <strong>qiaoboose01</strong>（备注<strong>「预约二期」</strong>）发我上船卡——我顺手先帮你看一眼最关键卡点，并为你<strong>预留第二期优先名额</strong>。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p10-bottom">
+        <div class="card qr-box">
+          <img src="./assets/10-wechat-card-qiaoboose01.png" alt="微信联系卡 qiaoboose01" />
+        </div>
+        <div class="card-dark links-vote">
+          <div>
+            <a class="lv-head-link" data-home-link="p10-public-entry" href="https://qiaoboose.com/" target="_blank" rel="noopener noreferrer" title="访问乔不不斯官网 qiaoboose.com">公开直达入口</a>
+            <div class="lv-links">
+              <a class="lv-item" href="https://qiaoboose.com/business-loop-diagnosis/" target="_blank" rel="noopener noreferrer"><strong>3 分钟商业闭环诊断（生成上船卡）</strong><span>qiaoboose.com/business-loop-diagnosis/</span></a>
+              <a class="lv-item" href="https://qiaoboose.com/opc/team-wall/" target="_blank" rel="noopener noreferrer"><strong>船员进展荣誉墙与专题大厅</strong><span>qiaoboose.com/opc/team-wall/</span></a>
+              <a class="lv-item" href="https://feishu.cn/wiki/FmfXwweNlieYJKkoReIc8OVhntg" target="_blank" rel="noopener noreferrer"><strong>第一次大航海开源知识库（总览）</strong><span>feishu.cn/wiki/FmfXwweNlieYJKkoReIc8OVhntg</span></a>
+            </div>
+          </div>
+          <a class="lv-foot-link" data-home-link="p10-signature" href="https://qiaoboose.com/" target="_blank" rel="noopener noreferrer" title="返回乔不不斯官网 qiaoboose.com">
+            我是 1068 号钟蔚 · 欢迎扫码来群里围观，也欢迎为 1068 号投上一票～
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SPEAKER CUE BAR ==================== -->
+    <div id="cue-bar" role="region" aria-label="口播要点提词条">
+      <div class="cue-top">
+        <span id="cue-label">口播要点提词条</span>
+        <span>按 N 键隐藏</span>
+      </div>
+      <div class="cue-body" id="cue-text"></div>
+    </div>
+
+    <!-- ==================== PERSISTENT HUD ==================== -->
+    <div id="hud">
+      <div class="hud-left">1068 号 · OPT 实战：一人公司 AI 落地与假设验证</div>
+      <div class="hud-right">
+        <button class="hud-chip btn" id="toggle-cue" type="button">N 提词条</button>
+        <div class="hud-chip" id="hud-time">00:00–00:45</div>
+        <div class="hud-chip" id="hud-page">P01 / 10</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Viewport-level clickable navigation controls -->
+  <button class="nav-arrow" id="nav-prev" type="button" aria-label="上一页">‹</button>
+  <button class="nav-arrow" id="nav-next" type="button" aria-label="下一页">›</button>
+  <div id="ext-bar" role="toolbar" aria-label="路演翻页控制条">
+    <button type="button" id="ext-prev">← 上一页</button>
+    <span id="ext-meta">P01 / 10 · 00:00–00:45</span>
+    <button type="button" id="ext-next">下一页 →</button>
+    <button type="button" id="ext-cue">N 提词条</button>
+    <span class="ext-sep" aria-hidden="true"></span>
+    <a class="ext-home" id="ext-home" data-home-link="ext-bar" href="https://qiaoboose.com/" target="_blank" rel="noopener noreferrer">返回官网 qiaoboose.com →</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const viewport = document.getElementById('viewport');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const stage = document.getElementById('stage');
+    const hudTime = document.getElementById('hud-time');
+    const hudPage = document.getElementById('hud-page');
+    const cueBar = document.getElementById('cue-bar');
+    const cueLabel = document.getElementById('cue-label');
+    const cueText = document.getElementById('cue-text');
+    const toggleCueBtn = document.getElementById('toggle-cue');
+    const navPrev = document.getElementById('nav-prev');
+    const navNext = document.getElementById('nav-next');
+    const extPrev = document.getElementById('ext-prev');
+    const extNext = document.getElementById('ext-next');
+    const extCue = document.getElementById('ext-cue');
+    const extMeta = document.getElementById('ext-meta');
+
+    let current = 0;
+    let cueOpen = false;
+
+    function fitStage() {
+      const rect = viewport.getBoundingClientRect();
+      const vw = rect.width || window.innerWidth || 1920;
+      const vh = rect.height || window.innerHeight || 1080;
+      const scale = Math.min(vw / 1920, vh / 1080);
+      stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    }
+
+    function render(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      const active = slides[current];
+      const num = String(current + 1).padStart(2, '0');
+      const time = active.getAttribute('data-time') || '';
+      const cue = active.getAttribute('data-cue') || '';
+      hudPage.textContent = 'P' + num + ' / ' + slides.length;
+      hudTime.textContent = time;
+      extMeta.textContent = 'P' + num + ' / ' + slides.length + ' · ' + time;
+      cueLabel.textContent = 'P' + num + ' 口播要点提词（' + time + '）';
+      cueText.textContent = cue;
+      stage.classList.toggle('slide-p01-active', current === 0);
+      navPrev.disabled = current === 0;
+      navNext.disabled = current === slides.length - 1;
+    }
+
+    function toggleCue() {
+      cueOpen = !cueOpen;
+      cueBar.classList.toggle('visible', cueOpen);
+      toggleCueBtn.classList.toggle('on', cueOpen);
+      extCue.classList.toggle('on', cueOpen);
+    }
+
+    toggleCueBtn.addEventListener('click', toggleCue);
+    extCue.addEventListener('click', toggleCue);
+    navPrev.addEventListener('click', function () { render(current - 1); });
+    navNext.addEventListener('click', function () { render(current + 1); });
+    extPrev.addEventListener('click', function () { render(current - 1); });
+    extNext.addEventListener('click', function () { render(current + 1); });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        render(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        render(current - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        render(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        render(slides.length - 1);
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        toggleCue();
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const startSlide = parseInt(params.get('slide') || '1', 10);
+    if (!isNaN(startSlide) && startSlide >= 1 && startSlide <= slides.length) {
+      current = startSlide - 1;
+    }
+    if (params.get('cue') === '1') {
+      cueOpen = true;
+      cueBar.classList.add('visible');
+      toggleCueBtn.classList.add('on');
+      extCue.classList.add('on');
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(fitStage).observe(viewport);
+    }
+    window.addEventListener('resize', fitStage);
+    document.addEventListener('fullscreenchange', fitStage);
+    fitStage();
+    render(current);
+    window.__goSlide = function (n) { render(n - 1); fitStage(); };
+  })();
+</script>
+</body>
+</html>
