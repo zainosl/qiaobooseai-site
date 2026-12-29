@@ -838,9 +838,9 @@ class TestW02Homework(unittest.TestCase):
     def test_07_skill_downloads_hot_swap_and_path_traversal(self):
         # All 3 final sealed Skill zips return HTTP 200 with exact expected SHA-256
         expected_sha = {
-            "1": (106628, "a8bd66385abcc3d15e960280bb4524de2c0e453a15218b959b4389043cb55f90"),
-            "2": (155499, "4a95c92a0b05aed3de60ea4a364fa4ad2ec69026f847c78a3a2afbdf246f1245"),
-            "3": (155493, "e43e15908dd8341176d5da2158b4369af96042b7aeb010f0e8258d8c680530ad"),
+            "1": (106848, "f4ddb83db9fec8bb311271a9a067f6b95609308cd7fefc1788e22a0903c47f9d"),
+            "2": (154646, "4222169f72f328dd7803be80e936f0c4cc87cdf0459bdf0cc020e2e30abea2d0"),
+            "3": (154461, "140453c6342e2972de34b8cd0c93f58f4ecdd3605e70ef119dcff10109e035d4"),
         }
         for st_num, (exp_len, exp_hash) in expected_sha.items():
             st, hdrs, raw = _http_req(self.base_url, "GET", "/opc/api/w02/skill?stage=" + st_num)
