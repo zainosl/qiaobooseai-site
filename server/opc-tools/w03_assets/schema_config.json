@@ -1,0 +1,53 @@
+{
+  "app_token": "QgYdb1dN4ae7kIsq4RvcZ0I9np7",
+  "master_table_id": "tblvPBcPTZXR0ulX",
+  "detail_table_id": "tblwBzAXTBKPnT80",
+  "detail_table_name": "第3关找需求作业提交明细表",
+  "detail_default_view_id": "vewLrGmRbL",
+  "detail_review_view_id": "vewqXxErnZ",
+  "detail_review_view_name": "待老师审阅·终稿队列",
+  "detail_fields": {
+    "提交ID": "fld6wbk6gn",
+    "微信名（群昵称）": "fldJS0NvGG",
+    "船员编号/记录ID": "fld68fqgQI",
+    "提交节点": "fldwKLDx6n",
+    "提交时间": "fldEDtOZrR",
+    "提交版次": "fld3VJdoT3",
+    "是否最新版本": "fldXnP1HX4",
+    "完整报告md": "fldPw2JDbR",
+    "完整报告正文": "fldlFAUVuj",
+    "用户模型图": "fldPZ6qXky",
+    "一句话/4要素总结": "fldenEE1Ln",
+    "调研档位": "fldwa1SnKM",
+    "是否已发大群": "fld2Jz0vBM",
+    "审核状态": "fldwmImqbk",
+    "老师审阅备注": "fld7XCfIlC"
+  },
+  "master_fields": {
+    "W03-1 用户模型": "fldrVWIfp8",
+    "W03-2 渠道与访谈计划": "fldMDim71s",
+    "W03-3 需求推演终稿": "fldfQhUEep",
+    "W03-最新提交时间": "flduf4qM3d",
+    "W03-调研档位": "fldPJLeenp",
+    "W03-1-完整报告md": "fldlPbQojo",
+    "W03-1-用户模型图": "fldh0SgRyN",
+    "W03-1-一句话": "fldMKyKicP",
+    "W03-2-渠道访谈计划md": "fldkcmIhWN",
+    "W03-2-一句话": "fldXxPzpPY",
+    "W03-3-需求推演终稿md": "flduFTXNp5",
+    "W03-3-4要素总结": "fld30hgsYe"
+  },
+  "protected_master_field_ids": [
+    "fldMVDxRV2",
+    "fldPuIdShn",
+    "fldV0pRioA",
+    "fldahRzpHu",
+    "fldgE56icI"
+  ],
+  "protected_master_field_names": [
+    "W01 找方向",
+    "W02 做预判",
+    "W02-额外加次",
+    "W03 找需求"
+  ]
+}

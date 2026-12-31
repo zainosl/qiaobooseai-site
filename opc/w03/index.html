@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>第 3 关《找需求》· 作业提交与自动解锁｜OPC 0～1 孵化实战营</title>
+  <style>
+    :root {
+      --bg-page: #F7F6F2;
+      --bg-card: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F4F2EC;
+      --bg-subtle: #F2F0E9;
+      --bg-soft-green: #EDF5F1;
+      --bg-soft-amber: #FFF8EB;
+      --ink: #1A1E1B;
+      --ink-primary: #1A1E1B;
+      --ink-secondary: #525853;
+      --ink-muted: #767C76;
+      --ink-tertiary: #828882;
+      --brand: #0F4C3A;
+      --brand-hover: #0B3A2C;
+      --brand-mid: #1B6B52;
+      --brand-border: rgba(15, 76, 58, 0.16);
+      --amber: #D97706;
+      --amber-deep: #B45309;
+      --amber-border: rgba(217, 119, 6, 0.28);
+      --danger: #B91C1C;
+      --line: #E5E2D9;
+      --border-hairline: #E5E2D9;
+      --border-strong: #D5D0C3;
+      --shadow-card: 0 2px 10px rgba(24, 34, 28, 0.04), 0 1px 2px rgba(24, 34, 28, 0.03);
+      --shadow-elevated: 0 12px 32px rgba(15, 42, 32, 0.09), 0 2px 6px rgba(15, 42, 32, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      max-width: 100%;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    img, .lightbox-img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* ===================== 页面主容器 ===================== */
+    .page-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 34px 20px 0;
+    }
+
+    /* ===================== 顶部 Hero + 身份条 ===================== */
+    .hero-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 20px;
+    }
+
+    .hero-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--brand);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.14);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      max-width: 640px;
+      line-height: 1.7;
+    }
+
+    .sailor-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 8px 14px 8px 16px;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+      margin-top: 6px;
+      max-width: 100%;
+    }
+
+    .sailor-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .sailor-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      flex-shrink: 0;
+    }
+
+    .sailor-dot.unbound {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    .sailor-divider {
+      color: var(--border-strong);
+    }
+
+    .sailor-progress {
+      font-weight: 600;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-pill-action {
+      background: var(--bg-soft-green);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-action:hover {
+      background: var(--brand);
+      color: #FFFFFF;
+    }
+
+    /* ===================== 顶部免解锁直下卡（Skill 1） ===================== */
+    .starter-free-card {
+      background: linear-gradient(135deg, #0F4C3A 0%, #155E49 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(15, 76, 58, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .starter-free-left {
+      flex: 1 1 360px;
+      min-width: 0;
+    }
+
+    .starter-free-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FEF3C7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .starter-free-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .starter-free-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.6;
+    }
+
+    .starter-free-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-free-skill1 {
+      background: #FFFFFF;
+      color: var(--brand);
+      border: none;
+      border-radius: 11px;
+      padding: 13px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      transition: all 0.16s ease;
+    }
+
+    .btn-free-skill1:hover {
+      background: #F4FAF7;
+      transform: translateY(-1px);
+    }
+
+    .starter-free-meta {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* ===================== 3 步引导条 ===================== */
+    .workflow-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .workflow-step-card {
+      background: #FAF9F5;
+      border: 1px solid #ECE8DD;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .workflow-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .workflow-step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+      line-height: 1.4;
+    }
+
+    .workflow-step-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .tools-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .tools-groups {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tools-group-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-soft-green);
+      color: var(--brand);
+      border: 1px solid rgba(15, 76, 58, 0.14);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .tools-group-tag.intl {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    /* ===================== 内联船员身份认领卡（未绑定时可见，不遮挡顶部 Skill 1） ===================== */
+    .bind-inline-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bind-inline-card[hidden] {
+      display: none !important;
+    }
+
+    .bind-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .bind-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .bind-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .bind-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .bind-field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .bind-input,
+    .bind-select {
+      width: 100%;
+      font-size: 14.5px;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .bind-input:focus,
+    .bind-select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12);
+    }
+
+    .btn-bind-submit {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-bind-submit:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
+
+    .btn-bind-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .bind-foot {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .bind-code-toggle {
+      background: none;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 2px 4px;
+    }
+
+    .bind-code-toggle:hover {
+      color: var(--brand);
+    }
+
+    .bind-code-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-hairline);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bind-code-row[hidden] {
+      display: none !important;
+    }
+
+    .bind-err {
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    /* ===================== 三节点阶梯卡片（Ladder Grid） ===================== */
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-kicker-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .ladder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .ladder-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--border-strong);
+      font-size: 16px;
+      font-weight: 700;
+      transition: color 0.25s ease;
+    }
+
+    .ladder-arrow.lit {
+      color: var(--brand);
+    }
+
+    .stage-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 17px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.22s ease;
+      cursor: pointer;
+      user-select: none;
+      min-width: 0;
+    }
+
+    .stage-card:hover:not(.is-locked) {
+      border-color: rgba(15, 76, 58, 0.35);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .stage-card.is-active {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.10), var(--shadow-elevated);
+    }
+
+    .stage-card.is-active::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: var(--bg-card);
+      border-right: 1.5px solid var(--brand);
+      border-bottom: 1.5px solid var(--brand);
+    }
+
+    .stage-card.is-newly-unlocked {
+      border-color: var(--brand-mid);
+      background: linear-gradient(180deg, #F3FAF6 0%, #FFFFFF 55%);
+    }
+
+    .stage-card.is-locked {
+      background: rgba(255, 255, 255, 0.58);
+      border-style: dashed;
+      border-color: #DCD8CE;
+      box-shadow: none;
+      opacity: 0.82;
+    }
+
+    .stage-card.is-locked:hover {
+      opacity: 0.95;
+      border-color: #C7C1B4;
+    }
+
+    .stage-card.shake {
+      animation: gentleShake 0.36s ease;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+      75% { transform: translateX(-2px); }
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .stage-card.is-active .stage-num,
+    .stage-card.is-newly-unlocked .stage-num {
+      color: var(--brand);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pill.unlocked {
+      background: var(--bg-soft-green);
+      color: var(--brand);
+      border: 1px solid rgba(15, 76, 58, 0.16);
+    }
+
+    .status-pill.fresh {
+      background: var(--bg-soft-amber);
+      color: var(--amber-deep);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-pill.submitted {
+      background: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .status-pill.locked {
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .stage-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .stage-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .stage-card.is-locked .stage-name {
+      color: #5C615C;
+    }
+
+    .stage-lock-banner {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.48;
+    }
+
+    .stage-quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stage-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-card-asset {
+      background: var(--bg-soft-green);
+      color: var(--brand);
+      border: 1px solid rgba(15, 76, 58, 0.2);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .btn-card-asset:hover {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+
+    .btn-card-asset.secondary {
+      background: #FAF9F5;
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-card-asset.secondary:hover {
+      background: var(--bg-soft-amber);
+      border-color: var(--amber);
+      color: var(--amber-deep);
+    }
+
+    .stage-inline-tip {
+      font-size: 11.5px;
+      color: var(--amber-deep);
+      background: var(--bg-soft-amber);
+      border: 1px solid var(--amber-border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      line-height: 1.45;
+    }
+
+    /* ===================== 提交成功庆祝卡 ===================== */
+    .celebration-card {
+      background: linear-gradient(135deg, #EDF5F1 0%, #FFFFFF 60%);
+      border: 1.5px solid rgba(15, 76, 58, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-elevated);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .celebration-card[hidden] {
+      display: none !important;
+    }
+
+    .celebration-card.is-final {
+      background: linear-gradient(135deg, #FFF8EB 0%, #FFFFFF 60%);
+      border-color: rgba(217, 119, 6, 0.42);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .celeb-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .celeb-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brand);
+      line-height: 1.35;
+    }
+
+    .celebration-card.is-final .celeb-title {
+      color: #92400E;
+    }
+
+    .celeb-body {
+      font-size: 14.5px;
+      color: var(--ink-primary);
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .celeb-subnote {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+
+    .celeb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-celeb-primary {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: 1px solid var(--brand);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-celeb-primary:hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-celeb-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-celeb-amber:hover {
+      background: var(--amber-deep);
+    }
+
+    .btn-celeb-secondary {
+      background: #FFFFFF;
+      color: var(--brand);
+      border: 1.5px solid rgba(15, 76, 58, 0.28);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-celeb-secondary:hover {
+      background: var(--bg-soft-green);
+    }
+
+    .celeb-receipt {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 9px 12px;
+      line-height: 1.55;
+    }
+
+    /* ===================== 提交主卡片 ===================== */
+    .submit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .submit-card-head {
+      padding: 20px 26px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: linear-gradient(180deg, #FCFBF8 0%, #FFFFFF 100%);
+    }
+
+    .submit-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .submit-head-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft-green);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .submit-head-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .step-guide-banner {
+      background: #FAF9F5;
+      border: 1px solid #EAE5D8;
+      border-left: 3.5px solid var(--brand);
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .submit-card-body {
+      padding: 22px 26px 26px;
+    }
+
+    .form-block {
+      margin-bottom: 20px;
+    }
+
+    .form-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .form-block-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .req-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .opt-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    /* 双 Tab 切换（上传 .md / 直接粘贴 Markdown 全文） */
+    .md-mode-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .md-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .md-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .md-upload-zone {
+      border: 1.5px dashed #CFC9BA;
+      border-radius: var(--radius-md);
+      background: #FCFBF8;
+      padding: 22px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .md-upload-zone:hover,
+    .md-upload-zone.dragover {
+      border-color: var(--brand);
+      background: var(--bg-soft-green);
+    }
+
+    .md-upload-zone.has-file {
+      border-style: solid;
+      border-color: rgba(15, 76, 58, 0.35);
+      background: var(--bg-soft-green);
+      text-align: left;
+      padding: 14px 16px;
+    }
+
+    .md-upload-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+
+    .md-upload-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .md-file-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .md-file-meta {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      word-break: break-all;
+    }
+
+    .md-file-size {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-left: 6px;
+    }
+
+    .btn-ghost-sm {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost-sm:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .md-paste-wrap[hidden],
+    .md-upload-wrap[hidden] {
+      display: none !important;
+    }
+
+    .md-paste-textarea {
+      width: 100%;
+      min-height: 180px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      outline: none;
+      resize: vertical;
+    }
+
+    .md-paste-textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.1);
+    }
+
+    .field-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* 一句话 / 4要素文本框 */
+    .summary-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      padding: 12px 14px 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .summary-box:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.1);
+    }
+
+    .summary-textarea {
+      width: 100%;
+      min-height: 118px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink-primary);
+      background: transparent;
+    }
+
+    .summary-textarea::placeholder {
+      color: #9DA29C;
+      font-size: 13.5px;
+    }
+
+    .summary-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px solid #F1EFE8;
+      flex-wrap: wrap;
+    }
+
+    .check-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .check-pill.ok {
+      background: var(--bg-soft-green);
+      color: var(--brand);
+      border-color: rgba(15, 76, 58, 0.2);
+      font-weight: 600;
+    }
+
+    .char-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .char-count-num {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .char-count-num.good {
+      color: var(--brand);
+    }
+
+    .char-count-num.warn {
+      color: var(--amber-deep);
+    }
+
+    /* 节点 1 可选用户模型图 */
+    .image-empty-zone {
+      border: 1.5px dashed #D3CEC0;
+      border-radius: var(--radius-md);
+      background: #FCFBF8;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+
+    .image-empty-zone:hover,
+    .image-empty-zone.dragover {
+      border-color: var(--brand);
+      background: var(--bg-soft-green);
+    }
+
+    .btn-img-choose {
+      background: var(--bg-soft-green);
+      color: var(--brand);
+      border: 1.5px solid rgba(15, 76, 58, 0.28);
+      border-radius: 9px;
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-img-choose:hover {
+      background: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .image-preview-wrap {
+      display: none;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+    }
+
+    .image-preview-wrap.visible {
+      display: block;
+    }
+
+    .image-preview-img {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      background: #FAF9F5;
+      cursor: zoom-in;
+    }
+
+    .image-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    /* 节点 3 调研档位 4 选 1 卡片组 */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tier-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: #FCFBF8;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tier-card:hover {
+      border-color: rgba(15, 76, 58, 0.35);
+      background: #FFFFFF;
+    }
+
+    .tier-card.selected {
+      border-color: var(--brand);
+      background: var(--bg-soft-green);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.1);
+    }
+
+    .tier-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--brand);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .tier-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .tier-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* 大群打卡勾选框 */
+    .group-check-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #FAF9F5;
+      border: 1px solid #EAE6DC;
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+
+    .group-check-box input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .group-gentle-tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--amber-deep);
+      background: var(--bg-soft-amber);
+      border: 1px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
+
+    .group-gentle-tip[hidden] {
+      display: none !important;
+    }
+
+    .form-error-msg {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-error-msg.visible {
+      display: block;
+    }
+
+    .btn-submit-main {
+      width: 100%;
+      background: var(--brand);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(15, 76, 58, 0.22);
+      transition: all 0.18s ease;
+    }
+
+    .btn-submit-main:hover:not(:disabled) {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit-main:disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .submit-sync-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    /* ===================== 历史提交存档区 ===================== */
+    .history-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .history-count-pill {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--bg-soft-green);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      background: #FAF9F6;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-hairline);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: #FCFBF8;
+      overflow: hidden;
+    }
+
+    .history-item-top {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .history-stage-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--brand);
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .history-version-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--amber-deep);
+      background: var(--bg-soft-amber);
+      border: 1px solid var(--amber-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .history-tier-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--bg-soft-green);
+      border: 1px solid var(--brand-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .history-review-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .history-time {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-detail {
+      display: none;
+      padding: 14px 16px 16px;
+      border-top: 1px dashed var(--border-hairline);
+      background: #FFFFFF;
+    }
+
+    .history-item.expanded .history-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .history-detail-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-summary-block {
+      background: var(--bg-page);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .history-report-block {
+      margin: 0;
+      background: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 13px 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 340px;
+      overflow: auto;
+    }
+
+    .history-thumb-wrap {
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #FAF9F5;
+      max-width: 360px;
+      cursor: zoom-in;
+    }
+
+    .history-thumb-img {
+      display: block;
+      width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+    }
+
+    /* ===================== 弹窗 & 下载后 3 步直通卡 ===================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(18, 26, 22, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .modal-dialog.wide {
+      max-width: 880px;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .modal-close {
+      background: var(--bg-subtle);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #E2DED2;
+      color: var(--ink-primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .md-preview-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      background: var(--bg-page);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .dl-warn-banner {
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      border-left: 4px solid #DC2626;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #991B1B;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .dl-zip-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: #FFFFFF;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .dl-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dl-step-card {
+      background: #FAF9F5;
+      border: 1px solid #EAE6DC;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+
+    .dl-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dl-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .dl-step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .dl-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .dl-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(15, 76, 58, 0.28);
+      color: var(--brand);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .dl-tool-btn:hover {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+
+    .dl-tool-note {
+      font-size: 12px;
+      color: #92400E;
+      background: var(--bg-soft-amber);
+      border: 1px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      line-height: 1.5;
+    }
+
+    .dl-step-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .dl-prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 76, 58, 0.22);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .dl-prompt-code {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--brand);
+      user-select: all;
+    }
+
+    .dl-copy-btn {
+      background: var(--brand);
+      color: #FFFFFF;
+      border: 1px solid var(--brand);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dl-copy-btn:hover {
+      background: var(--brand-hover);
+    }
+
+    .dl-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ===================== Toast ===================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 300;
+      background: #1B2822;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===================== 响应式适配（1440px / 768px / 375px 零横向溢出） ===================== */
+    @media (max-width: 860px) {
+      .hero-header {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .hero-title {
+        font-size: 23px;
+      }
+
+      .sailor-pill {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-top: 0;
+      }
+
+      .sailor-info {
+        font-size: 12.5px;
+        white-space: normal;
+        flex-wrap: wrap;
+      }
+
+      .workflow-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .bind-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .ladder-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .ladder-arrow {
+        transform: rotate(90deg);
+        height: 16px;
+      }
+
+      .stage-card.is-active::after {
+        display: none;
+      }
+
+      .tier-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .page-shell {
+        padding: 18px 14px 0;
+      }
+
+      .starter-free-card {
+        padding: 16px;
+      }
+
+      .starter-free-right {
+        width: 100%;
+        align-items: stretch;
+      }
+
+      .btn-free-skill1 {
+        width: 100%;
+        font-size: 13.5px;
+        padding: 12px 14px;
+      }
+
+      .submit-card-head,
+      .submit-card-body,
+      .history-section,
+      .celebration-card,
+      .bind-inline-card,
+      .workflow-strip {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .dl-tool-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .submit-head-title {
+        font-size: 18.5px;
+      }
+
+      .btn-submit-main {
+        font-size: 14.5px;
+        padding: 14px 16px;
+      }
+
+      .celeb-actions {
+        flex-direction: column;
+      }
+
+      .btn-celeb-primary,
+      .btn-celeb-amber,
+      .btn-celeb-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page-shell">
+    <!-- ===================== 顶部 Hero + 船员身份条 ===================== -->
+    <header class="hero-header">
+      <div class="hero-left">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>OPC 0～1 孵化实战营 · 第 3 关《找需求》</span>
+        </div>
+        <h1 class="hero-title">第 3 关《找需求》· 作业提交与自动解锁</h1>
+        <p class="hero-subtitle">
+          先免解锁下载 Skill 1 画清用户模型，按顺序提交 3 个节点作业，自动解锁 Skill 2、Skill 3 与《第 3 关通关模板》；终稿由老师逐份人工审阅后亲自颁发第 3 关【探需者】证书。
+        </p>
+      </div>
+
+      <div class="sailor-pill" id="sailorPill">
+        <div class="sailor-info">
+          <span class="sailor-dot unbound" id="sailorDot" aria-hidden="true"></span>
+          <span id="sailorNameText">尚未认领船员身份</span>
+          <span class="sailor-divider" id="sailorDiv" hidden>|</span>
+          <span class="sailor-progress" id="sailorProgressText" hidden>已解锁 1/3 · 已交 0/3</span>
+        </div>
+        <button type="button" class="btn-pill-action" id="btnFocusBind">选择微信昵称</button>
+      </div>
+    </header>
+
+    <!-- ===================== 首屏顶部免解锁直下区（Skill 1） ===================== -->
+    <section class="starter-free-card" aria-label="第 3 关起步工具包">
+      <div class="starter-free-left">
+        <div class="starter-free-badge">✨ 免解锁直接下载 · 起步工具包</div>
+        <h2 class="starter-free-title">第 3 关起步工具包：Skill 1（画清用户模型与更新假设）</h2>
+        <p class="starter-free-desc">
+          不用解压，直接拖进常用 AI（豆包工作台云电脑 / 腾讯 WorkBuddy / Antigravity / Claude Code / Codex / Cursor），输入你的第 2 关 1～3 份 .md 报告即可运行。
+        </p>
+      </div>
+      <div class="starter-free-right">
+        <button type="button" class="btn-free-skill1" id="btnTopDownloadSkill1">
+          <span>📥</span>
+          <span>直接下载 Skill 1（画清用户模型与更新假设 .zip）</span>
+        </button>
+        <div class="starter-free-meta" id="topSkill1Meta">找需求_Skill1_画清用户模型与更新假设.zip · 免登录直下</div>
+      </div>
+    </section>
+
+    <!-- ===================== 极简 3 步引导条 ===================== -->
+    <section class="workflow-strip" aria-label="第 3 关通关路径">
+      <div class="workflow-steps">
+        <div class="workflow-step-card">
+          <span class="workflow-step-num">1</span>
+          <div>
+            <div class="workflow-step-title">免解锁下 Skill 1，交小作业 1</div>
+            <div class="workflow-step-desc">画出用户模型并先发微信大群，回本页提交立即自动解锁 Skill 2</div>
+          </div>
+        </div>
+        <div class="workflow-step-card">
+          <span class="workflow-step-num">2</span>
+          <div>
+            <div class="workflow-step-title">出完访谈计划就交（不用等聊完）</div>
+            <div class="workflow-step-desc">交小作业 2 一次解锁 Skill 3 + 《第 3 关通关模板》（可下载或一键复制）</div>
+          </div>
+        </div>
+        <div class="workflow-step-card">
+          <span class="workflow-step-num">3</span>
+          <div>
+            <div class="workflow-step-title">交需求推演终稿，老师人工颁证</div>
+            <div class="workflow-step-desc">按需访谈拿到真实反馈后交终稿，老师逐份人工审阅后亲自颁证</div>
+          </div>
+        </div>
+      </div>
+      <div class="tools-bar">
+        <div class="tools-groups">
+          <span class="tools-group-tag">国内推荐：豆包工作台云电脑 / 腾讯 WorkBuddy</span>
+          <span class="tools-group-tag intl">进阶工具：Antigravity / Claude Code / Codex / Cursor</span>
+        </div>
+        <span>支持任意节点随时重新提交覆盖最新版，历史版次全量留痕</span>
+      </div>
+    </section>
+
+    <!-- ===================== 内联船员身份认领卡（未绑定时展示） ===================== -->
+    <section class="bind-inline-card" id="bindInlineCard" hidden aria-label="绑定船员身份">
+      <div class="bind-head">
+        <div>
+          <h2 class="bind-title">先选一次你的微信群昵称，即可交作业并保存解锁进度</h2>
+          <p class="bind-desc">
+            名单实时同步自《船员总表》，无需口令；如果你已在第 2 关绑定过当前浏览器会自动识别。换设备重选同一昵称，已解锁的 Skill 2/3 与历史存档全部保留。
+          </p>
+        </div>
+      </div>
+
+      <div class="bind-controls">
+        <div>
+          <label class="bind-field-label" for="bindSearchInput">搜索微信群昵称</label>
+          <input type="text" class="bind-input" id="bindSearchInput" placeholder="输入关键词快速筛选…" autocomplete="off" />
+        </div>
+        <div>
+          <label class="bind-field-label" for="bindNameSelect">选择你的船员记录</label>
+          <select class="bind-select" id="bindNameSelect">
+            <option value="">正在加载船员名单…</option>
+          </select>
+        </div>
+        <button type="button" class="btn-bind-submit" id="btnBindConfirm">就是我，确认身份 →</button>
+      </div>
+
+      <div class="bind-code-row" id="bindCodeRow" hidden>
+        <input type="text" class="bind-input" id="bindCodeInput" placeholder="输入班班提供的 8 位绑定码" style="max-width: 260px;" autocomplete="off" />
+        <button type="button" class="btn-bind-submit" id="btnBindCodeConfirm">用绑定码认领</button>
+      </div>
+
+      <div class="bind-err" id="bindErr" role="alert"></div>
+
+      <div class="bind-foot">
+        <span>提示：上面的 Skill 1 起步包可随时免绑定直接下载，提交作业与解锁 Skill 2/3 时需要确认昵称。</span>
+        <button type="button" class="bind-code-toggle" id="btnToggleBindCode">我有班班给的绑定码</button>
+      </div>
+    </section>
+
+    <!-- ===================== 三节点阶梯卡片（Ladder Grid） ===================== -->
+    <section aria-label="第 3 关三节点阶梯解锁总览">
+      <div class="section-kicker">
+        <div class="section-kicker-title">📍 第 3 关三节点阶梯进度（点击已解锁卡片切换提交表单）</div>
+        <div class="section-kicker-note" id="ladderSummaryNote">默认开放节点 1 · 顺序提交自动解锁下一份资料</div>
+      </div>
+      <div class="ladder-grid" id="ladderGrid"></div>
+    </section>
+
+    <!-- ===================== 提交成功庆祝卡 ===================== -->
+    <section class="celebration-card" id="celebrationCard" hidden aria-live="polite"></section>
+
+    <!-- ===================== 当前节点作业提交表单 ===================== -->
+    <section class="submit-card" id="submitCard" aria-label="提交第 3 关节点作业">
+      <div class="submit-card-head">
+        <div class="submit-head-top">
+          <span class="submit-head-badge" id="formNodeBadge">节点 1 · W03-1</span>
+          <span class="section-kicker-note" id="formVersionNote">首次提交</span>
+        </div>
+        <h2 class="submit-head-title" id="formNodeTitle">W03-1｜画清用户模型</h2>
+        <div class="step-guide-banner" id="formStepGuide">
+          ① 跑完 Skill 1 拿到用户模型图与 .md 报告 → ② 先把「用户模型图 + 一句话」发微信大群 → ③ 回到本页提交，立刻自动解锁 Skill 2
+        </div>
+      </div>
+
+      <div class="submit-card-body">
+        <!-- 1. 完整报告 .md（双 Tab：上传文件 / 直接粘贴全文） -->
+        <div class="form-block">
+          <div class="form-block-head">
+            <div class="form-block-title">
+              <span id="mdFieldLabel">1. 用户模型报告（.md）</span>
+              <span class="req-tag">必填</span>
+            </div>
+            <div class="md-mode-tabs" role="tablist" aria-label="报告提交方式">
+              <button type="button" class="md-tab-btn active" id="tabMdUpload" role="tab" aria-selected="true">上传 .md 文件</button>
+              <button type="button" class="md-tab-btn" id="tabMdPaste" role="tab" aria-selected="false">或直接粘贴 .md 文本</button>
+            </div>
+          </div>
+
+          <div class="md-upload-wrap" id="mdUploadWrap">
+            <input type="file" id="mdFileInput" accept=".md,.markdown,text/markdown,text/plain" hidden />
+            <div class="md-upload-zone" id="mdDropZone" tabindex="0" role="button" aria-label="点击或拖拽上传 Markdown 报告">
+              <div id="mdDropEmpty">
+                <div class="md-upload-title">📄 点击选择或拖拽 .md 报告文件到这里</div>
+                <div class="md-upload-sub">支持 .md / .markdown（上限 5MB）· 手机端不方便找文件可点右上角「或直接粘贴 .md 文本」</div>
+              </div>
+              <div id="mdDropFilled" hidden>
+                <div class="md-file-bar">
+                  <div>
+                    <span class="md-file-meta" id="mdFileName"></span>
+                    <span class="md-file-size" id="mdFileSize"></span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn-ghost-sm" id="btnPreviewSelectedMd">预览正文</button>
+                    <button type="button" class="btn-ghost-sm" id="btnChangeMd">更换文件</button>
+                    <button type="button" class="btn-ghost-sm" id="btnClearMd">清除</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-paste-wrap" id="mdPasteWrap" hidden>
+            <textarea
+              class="md-paste-textarea"
+              id="mdPasteTextarea"
+              placeholder="直接粘贴完整的 Markdown 报告全文（后端会自动封装为标准 .md 附件同步至飞书明细表与船员总表）…"
+            ></textarea>
+            <div class="field-sub-bar">
+              <span id="mdPasteMinHint">至少 100 字（上限 5MB）</span>
+              <span>已粘贴 <strong id="mdPasteCount">0</strong> 字</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 一句话 / 4 要素总结 -->
+        <div class="form-block">
+          <div class="form-block-head">
+            <div class="form-block-title">
+              <span id="summaryFieldLabel">2. 小作业 1 一句话总结</span>
+              <span class="req-tag">必填</span>
+            </div>
+            <span class="section-kicker-note" id="summaryHintNote">建议 120–240 字</span>
+          </div>
+          <div class="summary-box">
+            <textarea
+              class="summary-textarea"
+              id="summaryTextarea"
+              placeholder="把你发在微信大群的一句话总结粘贴到这里…"
+            ></textarea>
+            <div class="summary-footer">
+              <div class="check-badges" id="node3CheckBadges" hidden>
+                <span class="check-pill" id="chk1">① 需求假设验证</span>
+                <span class="check-pill" id="chk2">② 核心风险解除</span>
+                <span class="check-pill" id="chk3">③ 瞄准场景与用户</span>
+                <span class="check-pill" id="chk4">④ 本次调研档位</span>
+              </div>
+              <div class="char-meter">
+                <span>可见字数：<span class="char-count-num" id="summaryCharNum">0</span></span>
+                <span id="summaryMinLabel">（至少 30 字）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3A. 节点 1 专属：用户模型高清图（可选） -->
+        <div class="form-block" id="node1ImageBlock">
+          <div class="form-block-head">
+            <div class="form-block-title">
+              <span>3. 用户模型高清图（PNG / JPG / WebP）</span>
+              <span class="opt-tag">可选</span>
+            </div>
+            <span class="section-kicker-note" id="node1ImageNote">支持点击选择、拖拽或 Ctrl+V / Cmd+V 粘贴（上限 20MB）</span>
+          </div>
+          <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <div class="image-empty-zone" id="imgDropZone" tabindex="0">
+            <button type="button" class="btn-img-choose" id="btnChooseImg">🖼️ 选择用户模型图文件</button>
+            <div class="md-upload-sub">也可拖拽图片到这里，或直接按 Ctrl+V / Cmd+V 粘贴剪贴板截图（不传也可直接提交）</div>
+          </div>
+          <div class="image-preview-wrap" id="imgPreviewWrap">
+            <img class="image-preview-img" id="imgPreviewEl" alt="用户模型图预览" />
+            <div class="image-preview-bar">
+              <span id="imgPreviewMeta"></span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-ghost-sm" id="btnReplaceImg">更换图片</button>
+                <button type="button" class="btn-ghost-sm" id="btnClearImg">移除图片</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. 节点 3 专属：本次需求调研档位（必填 4 选 1） -->
+        <div class="form-block" id="node3TierBlock" hidden>
+          <div class="form-block-head">
+            <div class="form-block-title">
+              <span>3. 本次需求调研做到什么档位</span>
+              <span class="req-tag">必填 · 4 选 1</span>
+            </div>
+            <span class="section-kicker-note">同步写入明细表与《船员总表》W03-调研档位</span>
+          </div>
+          <div class="tier-grid" id="tierGrid" role="radiogroup" aria-label="本次需求调研档位"></div>
+        </div>
+
+        <!-- 4. 大群打卡确认（可选） -->
+        <div class="form-block">
+          <label class="group-check-box" for="groupCheckInput">
+            <input type="checkbox" id="groupCheckInput" />
+            <span id="groupCheckLabel">我已先将用户模型图和一句话发到实战营微信大群</span>
+          </label>
+          <div class="group-gentle-tip" id="groupGentleTip">
+            💡 温馨提示：建议先发实战营微信大群打卡，再回来交作业留档（未勾选也可正常提交）。
+          </div>
+        </div>
+
+        <!-- 错误提示与主提交按钮 -->
+        <div class="form-error-msg" id="formErrorMsg" role="alert"></div>
+
+        <button type="button" class="btn-submit-main" id="btnSubmitNode">
+          <span class="spinner" id="btnSubmitSpinner" hidden aria-hidden="true"></span>
+          <span id="btnSubmitText">提交 W03-1 并解锁 Skill 2 →</span>
+        </button>
+        <div class="submit-sync-note" id="submitSyncNote">
+          提交后自动同步至《第3关找需求作业提交明细表》与《船员总表》细粒度进度列，不改动主通关状态。
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 底部：已提交作业历史与资料回看区 ===================== -->
+    <section class="history-section" aria-label="我的第 3 关提交存档">
+      <div class="history-head">
+        <div class="history-title">
+          <span>📚 我的第 3 关作业存档与已解锁资料</span>
+          <span class="history-count-pill" id="historyCountPill">已提交 0/3 节点</span>
+        </div>
+        <button type="button" class="btn-ghost-sm" id="btnRefreshHistory">刷新同步</button>
+      </div>
+      <div id="historyContainer">
+        <div class="history-empty">绑定微信群昵称并提交节点作业后，这里会自动展示每个节点的最新版本、迭代版次、报告原文与附图回看。</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== 通用模态弹窗（3 步直通卡 / 模板预览 / 图片大图） ===================== -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">提示</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== Toast ===================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const API_BASE = '/opc/api/w03';
+      const DOUBAO_WORKBENCH_URL = 'https://www.doubao.com/download/desktop';
+      const WORKBUDDY_OFFICIAL_URL = 'https://www.workbuddy.cn/';
+      const START_SKILL_PROMPT = '学习这个技能';
+      const MAX_MD_BYTES = 5 * 1024 * 1024;
+      const MAX_IMG_BYTES = 20 * 1024 * 1024;
+
+      const DEFAULT_SURVEY_TIERS = [
+        { value: '拿到预付费', label: '拿到预付费', desc: '已有用户为最小方案或试水服务付款' },
+        { value: '锁定共创', label: '锁定共创', desc: '已有核心用户约好时间或发来资料一起试跑' },
+        { value: '继续深入沟通推进试水', label: '继续深入沟通推进试水', desc: '已筛清人群与真卡点，正推进试跑或收款' },
+        { value: '及时止损换向', label: '及时止损换向', desc: '凭一手真实反馈确认原方向不划算，果断换切口或换向' },
+      ];
+
+      const DEFAULT_STAGES = {
+        1: {
+          num: 1,
+          code: 'W03-1',
+          card_title: 'W03-1｜画清用户模型',
+          title: '画清用户模型与更新假设',
+          subtitle: '把第 2 关 1～3 份 .md 报告交给 Skill 1，拆清用户 5 层心智与纯需求假设',
+          step_guide: '① 跑完 Skill 1 拿到用户模型图与 .md 报告 → ② 先把「用户模型图 + 一句话」发微信大群 → ③ 回到本页提交，立刻自动解锁 Skill 2',
+          unlock_hint: '',
+          min_summary_chars: 30,
+          min_md_chars: 100,
+          report_label: '用户模型报告（.md）',
+          summary_label: '小作业 1 一句话总结',
+          summary_hint: '建议 120–240 字，写清核心目标用户分层、关键需求假设与下一步验证重点',
+          group_check_label: '我已先将用户模型图和一句话发到实战营微信大群',
+        },
+        2: {
+          num: 2,
+          code: 'W03-2',
+          card_title: 'W03-2｜渠道与访谈计划',
+          title: '找种子用户渠道与访谈计划',
+          subtitle: '出完计划即可交作业，不用等聊完第 1 场',
+          step_guide: '① 跑完 Skill 2 出完渠道与访谈框架就能交（不用等聊完第 1 场！）→ ② 先发大群一句话写清先从哪 1–2 个渠道约谁 → ③ 回到本页提交，一次自动解锁 Skill 3 + 第 3 关通关模板',
+          unlock_hint: '提交节点 1（W03-1 用户模型）后立即自动解锁',
+          min_summary_chars: 20,
+          min_md_chars: 100,
+          report_label: '《渠道与访谈计划 .md》',
+          summary_label: '小作业 2 一句话',
+          summary_hint: '写清先从哪 1–2 个渠道约谁，以及今天迈出的第一步动作',
+          group_check_label: '我已先将这句话发到实战营微信大群',
+        },
+        3: {
+          num: 3,
+          code: 'W03-3',
+          card_title: 'W03-3｜需求推演终稿',
+          title: '用户需求推演报告终稿',
+          subtitle: '按需访谈拿到真实反馈后交终稿，老师人工审阅后亲自颁证',
+          step_guide: '① 不卡死聊多少场，拿到清晰真实反馈后，手填通关模板或把多份访谈报告 + 通关模板发任意 AI 起草并自己审定 → ② 先把第五步 4 要素完整总结话发微信大群 → ③ 回到本页提交最终大作业，等待老师人工审阅发证',
+          unlock_hint: '提交节点 2（W03-2 渠道与访谈计划）后一次解锁 Skill 3 + 通关模板',
+          min_summary_chars: 50,
+          min_md_chars: 150,
+          report_label: '《用户需求推演报告 .md》',
+          summary_label: '第五步 4 要素完整总结话',
+          summary_hint: '建议 150–260 字，包含需求假设验证、核心风险解除、瞄准场景与用户、本次调研档位',
+          group_check_label: '我已先将 4 要素完整总结话发到实战营微信大群',
+        },
+      };
+
+      const ASSET_ZIP_NAMES = {
+        skill1: '找需求_Skill1_画清用户模型与更新假设.zip',
+        skill2: '找需求_Skill2_找种子用户与访谈计划.zip',
+        skill3: '找需求_Skill3_单场访谈分析报告与迭代.zip',
+        template: '第3关通关模板_用户自主分析与需求推演.md',
+      };
+
+      const state = {
+        bound: false,
+        name: '',
+        allNames: [],
+        stages: DEFAULT_STAGES,
+        surveyTiers: DEFAULT_SURVEY_TIERS,
+        unlockedMax: 1,
+        nodes: { 1: null, 2: null, 3: null },
+        historyNodes: { 1: null, 2: null, 3: null },
+        timeline: [],
+        activeNode: 1,
+        newlyUnlockedNode: null,
+        mdMode: 'upload', // 'upload' | 'paste'
+        selectedMdFile: null,
+        selectedMdTextPreview: '',
+        selectedImgFile: null,
+        selectedImgDataUrl: '',
+        selectedTier: '',
+        submitting: false,
+        templateTextCache: '',
+        templateFilename: ASSET_ZIP_NAMES.template,
+      };
+
+      // ===================== DOM References =====================
+      const $ = (id) => document.getElementById(id);
+      const sailorDot = $('sailorDot');
+      const sailorNameText = $('sailorNameText');
+      const sailorDiv = $('sailorDiv');
+      const sailorProgressText = $('sailorProgressText');
+      const btnFocusBind = $('btnFocusBind');
+      const btnTopDownloadSkill1 = $('btnTopDownloadSkill1');
+      const topSkill1Meta = $('topSkill1Meta');
+
+      const bindInlineCard = $('bindInlineCard');
+      const bindSearchInput = $('bindSearchInput');
+      const bindNameSelect = $('bindNameSelect');
+      const btnBindConfirm = $('btnBindConfirm');
+      const btnToggleBindCode = $('btnToggleBindCode');
+      const bindCodeRow = $('bindCodeRow');
+      const bindCodeInput = $('bindCodeInput');
+      const btnBindCodeConfirm = $('btnBindCodeConfirm');
+      const bindErr = $('bindErr');
+
+      const ladderGrid = $('ladderGrid');
+      const ladderSummaryNote = $('ladderSummaryNote');
+      const celebrationCard = $('celebrationCard');
+
+      const formNodeBadge = $('formNodeBadge');
+      const formVersionNote = $('formVersionNote');
+      const formNodeTitle = $('formNodeTitle');
+      const formStepGuide = $('formStepGuide');
+      const mdFieldLabel = $('mdFieldLabel');
+      const tabMdUpload = $('tabMdUpload');
+      const tabMdPaste = $('tabMdPaste');
+      const mdUploadWrap = $('mdUploadWrap');
+      const mdPasteWrap = $('mdPasteWrap');
+      const mdFileInput = $('mdFileInput');
+      const mdDropZone = $('mdDropZone');
+      const mdDropEmpty = $('mdDropEmpty');
+      const mdDropFilled = $('mdDropFilled');
+      const mdFileName = $('mdFileName');
+      const mdFileSize = $('mdFileSize');
+      const btnPreviewSelectedMd = $('btnPreviewSelectedMd');
+      const btnChangeMd = $('btnChangeMd');
+      const btnClearMd = $('btnClearMd');
+      const mdPasteTextarea = $('mdPasteTextarea');
+      const mdPasteMinHint = $('mdPasteMinHint');
+      const mdPasteCount = $('mdPasteCount');
+
+      const summaryFieldLabel = $('summaryFieldLabel');
+      const summaryHintNote = $('summaryHintNote');
+      const summaryTextarea = $('summaryTextarea');
+      const node3CheckBadges = $('node3CheckBadges');
+      const summaryCharNum = $('summaryCharNum');
+      const summaryMinLabel = $('summaryMinLabel');
+
+      const node1ImageBlock = $('node1ImageBlock');
+      const node1ImageNote = $('node1ImageNote');
+      const imgFileInput = $('imgFileInput');
+      const imgDropZone = $('imgDropZone');
+      const btnChooseImg = $('btnChooseImg');
+      const imgPreviewWrap = $('imgPreviewWrap');
+      const imgPreviewEl = $('imgPreviewEl');
+      const imgPreviewMeta = $('imgPreviewMeta');
+      const btnReplaceImg = $('btnReplaceImg');
+      const btnClearImg = $('btnClearImg');
+
+      const node3TierBlock = $('node3TierBlock');
+      const tierGrid = $('tierGrid');
+
+      const groupCheckInput = $('groupCheckInput');
+      const groupCheckLabel = $('groupCheckLabel');
+      const groupGentleTip = $('groupGentleTip');
+      const formErrorMsg = $('formErrorMsg');
+      const btnSubmitNode = $('btnSubmitNode');
+      const btnSubmitSpinner = $('btnSubmitSpinner');
+      const btnSubmitText = $('btnSubmitText');
+
+      const historyCountPill = $('historyCountPill');
+      const historyContainer = $('historyContainer');
+      const btnRefreshHistory = $('btnRefreshHistory');
+
+      const modalBackdrop = $('modalBackdrop');
+      const modalDialog = $('modalDialog');
+      const modalTitle = $('modalTitle');
+      const modalBody = $('modalBody');
+      const modalCloseBtn = $('modalCloseBtn');
+      const toastEl = $('toast');
+
+      let toastTimer = null;
+
+      // ===================== Utilities =====================
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function visibleLen(str) {
+        return String(str || '').replace(/[`*_>#\s]+/g, '').length;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes < 0) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function showToast(msg, duration) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration || 3200);
+      }
+
+      function showFormError(msg) {
+        if (!msg) {
+          formErrorMsg.textContent = '';
+          formErrorMsg.classList.remove('visible');
+          return;
+        }
+        formErrorMsg.textContent = msg;
+        formErrorMsg.classList.add('visible');
+      }
+
+      function openModal(title, html, wide) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalDialog.classList.toggle('wide', Boolean(wide));
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      function copyToClipboard(text, successMsg, btnEl) {
+        const finish = () => {
+          showToast(successMsg || '✓ 已复制到剪贴板');
+          if (btnEl) {
+            const orig = btnEl.dataset.origText || btnEl.textContent;
+            btnEl.dataset.origText = orig;
+            btnEl.textContent = '✓ 已复制';
+            setTimeout(() => { btnEl.textContent = orig; }, 1800);
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+        } else {
+          fallbackCopy(text, finish);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        if (ok) {
+          onSuccess();
+        } else {
+          showToast('当前浏览器不支持自动复制，请点「在线预览模板」手动全选复制');
+        }
+      }
+
+      function apiFetch(path, options) {
+        return fetch(API_BASE + path, Object.assign({ credentials: 'same-origin' }, options || {}));
+      }
+
+      // ===================== Zip 3-Step Onboarding Modal (Aligned with W02) =====================
+      function openZipGuideModal(assetKey) {
+        const zipName = ASSET_ZIP_NAMES[assetKey] || (assetKey + '.zip');
+        const extraTip = assetKey === 'skill1'
+          ? '<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#EDF5F1;border:1px solid rgba(15,76,58,0.16);font-size:12.5px;color:#1F4437;line-height:1.55;">💡 准备好第 2 关产出的 1～3 份 .md 报告一起发给 AI，即可直接画出第 3 关用户模型与需求假设。</div>'
+          : (assetKey === 'skill2'
+            ? '<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#EDF5F1;border:1px solid rgba(15,76,58,0.16);font-size:12.5px;color:#1F4437;line-height:1.55;">💡 把 Skill 1 报告 + 你的个人渠道底牌发给 AI，出完渠道与访谈计划就能先回来交节点 2（不用等聊完第 1 场！）。</div>'
+            : '<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#EDF5F1;border:1px solid rgba(15,76,58,0.16);font-size:12.5px;color:#1F4437;line-height:1.55;">💡 每聊完 1 场种子用户访谈，就把录音转写稿交给 Skill 3 复盘沉淀，最后配合《第 3 关通关模板》完成终稿。</div>');
+
+        openModal('下载后 3 步直接开跑', `
+          <div class="dl-warn-banner" id="dlWarnBanner">
+            ⚠️ 已开始下载 <code class="dl-zip-code">${escapeHtml(zipName)}</code> — 千万不要双击解压！直接把整个压缩包拖给 AI
+          </div>
+          <div class="dl-steps-list">
+            <div class="dl-step-card">
+              <div class="dl-step-head">
+                <span class="dl-step-badge">第 1 步</span>
+                <span class="dl-step-title">打开支持技能包的 AI 工具</span>
+              </div>
+              <div class="dl-tool-grid">
+                <a class="dl-tool-btn" id="dlBtnDoubao" href="${DOUBAO_WORKBENCH_URL}" target="_blank" rel="noopener noreferrer">🖥️ 豆包工作台云电脑 ↗</a>
+                <a class="dl-tool-btn" id="dlBtnWorkbuddy" href="${WORKBUDDY_OFFICIAL_URL}" target="_blank" rel="noopener noreferrer">🤖 腾讯 WorkBuddy ↗</a>
+              </div>
+              <div class="dl-tool-note">⚠️ 别用普通手机/网页版豆包，不支持拖技能压缩包</div>
+            </div>
+            <div class="dl-step-card">
+              <div class="dl-step-head">
+                <span class="dl-step-badge">第 2 &amp; 3 步</span>
+                <span class="dl-step-title">拖入压缩包，发送启动词</span>
+              </div>
+              <p class="dl-step-desc">把刚下载的 <strong>${escapeHtml(zipName)}</strong> 整个拖进 AI 对话框（不要解压），然后发送下面这句启动词即可开始：</p>
+              <div class="dl-prompt-bar">
+                <code class="dl-prompt-code" id="dlStartPromptCode">${START_SKILL_PROMPT}</code>
+                <button type="button" class="dl-copy-btn" id="btnCopyStartPrompt">📋 一键复制</button>
+              </div>
+              ${extraTip}
+            </div>
+          </div>
+          <div class="dl-modal-footer">
+            <button type="button" class="btn-celeb-primary" id="btnCloseDlGuide">我知道了，先去跑 AI</button>
+          </div>
+        `, false);
+
+        const copyBtn = $('btnCopyStartPrompt');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyToClipboard(START_SKILL_PROMPT, '📋 已复制启动词：学习这个技能', copyBtn);
+          });
+        }
+        const closeBtn = $('btnCloseDlGuide');
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      }
+
+      // ===================== Asset Download & Template Copy/Preview =====================
+      async function downloadAsset(key) {
+        const expectedName = ASSET_ZIP_NAMES[key] || key;
+        try {
+          const res = await apiFetch('/asset?key=' + encodeURIComponent(key));
+          if (!res.ok) {
+            let errMsg = '下载失败（HTTP ' + res.status + '）';
+            try {
+              const j = await res.json();
+              if (j && j.error) errMsg = j.error;
+            } catch (e) {}
+            showToast('🔒 ' + errMsg, 3800);
+            return;
+          }
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = expectedName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+          if (key === 'skill1' || key === 'skill2' || key === 'skill3') {
+            openZipGuideModal(key);
+          } else {
+            showToast('📥 已开始下载 ' + expectedName);
+          }
+        } catch (err) {
+          showToast('网络异常，下载失败，请稍后重试');
+        }
+      }
+
+      async function ensureTemplateText() {
+        if (state.templateTextCache) {
+          return state.templateTextCache;
+        }
+        const res = await apiFetch('/template-text');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || '当前尚未解锁《第 3 关通关模板》');
+        }
+        state.templateTextCache = data.content || '';
+        if (data.filename) state.templateFilename = data.filename;
+        return state.templateTextCache;
+      }
+
+      async function copyTemplateFullText(btnEl) {
+        try {
+          const content = await ensureTemplateText();
+          copyToClipboard(
+            content,
+            '✓ 已复制完整《第 3 关通关模板》全文，可直接粘贴到笔记或发给任意 AI',
+            btnEl
+          );
+        } catch (err) {
+          showToast('🔒 ' + (err.message || '获取模板失败'), 3600);
+        }
+      }
+
+      async function previewTemplateModal() {
+        try {
+          const content = await ensureTemplateText();
+          openModal('👁 在线预览 · ' + state.templateFilename, `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" class="btn-celeb-primary" id="btnModalCopyTpl">📋 一键复制全文</button>
+              <button type="button" class="btn-celeb-secondary" id="btnModalDlTpl">📥 下载 .md 文件</button>
+            </div>
+            <pre class="md-preview-pre">${escapeHtml(content)}</pre>
+          `, true);
+          const btnCopy = $('btnModalCopyTpl');
+          if (btnCopy) {
+            btnCopy.addEventListener('click', () => {
+              copyToClipboard(
+                content,
+                '✓ 已复制完整《第 3 关通关模板》全文，可直接粘贴到笔记或发给任意 AI',
+                btnCopy
+              );
+            });
+          }
+          const btnDl = $('btnModalDlTpl');
+          if (btnDl) btnDl.addEventListener('click', () => downloadAsset('template'));
+        } catch (err) {
+          showToast('🔒 ' + (err.message || '获取模板失败'), 3600);
+        }
+      }
+
+      // ===================== Rendering =====================
+      function renderSailorPill() {
+        if (state.bound && state.name) {
+          sailorDot.classList.remove('unbound');
+          sailorNameText.textContent = state.name;
+          const completedCount = [1, 2, 3].filter((n) => state.nodes[n] && state.nodes[n].submitted).length;
+          sailorDiv.hidden = false;
+          sailorProgressText.hidden = false;
+          sailorProgressText.textContent = `已解锁 ${state.unlockedMax}/3 · 已交 ${completedCount}/3`;
+          btnFocusBind.hidden = true;
+          bindInlineCard.hidden = true;
+        } else {
+          sailorDot.classList.add('unbound');
+          sailorNameText.textContent = '尚未认领船员身份';
+          sailorDiv.hidden = true;
+          sailorProgressText.hidden = true;
+          btnFocusBind.hidden = false;
+          bindInlineCard.hidden = false;
+        }
+      }
+
+      function renderNamesSelect(filterText) {
+        const kw = (filterText || '').trim().toLowerCase();
+        const prev = bindNameSelect.value;
+        const list = kw
+          ? state.allNames.filter((n) => n.toLowerCase().includes(kw))
+          : state.allNames;
+        if (!state.allNames.length) {
+          bindNameSelect.innerHTML = '<option value="">正在加载船员名单…</option>';
+          return;
+        }
+        if (!list.length) {
+          bindNameSelect.innerHTML = '<option value="">未匹配到包含该关键词的微信昵称</option>';
+          return;
+        }
+        const opts = ['<option value="">— 请选择你的微信群昵称（共 ' + list.length + ' 人）—</option>'];
+        for (const nm of list) {
+          opts.push('<option value="' + escapeHtml(nm) + '">' + escapeHtml(nm) + '</option>');
+        }
+        bindNameSelect.innerHTML = opts.join('');
+        if (prev && list.includes(prev)) {
+          bindNameSelect.value = prev;
+        } else if (kw && list.length === 1) {
+          bindNameSelect.value = list[0];
+        }
+      }
+
+      function renderLadder() {
+        const completedCount = [1, 2, 3].filter((n) => state.nodes[n] && state.nodes[n].submitted).length;
+        ladderSummaryNote.textContent = state.bound
+          ? `当前已解锁 ${state.unlockedMax}/3 节点 · 已提交 ${completedCount}/3 节点`
+          : '默认开放节点 1 · 绑定昵称后顺序提交自动解锁下一份资料';
+
+        const cards = [];
+        for (let n = 1; n <= 3; n++) {
+          const st = state.stages[n] || DEFAULT_STAGES[n];
+          const nodeData = state.nodes[n] || {};
+          const submitted = Boolean(nodeData.submitted);
+          const unlocked = n === 1 || (state.bound && state.unlockedMax >= n);
+          const isActive = state.activeNode === n;
+          const isFresh = state.newlyUnlockedNode === n && !submitted;
+
+          let pillHtml = '<span class="status-pill locked">🔒 待解锁</span>';
+          if (submitted) {
+            pillHtml = n === 3
+              ? '<span class="status-pill submitted">✓ 已提交 · 待老师审阅</span>'
+              : '<span class="status-pill submitted">✓ 已提交</span>';
+          } else if (isFresh) {
+            pillHtml = '<span class="status-pill fresh">✨ 刚刚解锁</span>';
+          } else if (unlocked) {
+            pillHtml = '<span class="status-pill unlocked">🔓 已解锁</span>';
+          }
+
+          let bottomHtml = '';
+          if (!unlocked) {
+            bottomHtml = `<div class="stage-lock-banner"><span>🔒</span><span>${escapeHtml(st.unlock_hint)}</span></div>`;
+          } else if (n === 1) {
+            bottomHtml = `
+              <div class="stage-quick-actions">
+                <div class="stage-btn-row">
+                  <button type="button" class="btn-card-asset" data-asset="skill1">📥 下载 Skill 1 (.zip)</button>
+                </div>
+              </div>`;
+          } else if (n === 2) {
+            bottomHtml = `
+              <div class="stage-quick-actions">
+                <div class="stage-btn-row">
+                  <button type="button" class="btn-card-asset" data-asset="skill2">📥 下载 Skill 2 (.zip)</button>
+                </div>
+                <div class="stage-inline-tip">💡 出完计划即可交作业，不用等聊完第 1 场</div>
+              </div>`;
+          } else {
+            bottomHtml = `
+              <div class="stage-quick-actions">
+                <div class="stage-btn-row">
+                  <button type="button" class="btn-card-asset" data-asset="skill3">📥 下载 Skill 3 (.zip)</button>
+                  <button type="button" class="btn-card-asset" data-asset="template">📥 下载通关模板 (.md)</button>
+                </div>
+                <div class="stage-btn-row">
+                  <button type="button" class="btn-card-asset secondary" data-action="copy-template">📋 一键复制通关模板全文</button>
+                  <button type="button" class="btn-card-asset secondary" data-action="preview-template">👁 在线预览</button>
+                </div>
+              </div>`;
+          }
+
+          const cls = [
+            'stage-card',
+            isActive ? 'is-active' : '',
+            isFresh ? 'is-newly-unlocked' : '',
+            !unlocked ? 'is-locked' : '',
+          ].filter(Boolean).join(' ');
+
+          cards.push(`
+            <div class="${cls}" data-node="${n}" role="button" tabindex="0" aria-label="${escapeHtml(st.card_title)}">
+              <div>
+                <div class="stage-top">
+                  <span class="stage-num">节点 ${n}</span>
+                  ${pillHtml}
+                </div>
+                <div class="stage-name">${escapeHtml(st.card_title)}</div>
+                <div class="stage-desc">${escapeHtml(st.subtitle)}</div>
+              </div>
+              ${bottomHtml}
+            </div>
+          `);
+
+          if (n < 3) {
+            const lit = state.bound && state.unlockedMax > n;
+            cards.push(`<div class="ladder-arrow ${lit ? 'lit' : ''}" aria-hidden="true">→</div>`);
+          }
+        }
+        ladderGrid.innerHTML = cards.join('');
+      }
+
+      function renderTierRadios() {
+        const html = state.surveyTiers.map((item) => {
+          const checked = state.selectedTier === item.value;
+          return `
+            <label class="tier-card ${checked ? 'selected' : ''}" data-tier="${escapeHtml(item.value)}">
+              <input type="radio" name="survey_tier" value="${escapeHtml(item.value)}" ${checked ? 'checked' : ''} />
+              <div>
+                <div class="tier-label">${escapeHtml(item.label)}</div>
+                <div class="tier-desc">${escapeHtml(item.desc)}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+        tierGrid.innerHTML = html;
+      }
+
+      function renderActiveForm(resetInputs) {
+        const n = state.activeNode;
+        const st = state.stages[n] || DEFAULT_STAGES[n];
+        const prevNode = state.nodes[n];
+        const isResubmit = Boolean(prevNode && prevNode.submitted);
+
+        formNodeBadge.textContent = `节点 ${n} · ${st.code}`;
+        formVersionNote.textContent = isResubmit
+          ? `已提交第 ${prevNode.version || 1} 版（重新提交将覆盖最新记录并保留历史）`
+          : '首次提交';
+        formNodeTitle.textContent = st.card_title;
+        formStepGuide.textContent = st.step_guide;
+
+        mdFieldLabel.textContent = '1. ' + st.report_label;
+        mdPasteMinHint.textContent = `至少 ${st.min_md_chars} 字（上限 5MB）`;
+        summaryFieldLabel.textContent = '2. ' + st.summary_label;
+        summaryHintNote.textContent = st.summary_hint;
+        summaryMinLabel.textContent = `（至少 ${st.min_summary_chars} 字）`;
+
+        node1ImageBlock.hidden = n !== 1;
+        node3TierBlock.hidden = n !== 3;
+        node3CheckBadges.hidden = n !== 3;
+
+        if (n === 1) {
+          node1ImageNote.textContent = isResubmit && prevNode.has_image
+            ? '不选新图将自动保留上次提交的用户模型图，不会误清空'
+            : '支持点击选择、拖拽或 Ctrl+V / Cmd+V 粘贴（上限 20MB）';
+        }
+
+        groupCheckLabel.textContent = st.group_check_label;
+
+        if (resetInputs) {
+          state.selectedMdFile = null;
+          state.selectedMdTextPreview = '';
+          mdFileInput.value = '';
+          mdPasteTextarea.value = '';
+          mdPasteCount.textContent = '0';
+          state.selectedImgFile = null;
+          state.selectedImgDataUrl = '';
+          imgFileInput.value = '';
+          summaryTextarea.value = isResubmit && prevNode.summary ? prevNode.summary : '';
+          state.selectedTier = (n === 3 && isResubmit && prevNode.survey_tier) ? prevNode.survey_tier : '';
+          groupCheckInput.checked = Boolean(isResubmit && prevNode.posted_in_group);
+          renderMdFileBox();
+          renderImgBox();
+          renderTierRadios();
+        }
+
+        updateSummaryMeter();
+        updateGroupGentleTip();
+        if (resetInputs) {
+          showFormError('');
+        }
+
+        if (isResubmit) {
+          btnSubmitText.textContent = `重新提交 ${st.code}（覆盖最新记录并保留历史）→`;
+        } else if (n === 1) {
+          btnSubmitText.textContent = '提交 W03-1 并自动解锁 Skill 2 →';
+        } else if (n === 2) {
+          btnSubmitText.textContent = '提交 W03-2 并一次解锁 Skill 3 + 通关模板 →';
+        } else {
+          btnSubmitText.textContent = '提交 W03-3 需求推演终稿（等待老师人工审阅）→';
+        }
+      }
+
+      function renderMdMode() {
+        const isUpload = state.mdMode === 'upload';
+        tabMdUpload.classList.toggle('active', isUpload);
+        tabMdUpload.setAttribute('aria-selected', isUpload ? 'true' : 'false');
+        tabMdPaste.classList.toggle('active', !isUpload);
+        tabMdPaste.setAttribute('aria-selected', !isUpload ? 'true' : 'false');
+        mdUploadWrap.hidden = !isUpload;
+        mdPasteWrap.hidden = isUpload;
+      }
+
+      function renderMdFileBox() {
+        if (state.selectedMdFile) {
+          mdDropZone.classList.add('has-file');
+          mdDropEmpty.hidden = true;
+          mdDropFilled.hidden = false;
+          mdFileName.textContent = '📄 ' + state.selectedMdFile.name;
+          mdFileSize.textContent = '(' + formatBytes(state.selectedMdFile.size) + ')';
+        } else {
+          mdDropZone.classList.remove('has-file');
+          mdDropEmpty.hidden = false;
+          mdDropFilled.hidden = true;
+        }
+      }
+
+      function renderImgBox() {
+        if (state.selectedImgFile && state.selectedImgDataUrl) {
+          imgDropZone.hidden = true;
+          imgPreviewWrap.classList.add('visible');
+          imgPreviewEl.src = state.selectedImgDataUrl;
+          imgPreviewMeta.textContent = `${state.selectedImgFile.name || '剪贴板图片.png'} · ${formatBytes(state.selectedImgFile.size)}`;
+        } else {
+          imgDropZone.hidden = false;
+          imgPreviewWrap.classList.remove('visible');
+          imgPreviewEl.removeAttribute('src');
+        }
+      }
+
+      function updateSummaryMeter() {
+        const st = state.stages[state.activeNode] || DEFAULT_STAGES[state.activeNode];
+        const text = summaryTextarea.value || '';
+        const cnt = visibleLen(text);
+        summaryCharNum.textContent = String(cnt);
+        summaryCharNum.className = 'char-count-num' + (cnt >= st.min_summary_chars ? ' good' : (cnt > 0 ? ' warn' : ''));
+
+        if (state.activeNode === 3) {
+          $('chk1').classList.toggle('ok', /假设|验证|推翻|修正|需求|痛点/.test(text));
+          $('chk2').classList.toggle('ok', /风险|解除|卡点|担心|排除|顾虑/.test(text));
+          $('chk3').classList.toggle('ok', /场景|用户|人群|客户|老板|瞄准|聚焦/.test(text));
+          $('chk4').classList.toggle('ok', Boolean(state.selectedTier) || /预付费|共创|试水|止损|档位/.test(text));
+        }
+      }
+
+      function updateGroupGentleTip() {
+        groupGentleTip.hidden = Boolean(groupCheckInput.checked);
+      }
+
+      function renderCelebration(resp) {
+        const n = Number(resp.node);
+        celebrationCard.hidden = false;
+        celebrationCard.classList.toggle('is-final', n === 3);
+
+        if (n === 1) {
+          celebrationCard.innerHTML = `
+            <div class="celeb-head">
+              <div class="celeb-title">🎉 小作业 1 提交成功！已为你自动解锁 Skill 2（找种子用户与访谈计划）</div>
+              <button type="button" class="btn-ghost-sm" id="btnHideCeleb">收起</button>
+            </div>
+            <div class="celeb-body">
+              现在可以直接下载 Skill 2，结合 Skill 1 报告与个人渠道底牌产出渠道与访谈计划；出完计划即可交节点 2，不用等聊完第 1 场！
+            </div>
+            <div class="celeb-actions">
+              <button type="button" class="btn-celeb-primary" id="btnCelebDlSkill2">📥 立即下载 Skill 2 (.zip)</button>
+              <button type="button" class="btn-celeb-secondary" id="btnCelebGoNode2">进入节点 2 交作业 →</button>
+            </div>
+            <div class="celeb-receipt">
+              ✓ 已同步写入《第3关找需求作业提交明细表》（第 ${resp.version} 版 · ${escapeHtml(resp.submission_id || '')}）与《船员总表》<strong>W03-1 用户模型 = 已提交</strong>
+            </div>
+          `;
+          $('btnCelebDlSkill2').addEventListener('click', () => downloadAsset('skill2'));
+          $('btnCelebGoNode2').addEventListener('click', () => selectNode(2, true));
+        } else if (n === 2) {
+          celebrationCard.innerHTML = `
+            <div class="celeb-head">
+              <div class="celeb-title">🎉 小作业 2 提交成功！已为你一次性解锁「Skill 3 + 第 3 关通关模板」</div>
+              <button type="button" class="btn-ghost-sm" id="btnHideCeleb">收起</button>
+            </div>
+            <div class="celeb-body">
+              接下来按需访谈种子用户（不卡死聊多少场），每场可用 Skill 3 复盘沉淀；拿到清晰真实反馈后，手填或让 AI 协助基于《第 3 关通关模板》完成终稿即可提交节点 3。
+            </div>
+            <div class="celeb-actions">
+              <button type="button" class="btn-celeb-primary" id="btnCelebDlSkill3">📥 下载 Skill 3（单场用户访谈分析 .zip）</button>
+              <button type="button" class="btn-celeb-primary" id="btnCelebDlTpl">📥 下载第 3 关通关模板 (.md)</button>
+              <button type="button" class="btn-celeb-amber" id="btnCelebCopyTpl">📋 一键复制通关模板全文</button>
+              <button type="button" class="btn-celeb-secondary" id="btnCelebGoNode3">进入节点 3 提交终稿 →</button>
+            </div>
+            <div class="celeb-receipt">
+              ✓ 已同步写入《第3关找需求作业提交明细表》（第 ${resp.version} 版 · ${escapeHtml(resp.submission_id || '')}）与《船员总表》<strong>W03-2 渠道与访谈计划 = 已提交</strong>
+            </div>
+          `;
+          $('btnCelebDlSkill3').addEventListener('click', () => downloadAsset('skill3'));
+          $('btnCelebDlTpl').addEventListener('click', () => downloadAsset('template'));
+          $('btnCelebCopyTpl').addEventListener('click', (e) => copyTemplateFullText(e.currentTarget));
+          $('btnCelebGoNode3').addEventListener('click', () => selectNode(3, true));
+        } else {
+          // P0 RED-LINE EXACT COPY — ZERO AUTO-CERT / DOWNLOAD-CERT ELEMENTS!
+          celebrationCard.innerHTML = `
+            <div class="celeb-head">
+              <div class="celeb-title">🏅 第 3 关通关大作业已提交成功！</div>
+              <button type="button" class="btn-ghost-sm" id="btnHideCeleb">收起</button>
+            </div>
+            <div class="celeb-body">
+              <strong>第 3 关通关大作业已提交成功！老师将逐份人工审阅后为你亲自颁发第 3 关【探需者】证书</strong>
+              <div class="celeb-subnote">
+                如需根据后续新访谈继续完善，随时可在本页重新提交覆盖最新版；历史版本均会保留在后台存档中。
+              </div>
+            </div>
+            <div class="celeb-receipt">
+              ✓ 已写入《第3关找需求作业提交明细表》（第 ${resp.version} 版 · 审核状态：<strong>待老师审阅</strong>）与《船员总表》<strong>W03-3 需求推演终稿 = 已提交</strong> · <strong>W03-调研档位 = ${escapeHtml(resp.survey_tier || '')}</strong>
+            </div>
+          `;
+        }
+
+        const hideBtn = $('btnHideCeleb');
+        if (hideBtn) hideBtn.addEventListener('click', () => { celebrationCard.hidden = true; });
+        celebrationCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function renderHistory() {
+        const items = [];
+        let submittedCount = 0;
+        for (let n = 1; n <= 3; n++) {
+          const st = state.stages[n] || DEFAULT_STAGES[n];
+          const hn = state.historyNodes[n] || state.nodes[n];
+          if (!hn || !hn.submitted) continue;
+          submittedCount += 1;
+          const verCount = hn.version_count || hn.version || 1;
+          const tierPill = (n === 3 && hn.survey_tier)
+            ? `<span class="history-tier-pill">调研档位：${escapeHtml(hn.survey_tier)}</span>`
+            : '';
+          const reviewPill = (n === 3 && hn.review_status)
+            ? `<span class="history-review-pill">${escapeHtml(hn.review_status)}</span>`
+            : '';
+          const imgHtml = (n === 1 && hn.image)
+            ? `
+              <div>
+                <div class="history-detail-label"><span>用户模型附图（点击查看大图）</span></div>
+                <div class="history-thumb-wrap" data-zoom-node="${n}">
+                  <img class="history-thumb-img" src="${hn.image}" alt="节点 1 用户模型图" />
+                </div>
+              </div>`
+            : '';
+          const reportText = hn.report_text || '';
+          const reportBlock = reportText
+            ? `
+              <div>
+                <div class="history-detail-label">
+                  <span>最新报告正文（${escapeHtml(hn.report_name || '报告.md')}）</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn-ghost-sm" data-copy-report="${n}">📋 复制报告</button>
+                    <button type="button" class="btn-ghost-sm" data-dl-report="${n}">📥 下载 .md</button>
+                  </div>
+                </div>
+                <pre class="history-report-block">${escapeHtml(reportText)}</pre>
+              </div>`
+            : `<div class="history-detail-label"><span>报告附件已归档至飞书（${escapeHtml(hn.report_name || '已上传')}）</span></div>`;
+
+          items.push(`
+            <div class="history-item" data-history-node="${n}">
+              <div class="history-item-top">
+                <div class="history-item-left">
+                  <span class="history-stage-badge">${escapeHtml(st.code)}</span>
+                  <strong>${escapeHtml(st.title)}</strong>
+                  <span class="history-version-pill">已迭代 ${verCount} 版</span>
+                  ${tierPill}
+                  ${reviewPill}
+                  <span class="history-time">${escapeHtml(hn.submitted_at || '')}</span>
+                </div>
+                <div class="history-item-actions">
+                  <button type="button" class="btn-ghost-sm" data-toggle-history="${n}">展开查看</button>
+                  <button type="button" class="btn-ghost-sm" data-resubmit-node="${n}">修改重交覆盖</button>
+                </div>
+              </div>
+              <div class="history-detail">
+                <div>
+                  <div class="history-detail-label">
+                    <span>${escapeHtml(st.summary_label)}</span>
+                    <button type="button" class="btn-ghost-sm" data-copy-summary="${n}">📋 复制这段话</button>
+                  </div>
+                  <div class="history-summary-block">${escapeHtml(hn.summary || '')}</div>
+                </div>
+                ${imgHtml}
+                ${reportBlock}
+              </div>
+            </div>
+          `);
+        }
+
+        historyCountPill.textContent = `已提交 ${submittedCount}/3 节点`;
+        if (!items.length) {
+          historyContainer.innerHTML = state.bound
+            ? '<div class="history-empty">你还没有提交第 3 关作业。下载顶部 Skill 1 跑完用户模型后，先发微信大群再回到这里提交即可！</div>'
+            : '<div class="history-empty">绑定微信群昵称并提交节点作业后，这里会自动展示每个节点的最新版本、迭代版次、报告原文与附图回看。</div>';
+        } else {
+          historyContainer.innerHTML = '<div class="history-list">' + items.join('') + '</div>';
+        }
+      }
+
+      function selectNode(nodeNum, resetInputs) {
+        const n = Number(nodeNum);
+        const unlocked = n === 1 || (state.bound && state.unlockedMax >= n);
+        if (!unlocked) {
+          const card = ladderGrid.querySelector('.stage-card[data-node="' + n + '"]');
+          if (card) {
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+          }
+          const st = state.stages[n] || DEFAULT_STAGES[n];
+          showToast('🔒 ' + (st.unlock_hint || '请先完成前置节点提交'));
+          return;
+        }
+        state.activeNode = n;
+        renderLadder();
+        renderActiveForm(resetInputs !== false);
+        $('submitCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // ===================== File & Image Handling =====================
+      function handleMdFile(file) {
+        if (!file) return;
+        if (!/\.(md|markdown)$/i.test(file.name || '')) {
+          showFormError('仅支持 .md / .markdown 报告文件；若内容在剪贴板，请点右上角「或直接粘贴 .md 文本」');
+          return;
+        }
+        if (file.size > MAX_MD_BYTES) {
+          showFormError('完整报告文件过大（上限 5MB），请精简后重试');
+          return;
+        }
+        if (file.size === 0) {
+          showFormError('所选 .md 文件为空，请重新选择');
+          return;
+        }
+        showFormError('');
+        state.selectedMdFile = file;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.selectedMdTextPreview = String(reader.result || '');
+        };
+        reader.readAsText(file, 'utf-8');
+        renderMdFileBox();
+      }
+
+      function handleImgFile(file) {
+        if (!file) return;
+        if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type || '') && !/\.(png|jpe?g|webp|gif)$/i.test(file.name || '')) {
+          showFormError('图片格式不支持，请选择 PNG / JPG / WebP / GIF 格式');
+          return;
+        }
+        if (file.size > MAX_IMG_BYTES) {
+          showFormError('用户模型图过大（上限 20MB），请压缩后重试');
+          return;
+        }
+        showFormError('');
+        state.selectedImgFile = file;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.selectedImgDataUrl = String(reader.result || '');
+          renderImgBox();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ===================== API Actions =====================
+      async function loadConfig() {
+        try {
+          const res = await apiFetch('/config');
+          const data = await res.json();
+          if (data && data.ok) {
+            if (data.stages) {
+              for (const k of ['1', '2', '3']) {
+                if (data.stages[k]) state.stages[Number(k)] = Object.assign({}, DEFAULT_STAGES[Number(k)], data.stages[k]);
+              }
+            }
+            if (Array.isArray(data.survey_tiers) && data.survey_tiers.length) {
+              state.surveyTiers = data.survey_tiers;
+            }
+            if (data.top_asset && data.top_asset.size_bytes) {
+              topSkill1Meta.textContent = `${data.top_asset.filename} · ${formatBytes(data.top_asset.size_bytes)} · 免登录直下`;
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function loadNames() {
+        try {
+          const res = await apiFetch('/names');
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.names)) {
+            state.allNames = data.names;
+            renderNamesSelect(bindSearchInput.value);
+          }
+        } catch (e) {
+          bindNameSelect.innerHTML = '<option value="">加载船员名单失败，请刷新页面重试</option>';
+        }
+      }
+
+      async function loadStatusAndHistory(force) {
+        if (!state.bound) return;
+        const qs = force ? '?refresh=1' : '';
+        try {
+          const res = await apiFetch('/status' + qs);
+          const data = await res.json();
+          if (res.ok && data && data.ok) {
+            state.unlockedMax = Number(data.unlockedMax || 1);
+            for (const n of [1, 2, 3]) {
+              state.nodes[n] = (data.nodes && data.nodes[String(n)]) || null;
+            }
+            if (state.activeNode > state.unlockedMax) {
+              state.activeNode = state.unlockedMax;
+            }
+            // Auto-select first unsubmitted unlocked node on initial load
+            if (!force) {
+              const firstPending = [1, 2, 3].find((n) => n <= state.unlockedMax && !(state.nodes[n] && state.nodes[n].submitted));
+              if (firstPending) state.activeNode = firstPending;
+            }
+            renderSailorPill();
+            renderLadder();
+            renderActiveForm(true);
+          }
+        } catch (e) {}
+
+        try {
+          const hres = await apiFetch('/history');
+          const hdata = await hres.json();
+          if (hres.ok && hdata && hdata.ok) {
+            for (const n of [1, 2, 3]) {
+              state.historyNodes[n] = (hdata.nodes && hdata.nodes[String(n)]) || null;
+            }
+            state.timeline = Array.isArray(hdata.timeline) ? hdata.timeline : [];
+            renderHistory();
+          }
+        } catch (e) {}
+      }
+
+      async function bindIdentity(payload, btnEl) {
+        bindErr.textContent = '';
+        btnEl.disabled = true;
+        try {
+          const res = await apiFetch('/bind', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            bindErr.textContent = data.error || '绑定失败，请核对昵称后重试';
+            return;
+          }
+          state.bound = true;
+          state.name = data.name;
+          if (data.status && data.status.ok) {
+            state.unlockedMax = Number(data.status.unlockedMax || 1);
+            for (const n of [1, 2, 3]) {
+              state.nodes[n] = (data.status.nodes && data.status.nodes[String(n)]) || null;
+            }
+          }
+          showToast('✓ 已认领船员「' + state.name + '」，进度已同步');
+          renderSailorPill();
+          renderLadder();
+          renderActiveForm(true);
+          await loadStatusAndHistory(false);
+        } catch (err) {
+          bindErr.textContent = '网络异常，请稍后重试';
+        } finally {
+          btnEl.disabled = false;
+        }
+      }
+
+      async function submitActiveNode() {
+        if (state.submitting) return;
+        showFormError('');
+
+        if (!state.bound) {
+          showFormError('请先在上方选择并确认你的微信群昵称，再提交作业');
+          bindInlineCard.hidden = false;
+          bindInlineCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          bindSearchInput.focus();
+          return;
+        }
+
+        const n = state.activeNode;
+        const st = state.stages[n] || DEFAULT_STAGES[n];
+        const summary = (summaryTextarea.value || '').trim();
+        const pastedMd = (mdPasteTextarea.value || '').trim();
+
+        if (state.mdMode === 'upload') {
+          if (!state.selectedMdFile) {
+            showFormError('请先上传 .md 报告文件（或切换到「或直接粘贴 .md 文本」直接粘贴）');
+            return;
+          }
+          if (state.selectedMdFile.size > MAX_MD_BYTES) {
+            showFormError('完整报告文件过大（上限 5MB），请精简后重试');
+            return;
+          }
+        } else {
+          if (!pastedMd) {
+            showFormError('请粘贴完整的 Markdown 报告全文');
+            return;
+          }
+          if (pastedMd.length < st.min_md_chars) {
+            showFormError(`粘贴的报告正文太短（节点 ${n} 至少 ${st.min_md_chars} 字，当前 ${pastedMd.length} 字）`);
+            return;
+          }
+          if (new Blob([pastedMd]).size > MAX_MD_BYTES) {
+            showFormError('粘贴的报告正文过大（上限 5MB）');
+            return;
+          }
+        }
+
+        if (!summary) {
+          showFormError('请填写「' + st.summary_label + '」');
+          summaryTextarea.focus();
+          return;
+        }
+        if (visibleLen(summary) < st.min_summary_chars) {
+          showFormError(`「${st.summary_label}」字数不足（至少 ${st.min_summary_chars} 个可见字，当前 ${visibleLen(summary)} 字）`);
+          summaryTextarea.focus();
+          return;
+        }
+
+        if (n === 1 && state.selectedImgFile && state.selectedImgFile.size > MAX_IMG_BYTES) {
+          showFormError('用户模型图过大（上限 20MB），请压缩后重试');
+          return;
+        }
+
+        if (n === 3 && !state.selectedTier) {
+          showFormError('请先选择「本次需求调研做到什么档位」（必填 4 选 1）');
+          node3TierBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append('node', String(n));
+        fd.append('summary', summary);
+        fd.append('posted_in_group', groupCheckInput.checked ? 'true' : 'false');
+        if (state.mdMode === 'upload' && state.selectedMdFile) {
+          fd.append('md_file', state.selectedMdFile, state.selectedMdFile.name);
+        } else {
+          fd.append('md_text', pastedMd);
+        }
+        if (n === 1 && state.selectedImgFile) {
+          fd.append('image_file', state.selectedImgFile, state.selectedImgFile.name || 'user_model.png');
+        }
+        if (n === 3) {
+          fd.append('survey_tier', state.selectedTier);
+        }
+
+        state.submitting = true;
+        btnSubmitNode.disabled = true;
+        btnSubmitSpinner.hidden = false;
+        btnSubmitText.textContent = '正在上传并同步飞书多维表，请稍候…';
+
+        try {
+          const res = await apiFetch('/submit', { method: 'POST', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showFormError(data.error || ('提交失败（HTTP ' + res.status + '），请稍后重试'));
+            return;
+          }
+          const prevUnlocked = state.unlockedMax;
+          state.unlockedMax = Number(data.unlockedMax || state.unlockedMax);
+          if (state.unlockedMax > prevUnlocked) {
+            state.newlyUnlockedNode = state.unlockedMax;
+          }
+          if (data.template_markdown) {
+            state.templateTextCache = data.template_markdown;
+          }
+          state.nodes[n] = {
+            node: n,
+            submitted: true,
+            status_label: '已提交',
+            submission_id: data.submission_id,
+            version: data.version,
+            version_count: data.version,
+            submitted_at: data.submitted_at,
+            summary: summary,
+            survey_tier: data.survey_tier || '',
+            review_status: data.review_status || '',
+            posted_in_group: groupCheckInput.checked,
+            has_image: n === 1 ? Boolean(state.selectedImgFile || (state.nodes[1] && state.nodes[1].has_image)) : false,
+          };
+
+          renderSailorPill();
+          renderLadder();
+          renderCelebration(data);
+          renderActiveForm(true);
+          await loadStatusAndHistory(true);
+        } catch (err) {
+          showFormError('网络连接异常，提交未完成，请检查网络后重试');
+        } finally {
+          state.submitting = false;
+          btnSubmitNode.disabled = false;
+          btnSubmitSpinner.hidden = true;
+          renderActiveForm(false);
+        }
+      }
+
+      // ===================== Event Bindings =====================
+      btnTopDownloadSkill1.addEventListener('click', () => downloadAsset('skill1'));
+
+      btnFocusBind.addEventListener('click', () => {
+        bindInlineCard.hidden = false;
+        bindInlineCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        bindSearchInput.focus();
+      });
+
+      bindSearchInput.addEventListener('input', () => renderNamesSelect(bindSearchInput.value));
+
+      btnBindConfirm.addEventListener('click', () => {
+        const name = (bindNameSelect.value || '').trim();
+        if (!name) {
+          bindErr.textContent = '请先从下拉名单中选择你的微信群昵称';
+          return;
+        }
+        bindIdentity({ name }, btnBindConfirm);
+      });
+
+      btnToggleBindCode.addEventListener('click', () => {
+        bindCodeRow.hidden = !bindCodeRow.hidden;
+        if (!bindCodeRow.hidden) bindCodeInput.focus();
+      });
+
+      btnBindCodeConfirm.addEventListener('click', () => {
+        const code = (bindCodeInput.value || '').trim().toUpperCase();
+        if (!code) {
+          bindErr.textContent = '请输入班班提供的 8 位绑定码';
+          return;
+        }
+        bindIdentity({ code }, btnBindCodeConfirm);
+      });
+
+      ladderGrid.addEventListener('click', (e) => {
+        const assetBtn = e.target.closest('[data-asset]');
+        if (assetBtn) {
+          e.stopPropagation();
+          downloadAsset(assetBtn.dataset.asset);
+          return;
+        }
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          e.stopPropagation();
+          if (actionBtn.dataset.action === 'copy-template') {
+            copyTemplateFullText(actionBtn);
+          } else if (actionBtn.dataset.action === 'preview-template') {
+            previewTemplateModal();
+          }
+          return;
+        }
+        const card = e.target.closest('.stage-card[data-node]');
+        if (card) {
+          selectNode(Number(card.dataset.node), true);
+        }
+      });
+
+      tabMdUpload.addEventListener('click', () => {
+        state.mdMode = 'upload';
+        renderMdMode();
+      });
+
+      tabMdPaste.addEventListener('click', () => {
+        state.mdMode = 'paste';
+        renderMdMode();
+        mdPasteTextarea.focus();
+      });
+
+      mdDropZone.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        mdFileInput.click();
+      });
+      mdDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        mdDropZone.classList.add('dragover');
+      });
+      mdDropZone.addEventListener('dragleave', () => mdDropZone.classList.remove('dragover'));
+      mdDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        mdDropZone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleMdFile(e.dataTransfer.files[0]);
+        }
+      });
+      mdFileInput.addEventListener('change', () => {
+        if (mdFileInput.files && mdFileInput.files[0]) {
+          handleMdFile(mdFileInput.files[0]);
+        }
+      });
+      btnChangeMd.addEventListener('click', () => mdFileInput.click());
+      btnClearMd.addEventListener('click', () => {
+        state.selectedMdFile = null;
+        state.selectedMdTextPreview = '';
+        mdFileInput.value = '';
+        renderMdFileBox();
+      });
+      btnPreviewSelectedMd.addEventListener('click', () => {
+        openModal('📄 已选报告预览 · ' + (state.selectedMdFile ? state.selectedMdFile.name : ''), `
+          <pre class="md-preview-pre">${escapeHtml(state.selectedMdTextPreview || '（暂无预览）')}</pre>
+        `, true);
+      });
+
+      mdPasteTextarea.addEventListener('input', () => {
+        mdPasteCount.textContent = String((mdPasteTextarea.value || '').trim().length);
+      });
+
+      summaryTextarea.addEventListener('input', updateSummaryMeter);
+
+      // Node 1 Optional Image events + Ctrl/Cmd+V paste
+      btnChooseImg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        imgFileInput.click();
+      });
+      imgDropZone.addEventListener('click', () => imgFileInput.click());
+      imgDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        imgDropZone.classList.add('dragover');
+      });
+      imgDropZone.addEventListener('dragleave', () => imgDropZone.classList.remove('dragover'));
+      imgDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        imgDropZone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleImgFile(e.dataTransfer.files[0]);
+        }
+      });
+      imgFileInput.addEventListener('change', () => {
+        if (imgFileInput.files && imgFileInput.files[0]) {
+          handleImgFile(imgFileInput.files[0]);
+        }
+      });
+      btnReplaceImg.addEventListener('click', () => imgFileInput.click());
+      btnClearImg.addEventListener('click', () => {
+        state.selectedImgFile = null;
+        state.selectedImgDataUrl = '';
+        imgFileInput.value = '';
+        renderImgBox();
+      });
+      imgPreviewEl.addEventListener('click', () => {
+        if (state.selectedImgDataUrl) {
+          openModal('🖼️ 用户模型图预览', `<img class="lightbox-img" src="${state.selectedImgDataUrl}" alt="用户模型图大图" />`, true);
+        }
+      });
+      document.addEventListener('paste', (e) => {
+        if (state.activeNode !== 1 || !e.clipboardData || !e.clipboardData.items) return;
+        for (const item of e.clipboardData.items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              handleImgFile(file);
+              showToast('🖼️ 已从剪贴板粘贴用户模型图');
+              break;
+            }
+          }
+        }
+      });
+
+      // Node 3 Survey Tier selection
+      tierGrid.addEventListener('change', (e) => {
+        if (e.target && e.target.name === 'survey_tier') {
+          state.selectedTier = e.target.value;
+          renderTierRadios();
+          updateSummaryMeter();
+        }
+      });
+
+      groupCheckInput.addEventListener('change', updateGroupGentleTip);
+
+      btnSubmitNode.addEventListener('click', submitActiveNode);
+      btnRefreshHistory.addEventListener('click', async () => {
+        if (!state.bound) {
+          showToast('请先选择并绑定微信群昵称');
+          return;
+        }
+        await loadStatusAndHistory(true);
+        showToast('✓ 已从飞书同步最新进度与历史存档');
+      });
+
+      historyContainer.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-history]');
+        if (toggleBtn) {
+          const item = toggleBtn.closest('.history-item');
+          if (item) {
+            const expanded = item.classList.toggle('expanded');
+            toggleBtn.textContent = expanded ? '收起详情' : '展开查看';
+          }
+          return;
+        }
+        const resubBtn = e.target.closest('[data-resubmit-node]');
+        if (resubBtn) {
+          selectNode(Number(resubBtn.dataset.resubmitNode), true);
+          return;
+        }
+        const copySumBtn = e.target.closest('[data-copy-summary]');
+        if (copySumBtn) {
+          const hn = state.historyNodes[Number(copySumBtn.dataset.copySummary)];
+          if (hn && hn.summary) copyToClipboard(hn.summary, '✓ 已复制这段话', copySumBtn);
+          return;
+        }
+        const copyRepBtn = e.target.closest('[data-copy-report]');
+        if (copyRepBtn) {
+          const hn = state.historyNodes[Number(copyRepBtn.dataset.copyReport)];
+          if (hn && hn.report_text) copyToClipboard(hn.report_text, '✓ 已复制报告全文', copyRepBtn);
+          return;
+        }
+        const dlRepBtn = e.target.closest('[data-dl-report]');
+        if (dlRepBtn) {
+          const n = Number(dlRepBtn.dataset.dlReport);
+          const hn = state.historyNodes[n];
+          if (hn && hn.report_text) {
+            const blob = new Blob([hn.report_text], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = hn.report_name || (`W03-${n}_报告.md`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }
+          return;
+        }
+        const zoomWrap = e.target.closest('[data-zoom-node]');
+        if (zoomWrap) {
+          const hn = state.historyNodes[Number(zoomWrap.dataset.zoomNode)];
+          if (hn && hn.image) {
+            openModal('🖼️ 节点 1 用户模型图', `<img class="lightbox-img" src="${hn.image}" alt="用户模型图大图" />`, true);
+          }
+        }
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+      });
+
+      // ===================== Boot =====================
+      async function boot() {
+        renderTierRadios();
+        renderMdMode();
+        renderLadder();
+        renderActiveForm(true);
+        renderSailorPill();
+        renderHistory();
+
+        await loadConfig();
+        renderTierRadios();
+        renderLadder();
+        renderActiveForm(false);
+
+        try {
+          const res = await apiFetch('/me');
+          const me = await res.json();
+          if (me && me.ok && me.bound && me.name) {
+            state.bound = true;
+            state.name = me.name;
+            renderSailorPill();
+            await loadStatusAndHistory(false);
+          } else {
+            state.bound = false;
+            renderSailorPill();
+            await loadNames();
+          }
+        } catch (err) {
+          state.bound = false;
+          renderSailorPill();
+          await loadNames();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
