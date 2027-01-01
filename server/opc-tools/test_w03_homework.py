@@ -330,14 +330,28 @@ class W03StaticAndSecurityTests(unittest.TestCase):
         self.assertIn("直接亲手对照填写 <span class=\"path-badge optional\">可选</span>", html)
         self.assertIn("我的第 3 关作业提交汇总", html)
         self.assertIn("填写示例（照着填 1 分钟搞定）", html)
-        self.assertIn(
-            "【第3关交作业｜山间民宿淡季短片】①需求假设验证：排掉了自养团队大店，摸清独立山间民宿主不指望爆款，只求淡季主页活着体面、不再忙到断更，已有两位老板主动要看样片和约试拍；②核心风险解除：已确认老板愿为省心买单，最后只需顺手确认前台能否配合发素材和想要的画风；③瞄准用户与场景：瞄准忙店务、怕淡季主页停更的独立山间民宿主，先做轻省短片切口（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：处于「继续深入沟通推进试水」档，这周发样片推进试拍。",
-            html,
+        self.assertIn("报告末尾已自动帮你写好可直接复制的一句话，直接发大群并贴到下面提交即可解锁", html)
+        self.assertIn("出一份单场访谈报告攒下来", html)
+        self.assertIn("等到你觉得手头反馈够清晰、可以完成需求推演的时候，就开始把这些访谈过的用户报告信息", html)
+        self.assertIsNone(re.search(r"w03\s*页面?", html, re.I), "Bare 'w03 页' / 'w03 页面' found in opc/w03/index.html")
+        self.assertIsNone(
+            re.search(r"w03\s*页面?", json.dumps(w03_stage_config.STAGES_SPEC, ensure_ascii=False), re.I),
+            "Bare 'w03 页' / 'w03 页面' found in stage_config.py",
         )
-        self.assertIn(
-            "【第3关交作业｜硬件产品经理立项模拟追问】①需求假设验证：聊完几位在职同行，验证了「立项上会前两周最怕被老板当场问穿返工」是硬刚需，排掉了只想听泛理论课的新手；②核心风险解除：用脱敏框架提前解掉了大家最担心的公司资料泄密顾虑，也确认单次60分钟拆解就能接住；③瞄准用户与场景：瞄准临上会救急的中小厂硬件产品经理，先做单次立项模拟追问与提纲排查（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：已做到「拿到预付费」档，实收2笔可退试水款，另锁定1位周末共创试跑！",
-            html,
-        )
+        self.assertIn('<div class="example-line', html)
+        for line in (
+            "【第3关交作业｜山间民宿淡季短片】",
+            "① 需求假设验证：排掉了自养团队大店，摸清独立山间民宿主不指望爆款，只求淡季主页活着体面、不再忙到断更，已有两位老板主动要看样片和约试拍；",
+            "② 核心风险解除：已确认老板愿为省心买单，最后只需顺手确认前台能否配合发素材和想要的画风；",
+            "③ 瞄准用户与场景：瞄准忙店务、怕淡季主页停更的独立山间民宿主，先做轻省短片切口（只承诺约定步骤和内容，结果取决于双方配合与条件）；",
+            "④ 本次调研档位：处于「继续深入沟通推进试水」档，这周发样片推进试拍。",
+            "【第3关交作业｜硬件产品经理立项模拟追问】",
+            "① 需求假设验证：聊完几位在职同行，验证了「立项上会前两周最怕被老板当场问穿返工」是硬刚需，排掉了只想听泛理论课的新手；",
+            "② 核心风险解除：用脱敏框架提前解掉了大家最担心的公司资料泄密顾虑，也确认单次60分钟拆解就能接住；",
+            "③ 瞄准用户与场景：瞄准临上会救急的中小厂硬件产品经理，先做单次立项模拟追问与提纲排查（只承诺约定步骤和内容，结果取决于双方配合与条件）；",
+            "④ 本次调研档位：已做到「拿到预付费」档，实收2笔可退试水款，另锁定1位周末共创试跑！",
+        ):
+            self.assertIn(line, html, "Missing verbatim Node 3 example line: %s" % line)
         # Zero internal version number noise (e.g. V1.0 / v2 / V3.2)
         self.assertIsNone(re.search(r"(?<![A-Za-z0-9])[vV]\d+(?:\.\d+)*\b", html), "Version number noise found in opc/w03/index.html")
 
@@ -466,7 +480,11 @@ class W03HttpIntegrationTests(unittest.TestCase):
         # Skill 2 now unlocked (200 + exact SHA-256); Skill 3 still 403
         st_s2, _, raw_s2 = _http_req(self.base, "GET", "/opc/api/w03/asset?key=skill2", cookie=cookie)
         self.assertEqual(st_s2, 200)
-        self.assertEqual(len(raw_s2), 45542)
+        self.assertEqual(len(raw_s2), 46461)
+        self.assertEqual(
+            hashlib.sha256(raw_s2).hexdigest(),
+            "f50a7157448f1d26f620984e60251839a362872005b0d5c36a4e6c786462351e",
+        )
         self.assertEqual(hashlib.sha256(raw_s2).hexdigest(), w03_stage_config.OFFICIAL_ASSETS["skill2"]["expected_sha256"])
         st_s3_locked, _, _ = _http_req(self.base, "GET", "/opc/api/w03/asset?key=skill3", cookie=cookie)
         self.assertEqual(st_s3_locked, 403)
@@ -510,18 +528,18 @@ class W03HttpIntegrationTests(unittest.TestCase):
 
         st_tpl, _, raw_tpl = _http_req(self.base, "GET", "/opc/api/w03/asset?key=template", cookie=cookie)
         self.assertEqual(st_tpl, 200)
-        self.assertEqual(len(raw_tpl), 15230)
+        self.assertEqual(len(raw_tpl), 15606)
         self.assertEqual(
             hashlib.sha256(raw_tpl).hexdigest(),
-            "1010a37b4ac80c8e186bd57d370bc32d0544ea7ac7e9da46b4f36f0d33f3e2f9",
+            "7bd7bdd71c12516dc46a5594794c61b38188943f6bb31efcd25a93aebcaf1d29",
         )
         self.assertEqual(hashlib.sha256(raw_tpl).hexdigest(), w03_stage_config.OFFICIAL_ASSETS["template"]["expected_sha256"])
 
         st_tt, _, raw_tt = _http_req(self.base, "GET", "/opc/api/w03/template-text", cookie=cookie)
         self.assertEqual(st_tt, 200)
         tt = json.loads(raw_tt.decode("utf-8"))
-        self.assertEqual(tt["size_bytes"], 15230)
-        self.assertEqual(tt["sha256"], "1010a37b4ac80c8e186bd57d370bc32d0544ea7ac7e9da46b4f36f0d33f3e2f9")
+        self.assertEqual(tt["size_bytes"], 15606)
+        self.assertEqual(tt["sha256"], "7bd7bdd71c12516dc46a5594794c61b38188943f6bb31efcd25a93aebcaf1d29")
         self.assertEqual(tt["sha256"], w03_stage_config.OFFICIAL_ASSETS["template"]["expected_sha256"])
         self.assertEqual(tt["content"].encode("utf-8"), raw_tpl)
 

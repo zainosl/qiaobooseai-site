@@ -1483,12 +1483,24 @@
     }
 
     .example-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       font-size: 13px;
       line-height: 1.7;
       color: var(--ink-secondary);
       word-break: break-word;
       overflow-wrap: anywhere;
       user-select: text;
+    }
+
+    .example-line {
+      margin: 0;
+    }
+
+    .example-line-title {
+      font-weight: 700;
+      color: var(--ink-primary);
     }
 
     .summary-box {
@@ -2654,14 +2666,26 @@
                   <span class="example-tag">示例 1</span>
                   <span class="example-meta">实体 / to B｜继续深入沟通推进试水档</span>
                 </div>
-                <p class="example-item-text">【第3关交作业｜山间民宿淡季短片】①需求假设验证：排掉了自养团队大店，摸清独立山间民宿主不指望爆款，只求淡季主页活着体面、不再忙到断更，已有两位老板主动要看样片和约试拍；②核心风险解除：已确认老板愿为省心买单，最后只需顺手确认前台能否配合发素材和想要的画风；③瞄准用户与场景：瞄准忙店务、怕淡季主页停更的独立山间民宿主，先做轻省短片切口（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：处于「继续深入沟通推进试水」档，这周发样片推进试拍。</p>
+                <div class="example-item-text">
+                  <div class="example-line example-line-title">【第3关交作业｜山间民宿淡季短片】</div>
+                  <div class="example-line">① 需求假设验证：排掉了自养团队大店，摸清独立山间民宿主不指望爆款，只求淡季主页活着体面、不再忙到断更，已有两位老板主动要看样片和约试拍；</div>
+                  <div class="example-line">② 核心风险解除：已确认老板愿为省心买单，最后只需顺手确认前台能否配合发素材和想要的画风；</div>
+                  <div class="example-line">③ 瞄准用户与场景：瞄准忙店务、怕淡季主页停更的独立山间民宿主，先做轻省短片切口（只承诺约定步骤和内容，结果取决于双方配合与条件）；</div>
+                  <div class="example-line">④ 本次调研档位：处于「继续深入沟通推进试水」档，这周发样片推进试拍。</div>
+                </div>
               </div>
               <div class="example-item">
                 <div class="example-item-head">
                   <span class="example-tag alt">示例 2</span>
                   <span class="example-meta">知识服务 / to C｜拿到预付费档含共创</span>
                 </div>
-                <p class="example-item-text">【第3关交作业｜硬件产品经理立项模拟追问】①需求假设验证：聊完几位在职同行，验证了「立项上会前两周最怕被老板当场问穿返工」是硬刚需，排掉了只想听泛理论课的新手；②核心风险解除：用脱敏框架提前解掉了大家最担心的公司资料泄密顾虑，也确认单次60分钟拆解就能接住；③瞄准用户与场景：瞄准临上会救急的中小厂硬件产品经理，先做单次立项模拟追问与提纲排查（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：已做到「拿到预付费」档，实收2笔可退试水款，另锁定1位周末共创试跑！</p>
+                <div class="example-item-text">
+                  <div class="example-line example-line-title">【第3关交作业｜硬件产品经理立项模拟追问】</div>
+                  <div class="example-line">① 需求假设验证：聊完几位在职同行，验证了「立项上会前两周最怕被老板当场问穿返工」是硬刚需，排掉了只想听泛理论课的新手；</div>
+                  <div class="example-line">② 核心风险解除：用脱敏框架提前解掉了大家最担心的公司资料泄密顾虑，也确认单次60分钟拆解就能接住；</div>
+                  <div class="example-line">③ 瞄准用户与场景：瞄准临上会救急的中小厂硬件产品经理，先做单次立项模拟追问与提纲排查（只承诺约定步骤和内容，结果取决于双方配合与条件）；</div>
+                  <div class="example-line">④ 本次调研档位：已做到「拿到预付费」档，实收2笔可退试水款，另锁定1位周末共创试跑！</div>
+                </div>
               </div>
             </div>
           </div>
@@ -2783,7 +2807,7 @@
           shortTitle: '2. 渠道计划',
           sub: '产出渠道框架.md · 解锁 Skill 3+模板',
           shortCode: 'W03-2',
-          groupRemind: '出完渠道与访谈计划就能交（不用等聊完第 1 场！）：先发微信大群一句话写清先从哪 1–2 个渠道约谁，再回来提交，一次自动解锁 Skill 3 + 第 3 关通关模板。',
+          groupRemind: '出完渠道与访谈计划就能交（不用等聊完第 1 场！）：报告末尾已自动帮你写好可直接复制的一句话，直接发大群并贴到下面提交即可解锁 Skill 3 + 第 3 关通关模板。',
         },
         3: {
           title: '第 3 步｜需求推演终稿',
@@ -2814,7 +2838,7 @@
           min_md_chars: 100,
           report_label: '《渠道与访谈计划 .md》',
           summary_label: '小作业 2 一句话',
-          summary_hint: '写清你先从哪 1–2 个渠道约谁，以及今天迈出的第一步动作',
+          summary_hint: '报告末尾已自动帮你写好可直接复制的一句话，直接发大群并贴到下面提交即可解锁',
           group_check_label: '我已先将这句话发到实战营微信大群',
         },
         3: {
@@ -2844,7 +2868,7 @@
         namesLoaded: false,
         stages: DEFAULT_STAGES,
         surveyTiers: DEFAULT_SURVEY_TIERS,
-        assetSizes: { skill1: 33771, skill2: 45542, skill3: 56141, template: 15230 },
+        assetSizes: { skill1: 33771, skill2: 46461, skill3: 56141, template: 15606 },
         unlockedMax: 1,
         nodes: { 1: null, 2: null, 3: null },
         historyNodes: { 1: null, 2: null, 3: null },
@@ -3658,7 +3682,7 @@
                   <div class="flow-step-title">出计划就能交 → 解锁终稿包</div>
                 </div>
                 <p class="flow-step-text">
-                  拿到计划报告后，先发微信大群<strong>一句话说清先从哪 1–2 个渠道约谁</strong> → 再往下提交报告，<strong>一次自动解锁 Skill 3 + 通关模板</strong>！
+                  拿到计划报告后，<strong>报告末尾已自动帮你写好可直接复制的一句话，直接发大群并贴到下面提交即可解锁</strong>（一次自动解锁 Skill 3 + 通关模板）！
                 </p>
                 <div class="chip-group">
                   <span class="mat-chip amber">✓ 不用等聊完第 1 场就能交</span>
@@ -3674,9 +3698,9 @@
               <div class="flow-step">
                 <div class="flow-step-head">
                   <span class="flow-num">3.1</span>
-                  <div class="flow-step-title">见真用户 · 每聊 1 位跑 1 份 Skill 3 复盘</div>
+                  <div class="flow-step-title">去访谈用户 · 每聊完 1 位就用 Skill 3 出一份单场报告攒下来</div>
                 </div>
-                <p class="flow-step-text">把 Skill 3 <code>.zip</code> 拖进 AI 并发送启动词，每次聊完 1 位真实用户，把一手记录和用户模型喂给它，1 分钟沉淀单场复盘与下场补问建议：</p>
+                <p class="flow-step-text">去访谈真实用户之后，每聊完一位，就把 Skill 3 <code>.zip</code> 拖进 AI 并发送启动词，把本场一手记录和用户模型喂给它，用<strong>《第 3 关 Skill 3：单场用户访谈分析》</strong>出一份单场访谈报告攒下来（同时拿到下场补问建议）：</p>
                 <div class="chip-group">
                   <span class="mat-chip green">🎙️ 录音转文字 / 对话纪要 / 事后回忆笔记</span>
                   <span class="mat-chip neutral">📄 顺手带上 Skill 1 用户模型 .md</span>
@@ -3687,15 +3711,16 @@
                 </div>
                 <div class="callout-bar green">
                   <span>🎯</span>
-                  <span><strong>不卡死访谈场次数量！</strong>不拼凑数字，核心看需求验证是否更清晰、是否拿到真实用户反馈。</span>
+                  <span><strong>不卡死访谈场次数量！</strong>不拼凑数字，一份一份把单场访谈报告攒下来——等到你觉得手头反馈够清晰、可以完成需求推演的时候，再进入下面 3.2 汇总定稿。</span>
                 </div>
               </div>
 
               <div class="flow-step">
                 <div class="flow-step-head">
                   <span class="flow-num">3.2</span>
-                  <div class="flow-step-title">攒够真反馈 · 按《第 3 关通关模板》完成自主推演</div>
+                  <div class="flow-step-title">觉得反馈够清晰了 → 拿访谈报告 + 通关模板一起分析，完成《用户需求推演报告》</div>
                 </div>
+                <p class="flow-step-text">等到你觉得手头反馈够清晰、可以完成需求推演的时候，就开始把这些访谈过的用户报告信息，连同<strong>《第 3 关通关模板：用户自主分析与需求推演》</strong>一起拿去和 AI 分析（自己理解后再手改定稿），完成最终<strong>《用户需求推演报告》</strong>：</p>
                 <div class="paths-compare">
                   <div class="path-box recommended">
                     <div class="path-title">路径 A：先让 AI 按模板写初稿，自己理解再手改一遍 <span class="path-badge">推荐</span></div>
