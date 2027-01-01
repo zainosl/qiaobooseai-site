@@ -291,9 +291,16 @@ class W03StaticAndSecurityTests(unittest.TestCase):
         # Required 3-step onboarding verified URLs & prompt
         self.assertIn("https://www.doubao.com/download/desktop", html)
         self.assertIn("https://www.workbuddy.cn/", html)
-        self.assertIn("学习这个技能", html)
-        # Required collapsible Skill guide & Node 3 verbatim examples
-        self.assertIn("30 秒看懂怎么用 Skill（3 步）", html)
+        self.assertIn("请学习这个技能", html)
+        # Required sticky 3-node wizard, helper drawers, weapon library & Node 3 verbatim examples
+        self.assertIn("position: sticky;", html)
+        self.assertIn("第 1 步｜画清用户模型", html)
+        self.assertIn("第 2 步｜渠道与访谈计划", html)
+        self.assertIn("第 3 步｜需求推演终稿", html)
+        self.assertIn("推荐 AI 工具清单（支持拖入 .zip 技能包）", html)
+        self.assertIn("常见小问题 10 秒排障（6 问速查）", html)
+        self.assertIn("https://scn56ft587i4.feishu.cn/wiki/FDVOwXlHpiFLfgkThcec6pi7n7d", html)
+        self.assertIn("我的第 3 关作业提交汇总", html)
         self.assertIn("填写示例（照着填 1 分钟搞定）", html)
         self.assertIn(
             "【第3关交作业｜山间民宿淡季短片】①需求假设验证：排掉了自养团队大店，摸清独立山间民宿主不指望爆款，只求淡季主页活着体面、不再忙到断更，已有两位老板主动要看样片和约试拍；②核心风险解除：已确认老板愿为省心买单，最后只需顺手确认前台能否配合发素材和想要的画风；③瞄准用户与场景：瞄准忙店务、怕淡季主页停更的独立山间民宿主，先做轻省短片切口（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：处于「继续深入沟通推进试水」档，这周发样片推进试拍。",
