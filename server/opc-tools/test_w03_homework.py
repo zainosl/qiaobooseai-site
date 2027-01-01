@@ -292,6 +292,19 @@ class W03StaticAndSecurityTests(unittest.TestCase):
         self.assertIn("https://www.doubao.com/download/desktop", html)
         self.assertIn("https://www.workbuddy.cn/", html)
         self.assertIn("学习这个技能", html)
+        # Required collapsible Skill guide & Node 3 verbatim examples
+        self.assertIn("30 秒看懂怎么用 Skill（3 步）", html)
+        self.assertIn("填写示例（照着填 1 分钟搞定）", html)
+        self.assertIn(
+            "【第3关交作业｜山间民宿淡季短片】①需求假设验证：排掉了自养团队大店，摸清独立山间民宿主不指望爆款，只求淡季主页活着体面、不再忙到断更，已有两位老板主动要看样片和约试拍；②核心风险解除：已确认老板愿为省心买单，最后只需顺手确认前台能否配合发素材和想要的画风；③瞄准用户与场景：瞄准忙店务、怕淡季主页停更的独立山间民宿主，先做轻省短片切口（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：处于「继续深入沟通推进试水」档，这周发样片推进试拍。",
+            html,
+        )
+        self.assertIn(
+            "【第3关交作业｜硬件产品经理立项模拟追问】①需求假设验证：聊完几位在职同行，验证了「立项上会前两周最怕被老板当场问穿返工」是硬刚需，排掉了只想听泛理论课的新手；②核心风险解除：用脱敏框架提前解掉了大家最担心的公司资料泄密顾虑，也确认单次60分钟拆解就能接住；③瞄准用户与场景：瞄准临上会救急的中小厂硬件产品经理，先做单次立项模拟追问与提纲排查（只承诺约定步骤和内容，结果取决于双方配合与条件）；④本次调研档位：已做到「拿到预付费」档，实收2笔可退试水款，另锁定1位周末共创试跑！",
+            html,
+        )
+        # Zero internal version number noise (e.g. V1.0 / v2 / V3.2)
+        self.assertIsNone(re.search(r"(?<![A-Za-z0-9])[vV]\d+(?:\.\d+)*\b", html), "Version number noise found in opc/w03/index.html")
 
 
 class W03HttpIntegrationTests(unittest.TestCase):
@@ -458,12 +471,18 @@ class W03HttpIntegrationTests(unittest.TestCase):
 
         st_tpl, _, raw_tpl = _http_req(self.base, "GET", "/opc/api/w03/asset?key=template", cookie=cookie)
         self.assertEqual(st_tpl, 200)
-        self.assertEqual(len(raw_tpl), 13270)
+        self.assertEqual(len(raw_tpl), 14937)
+        self.assertEqual(
+            hashlib.sha256(raw_tpl).hexdigest(),
+            "f01ee7f54ed6124adaab96a3cfbbe6d2e15079a5e7f0db2f9239d0fddb0721f7",
+        )
         self.assertEqual(hashlib.sha256(raw_tpl).hexdigest(), w03_stage_config.OFFICIAL_ASSETS["template"]["expected_sha256"])
 
         st_tt, _, raw_tt = _http_req(self.base, "GET", "/opc/api/w03/template-text", cookie=cookie)
         self.assertEqual(st_tt, 200)
         tt = json.loads(raw_tt.decode("utf-8"))
+        self.assertEqual(tt["size_bytes"], 14937)
+        self.assertEqual(tt["sha256"], "f01ee7f54ed6124adaab96a3cfbbe6d2e15079a5e7f0db2f9239d0fddb0721f7")
         self.assertEqual(tt["sha256"], w03_stage_config.OFFICIAL_ASSETS["template"]["expected_sha256"])
         self.assertEqual(tt["content"].encode("utf-8"), raw_tpl)
 

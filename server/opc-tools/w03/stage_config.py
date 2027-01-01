@@ -58,8 +58,8 @@ OFFICIAL_ASSETS = {
         "unlock_min": 3,
         "free_download": False,
         "content_type": "text/markdown; charset=utf-8",
-        "expected_size": 13270,
-        "expected_sha256": "8eab53a5be98f925e0a169288e184a7f64bc4797f0877c76af9ad78c18d82308",
+        "expected_size": 14937,
+        "expected_sha256": "f01ee7f54ed6124adaab96a3cfbbe6d2e15079a5e7f0db2f9239d0fddb0721f7",
     },
 }  # type: Dict[str, Dict[str, Any]]
 
