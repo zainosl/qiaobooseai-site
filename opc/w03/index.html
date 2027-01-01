@@ -833,6 +833,12 @@
       color: #FFFFFF;
     }
 
+    .path-badge.optional {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
     .path-desc {
       font-size: 12.5px;
       color: var(--ink-secondary);
@@ -969,6 +975,10 @@
       border: 1px solid #EAE6DC;
       border-radius: 10px;
       padding: 11px 12px;
+    }
+
+    .faq-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
 
     .faq-q {
@@ -1570,79 +1580,6 @@
 
     .char-count-num.warn {
       color: var(--amber-deep);
-    }
-
-    /* 节点 1 可选用户模型图 */
-    .image-empty-zone {
-      border: 1.5px dashed #D3CEC0;
-      border-radius: var(--radius-md);
-      background: #FCFBF8;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-align: center;
-      transition: all 0.16s ease;
-      cursor: pointer;
-    }
-
-    .image-empty-zone:hover,
-    .image-empty-zone.dragover {
-      border-color: var(--brand);
-      background: var(--bg-soft-green);
-    }
-
-    .btn-img-choose {
-      background: var(--bg-soft-green);
-      color: var(--brand);
-      border: 1.5px solid rgba(15, 76, 58, 0.28);
-      border-radius: 9px;
-      padding: 8px 16px;
-      font-size: 13.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-img-choose:hover {
-      background: var(--brand);
-      color: #FFFFFF;
-    }
-
-    .image-preview-wrap {
-      display: none;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1px solid var(--border-hairline);
-      background: #FFFFFF;
-    }
-
-    .image-preview-wrap.visible {
-      display: block;
-    }
-
-    .image-preview-img {
-      display: block;
-      width: 100%;
-      max-height: 300px;
-      object-fit: contain;
-      background: var(--bg-warm);
-      cursor: zoom-in;
-    }
-
-    .image-preview-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 13px;
-      border-top: 1px solid var(--border-hairline);
-      font-size: 12px;
-      color: var(--ink-secondary);
-      flex-wrap: wrap;
     }
 
     /* 节点 3 调研档位 4 选 1 */
@@ -2632,7 +2569,7 @@
         <h2 class="submit-head-title" id="formNodeTitle">提交第 1 步作业｜画清用户模型</h2>
         <div class="callout-bar green" id="formGroupRemind">
           <span>📣</span>
-          <span id="formGroupRemindText">先发微信大群（用户模型图 + 一句话总结），再回到这里提交完整 .md 报告，提交后立刻自动解锁 Skill 2。</span>
+          <span id="formGroupRemindText">先发微信大群（完整《用户模型报告 .md》+ 一句话），再回到这里提交完整 .md 报告，提交后立刻自动解锁 Skill 2。</span>
         </div>
       </div>
 
@@ -2750,33 +2687,7 @@
           </div>
         </div>
 
-        <!-- 字段 3A（仅节点 1）：用户模型高清图（选填） -->
-        <div class="form-block" id="node1ImageBlock">
-          <div class="form-block-head">
-            <div class="form-block-title">
-              <span>3. 用户模型高清图（PNG / JPG / WebP）</span>
-              <span class="opt-tag">选填</span>
-            </div>
-            <span class="submit-kicker-note" id="node1ImageNote">支持点击选择、拖拽或 Ctrl+V / Cmd+V 粘贴（上限 20MB）</span>
-          </div>
-          <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-          <div class="image-empty-zone" id="imgDropZone" tabindex="0">
-            <button type="button" class="btn-img-choose" id="btnChooseImg">🖼️ 选择用户模型图文件</button>
-            <div class="md-upload-sub">也可拖拽图片到这里，或直接按 Ctrl+V / Cmd+V 粘贴剪贴板截图（不传也可直接提交）</div>
-          </div>
-          <div class="image-preview-wrap" id="imgPreviewWrap">
-            <img class="image-preview-img" id="imgPreviewEl" alt="用户模型图预览" />
-            <div class="image-preview-bar">
-              <span id="imgPreviewMeta"></span>
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="btn-ghost-sm" id="btnReplaceImg">更换图片</button>
-                <button type="button" class="btn-ghost-sm" id="btnClearImg">移除图片</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 字段 3B（仅节点 3）：调研档位 4 选 1（必填） -->
+        <!-- 字段 3（仅节点 3）：调研档位 4 选 1（必填） -->
         <div class="form-block" id="node3TierBlock" hidden>
           <div class="form-block-head">
             <div class="form-block-title">
@@ -2792,7 +2703,7 @@
         <div class="form-block">
           <label class="group-check-box" for="groupCheckInput">
             <input type="checkbox" id="groupCheckInput" />
-            <span id="groupCheckLabel">我已先将用户模型图和一句话发到实战营微信大群</span>
+            <span id="groupCheckLabel">我已先将完整《用户模型报告 .md》和一句话发到实战营微信大群</span>
           </label>
           <div class="group-gentle-tip" id="groupGentleTip">
             💡 温馨提示：建议先发实战营微信大群打卡，再回来交作业留档（未勾选也可正常提交）。
@@ -2822,7 +2733,7 @@
       </div>
       <div class="history-overview-grid" id="historyOverviewGrid"></div>
       <div id="historyContainer">
-        <div class="history-empty">选择微信群昵称并提交节点作业后，这里会汇总展示 3 个节点的提交状态、版次、报告原件与附图回看。</div>
+        <div class="history-empty">选择微信群昵称并提交节点作业后，这里会汇总展示 3 个节点的提交状态、版次与报告原件回看。</div>
       </div>
     </section>
   </main>
@@ -2851,7 +2762,6 @@
       const WEAPON_LIBRARY_URL = 'https://scn56ft587i4.feishu.cn/wiki/FDVOwXlHpiFLfgkThcec6pi7n7d';
       const START_SKILL_PROMPT = '请学习这个技能';
       const MAX_MD_BYTES = 5 * 1024 * 1024;
-      const MAX_IMG_BYTES = 20 * 1024 * 1024;
 
       const DEFAULT_SURVEY_TIERS = [
         { value: '拿到预付费', label: '拿到预付费', desc: '已有用户为最小方案或试水服务付款' },
@@ -2864,9 +2774,9 @@
         1: {
           title: '第 1 步｜画清用户模型',
           shortTitle: '1. 用户模型',
-          sub: '产出用户模型图+.md · 解锁 Skill 2',
+          sub: '产出完整 .md 报告+一句话 · 解锁 Skill 2',
           shortCode: 'W03-1',
-          groupRemind: '先发微信大群（用户模型图 + 一段总结与下一步行动），再回到下方提交完整 .md 报告，提交后立刻自动解锁 Skill 2。',
+          groupRemind: '先发微信大群（完整《用户模型报告 .md》+ 一句话），再回到下方提交完整 .md 报告，提交后立刻自动解锁 Skill 2。',
         },
         2: {
           title: '第 2 步｜渠道与访谈计划',
@@ -2894,7 +2804,7 @@
           report_label: '用户模型报告（.md）',
           summary_label: '小作业 1 一句话总结',
           summary_hint: '建议 120–240 字，写清核心目标用户分层、关键需求假设与下一步验证重点',
-          group_check_label: '我已先将用户模型图和一句话发到实战营微信大群',
+          group_check_label: '我已先将完整《用户模型报告 .md》和一句话发到实战营微信大群',
         },
         2: {
           num: 2,
@@ -2934,7 +2844,7 @@
         namesLoaded: false,
         stages: DEFAULT_STAGES,
         surveyTiers: DEFAULT_SURVEY_TIERS,
-        assetSizes: { skill1: 61064, skill2: 45542, skill3: 56141, template: 14937 },
+        assetSizes: { skill1: 33771, skill2: 45542, skill3: 56141, template: 15230 },
         unlockedMax: 1,
         nodes: { 1: null, 2: null, 3: null },
         historyNodes: { 1: null, 2: null, 3: null },
@@ -2942,8 +2852,6 @@
         mdMode: 'upload',
         selectedMdFile: null,
         selectedMdTextPreview: '',
-        selectedImgFile: null,
-        selectedImgDataUrl: '',
         selectedTier: '',
         submitting: false,
         templateTextCache: '',
@@ -2995,17 +2903,6 @@
       const node3CheckBadges = $('node3CheckBadges');
       const summaryCharNum = $('summaryCharNum');
       const summaryMinLabel = $('summaryMinLabel');
-
-      const node1ImageBlock = $('node1ImageBlock');
-      const node1ImageNote = $('node1ImageNote');
-      const imgFileInput = $('imgFileInput');
-      const imgDropZone = $('imgDropZone');
-      const btnChooseImg = $('btnChooseImg');
-      const imgPreviewWrap = $('imgPreviewWrap');
-      const imgPreviewEl = $('imgPreviewEl');
-      const imgPreviewMeta = $('imgPreviewMeta');
-      const btnReplaceImg = $('btnReplaceImg');
-      const btnClearImg = $('btnClearImg');
 
       const node3TierBlock = $('node3TierBlock');
       const tierGrid = $('tierGrid');
@@ -3492,12 +3389,11 @@
                 <div class="tool-hero-badge">✨ 第 1 步专属工具 · 免解锁直接下载</div>
                 <h2 class="tool-hero-title">第 3 关 Skill 1：画清用户模型与更新假设</h2>
                 <p class="tool-hero-desc">
-                  大约 10 分钟，把你脑子里的模糊方向画成一张高清用户模型图和纯用户需求假设，为后续约访真用户打好底子。
+                  大约 10 分钟，把你脑子里的模糊方向拆清成完整《用户模型报告 .md》和纯用户需求假设，为后续约访真用户打好底子。
                 </p>
                 <div class="tool-output-chips">
-                  <span class="tool-output-chip">📄 产出：完整用户模型报告（.md）</span>
-                  <span class="tool-output-chip">🖼️ 高清用户模型图（.png）</span>
-                  <span class="tool-output-chip">✍️ 一段总结与下一步行动</span>
+                  <span class="tool-output-chip">📄 产出：完整《用户模型报告 .md》</span>
+                  <span class="tool-output-chip">✍️ 一句话总结与下一步行动</span>
                 </div>
               </div>
               <div class="tool-hero-right">
@@ -3557,7 +3453,7 @@
                   <span class="tool-dual-tag amber">通关终稿模板</span>
                   <h3 class="tool-dual-title">《第 3 关通关模板：用户自主分析与需求推演》</h3>
                   <p class="tool-dual-desc">
-                    攒够真反馈后亲手填写，或发 AI 辅助起草后自己核对拍板，产出《用户需求推演报告 .md》与 4 要素总结。
+                    攒够真反馈后，优先发给任意 AI 按模板起草完整初稿、再由自己逐行理解手改定稿（也可直接亲手对照填写），产出《用户需求推演报告 .md》与 4 要素总结。
                   </p>
                 </div>
                 <div class="tool-dual-actions">
@@ -3572,7 +3468,22 @@
       }
 
       // ===================== 2. 渲染主视图第 2 块：可视化使用方法 + 折叠辅助抽屉 =====================
-      function renderHelperDrawersHtml() {
+      function renderHelperDrawersHtml(nodeNum) {
+        const weaponDrawerHtml = nodeNum === 2
+          ? `
+            <details class="drawer-item" id="weaponLibraryDrawer">
+              <summary>
+                <span>🧭 《前期找潜在客户渠道武器库（98 种方法）》自由翻查入口</span>
+                <span class="drawer-arrow">▾</span>
+              </summary>
+              <div class="drawer-content">
+                <p>除了 Skill 2 替你量身挑出的 3 条起手思路与 5 条拓展灵感外，如果你想跨行业多找找找人灵感，随时点击下方飞书文档自由翻查 12 大模块 × 98 种找人方法：</p>
+                <a class="weapon-link-btn" href="${WEAPON_LIBRARY_URL}" target="_blank" rel="noopener noreferrer">
+                  <span>🔗 打开《前期找潜在客户渠道武器库（98 种方法）》↗</span>
+                </a>
+              </div>
+            </details>`
+          : '';
         return `
           <div class="helper-drawers" aria-label="辅助工具与排障">
             <details class="drawer-item">
@@ -3585,7 +3496,7 @@
                 <div class="tool-links-grid">
                   <a class="tool-link-card" href="${DOUBAO_WORKBENCH_URL}" target="_blank" rel="noopener noreferrer">
                     <span class="tool-link-name">🖥️ 豆包工作台云电脑 ↗</span>
-                    <span class="tool-link-sub">国内首选 · 支持直拖 .zip 技能包并生成图片与 .md</span>
+                    <span class="tool-link-sub">国内首选 · 支持直拖 .zip 技能包并直接生成可下载 .md 报告</span>
                   </a>
                   <a class="tool-link-card" href="${WORKBUDDY_OFFICIAL_URL}" target="_blank" rel="noopener noreferrer">
                     <span class="tool-link-name">🤖 腾讯 WorkBuddy / CodeBuddy ↗</span>
@@ -3607,7 +3518,7 @@
 
             <details class="drawer-item">
               <summary>
-                <span>⚡ 常见小问题 10 秒排障（6 问速查）</span>
+                <span>⚡ 常见小问题 10 秒排障（5 问速查）</span>
                 <span class="drawer-arrow">▾</span>
               </summary>
               <div class="drawer-content">
@@ -3621,37 +3532,21 @@
                     <div class="faq-a">手里有几份发几份（1～3 份都能跑）；一份都没存的话，直接发「目标人群 + 具体方向 + 核心假设与担心风险」三段大白话给 Skill 1 照样开工。</div>
                   </div>
                   <div class="faq-card">
-                    <div class="faq-q">3. 跑 Skill 1 没看到高清 .png 模型图文件？</div>
-                    <div class="faq-a">对 AI 说：<code>请把高清用户模型图保存成可下载的 .png 文件，并把完整报告保存成可下载的 .md 文件发给我。</code> 若环境出不了图，AI 会给单页图卡，双击截大图即可。</div>
-                  </div>
-                  <div class="faq-card">
-                    <div class="faq-q">4. 换电脑或手机看不到之前解锁的 Skill？</div>
+                    <div class="faq-q">3. 换电脑或手机看不到之前解锁的 Skill？</div>
                     <div class="faq-a">点击顶部身份条重新选你之前认领的同一个微信群昵称，进度和已解锁节点会自动从飞书恢复。</div>
                   </div>
                   <div class="faq-card">
-                    <div class="faq-q">5. 跟真客户聊天对方不方便录音怎么办？</div>
+                    <div class="faq-q">4. 跟真客户聊天对方不方便录音怎么办？</div>
                     <div class="faq-a">大方停录、绝不强录！聊完 10 分钟内趁热口述转文字或随手写下回忆笔记，直接丢给 Skill 3 即可正常复盘。</div>
                   </div>
                   <div class="faq-card">
-                    <div class="faq-q">6. 提交后改了报告，能重新提交覆盖吗？</div>
+                    <div class="faq-q">5. 提交后改了报告，能重新提交覆盖吗？</div>
                     <div class="faq-a">可以！随时点顶部进度条回到对应节点，重新上传最新 .md 提交即可覆盖更新，历史版次全量留痕。</div>
                   </div>
                 </div>
               </div>
             </details>
-
-            <details class="drawer-item">
-              <summary>
-                <span>🧭 《前期找潜在客户渠道武器库（98 种方法）》自由翻查入口</span>
-                <span class="drawer-arrow">▾</span>
-              </summary>
-              <div class="drawer-content">
-                <p>除了 Skill 2 替你量身挑出的 3 条起手思路与 5 条拓展灵感外，如果你想跨行业多找找找人灵感，随时点击下方飞书文档自由翻查 12 大模块 × 98 种找人方法：</p>
-                <a class="weapon-link-btn" href="${WEAPON_LIBRARY_URL}" target="_blank" rel="noopener noreferrer">
-                  <span>🔗 打开《前期找潜在客户渠道武器库（98 种方法）》↗</span>
-                </a>
-              </div>
-            </details>
+            ${weaponDrawerHtml}
           </div>
         `;
       }
@@ -3701,11 +3596,10 @@
                   <div class="flow-step-title">拿成果 → 先发大群再提交</div>
                 </div>
                 <div class="chip-group">
-                  <span class="mat-chip green">完整 .md 报告</span>
-                  <span class="mat-chip green">高清用户模型 .png 图</span>
-                  <span class="mat-chip green">一段总结与下一步行动</span>
+                  <span class="mat-chip green">完整《用户模型报告 .md》</span>
+                  <span class="mat-chip green">一句话总结与下一步行动</span>
                 </div>
-                <p class="flow-step-text">先把<strong>「图 + 总结」</strong>发到微信大群，再往下提交报告，<strong>当场秒解锁 Skill 2</strong>！</p>
+                <p class="flow-step-text">先把<strong>「完整《用户模型报告 .md》+ 一句话」</strong>发到微信大群，再往下提交报告，<strong>当场秒解锁 Skill 2</strong>！</p>
               </div>
             </div>
           `;
@@ -3804,12 +3698,12 @@
                 </div>
                 <div class="paths-compare">
                   <div class="path-box recommended">
-                    <div class="path-title">路径 A：亲手填写 <span class="path-badge">推荐</span></div>
-                    <div class="path-desc">翻一遍攒下的单场访谈报告，花 20–30 分钟照着通关模板里的 5 个大白话小步亲手填完。</div>
+                    <div class="path-title">路径 A：先让 AI 按模板写初稿，自己理解再手改一遍 <span class="path-badge">推荐</span></div>
+                    <div class="path-desc">把攒下的多份单场访谈报告 + 《第 3 关通关模板》一起发给任意 AI 先整理出完整初稿，然后自己逐行读懂、亲手修改定稿（不怕卡壳不知道怎么下笔，同时把商业判断主权稳稳抓在自己手里）。</div>
                   </div>
                   <div class="path-box">
-                    <div class="path-title">路径 B：AI 辅助起草 → 自己拍板</div>
-                    <div class="path-desc">把多份单场访谈报告 + 通关模板发给任意 AI 整理初稿，再由你逐格核对事实、删改拍板定稿。</div>
+                    <div class="path-title">路径 B：直接亲手对照填写 <span class="path-badge optional">可选</span></div>
+                    <div class="path-desc">如果习惯自己从零动笔，也可以对照单场访谈报告直接按模板 5 步空白格手填。</div>
                   </div>
                 </div>
                 <div class="chip-group">
@@ -3842,7 +3736,7 @@
           </div>
           <div class="guide-card-body">
             ${bodyHtml}
-            ${renderHelperDrawersHtml()}
+            ${renderHelperDrawersHtml(n)}
           </div>
         `;
       }
@@ -3883,7 +3777,6 @@
         summaryHintNote.textContent = st.summary_hint;
         summaryMinLabel.textContent = `（至少 ${st.min_summary_chars} 字）`;
 
-        node1ImageBlock.hidden = n !== 1;
         node3TierBlock.hidden = n !== 3;
         node3CheckBadges.hidden = n !== 3;
         node3ExamplesCard.hidden = n !== 3;
@@ -3891,12 +3784,6 @@
           node3ExamplesBody.hidden = true;
           btnToggleNode3Examples.setAttribute('aria-expanded', 'false');
           node3ExamplesChevron.textContent = '展开 2 条示例 ▾';
-        }
-
-        if (n === 1) {
-          node1ImageNote.textContent = isResubmit && prevNode.has_image
-            ? '不选新图将自动保留上次提交的用户模型图，不会误清空'
-            : '支持点击选择、拖拽或 Ctrl+V / Cmd+V 粘贴（上限 20MB）';
         }
 
         groupCheckLabel.textContent = st.group_check_label;
@@ -3907,14 +3794,10 @@
           mdFileInput.value = '';
           mdPasteTextarea.value = '';
           mdPasteCount.textContent = '0';
-          state.selectedImgFile = null;
-          state.selectedImgDataUrl = '';
-          imgFileInput.value = '';
           summaryTextarea.value = isResubmit && prevNode.summary ? prevNode.summary : '';
           state.selectedTier = (n === 3 && isResubmit && prevNode.survey_tier) ? prevNode.survey_tier : '';
           groupCheckInput.checked = Boolean(isResubmit && prevNode.posted_in_group);
           renderMdFileBox();
-          renderImgBox();
           renderTierRadios();
           showFormError('');
         }
@@ -3954,19 +3837,6 @@
           mdDropZone.classList.remove('has-file');
           mdDropEmpty.hidden = false;
           mdDropFilled.hidden = true;
-        }
-      }
-
-      function renderImgBox() {
-        if (state.selectedImgFile && state.selectedImgDataUrl) {
-          imgDropZone.hidden = true;
-          imgPreviewWrap.classList.add('visible');
-          imgPreviewEl.src = state.selectedImgDataUrl;
-          imgPreviewMeta.textContent = `${state.selectedImgFile.name || '剪贴板图片.png'} · ${formatBytes(state.selectedImgFile.size)}`;
-        } else {
-          imgDropZone.hidden = false;
-          imgPreviewWrap.classList.remove('visible');
-          imgPreviewEl.removeAttribute('src');
         }
       }
 
@@ -4101,9 +3971,9 @@
           const imgHtml = (n === 1 && hn.image)
             ? `
               <div>
-                <div class="history-detail-label"><span>用户模型附图（点击查看大图）</span></div>
+                <div class="history-detail-label"><span>历史存档附图（点击查看大图）</span></div>
                 <div class="history-thumb-wrap" data-zoom-node="${n}">
-                  <img class="history-thumb-img" src="${hn.image}" alt="节点 1 用户模型图" />
+                  <img class="history-thumb-img" src="${hn.image}" alt="节点 1 历史附图" />
                 </div>
               </div>`
             : '';
@@ -4158,7 +4028,7 @@
         if (!items.length) {
           historyContainer.innerHTML = state.bound
             ? '<div class="history-empty">还没有提交记录。下载上方 Skill 1 跑完用户模型后，先发微信大群再回到本页提交即可！</div>'
-            : '<div class="history-empty">选择微信群昵称并提交节点作业后，这里会汇总展示每个节点的最新版本、报告原件与附图回看。</div>';
+            : '<div class="history-empty">选择微信群昵称并提交节点作业后，这里会汇总展示每个节点的最新版本与报告原件回看。</div>';
         } else {
           historyContainer.innerHTML = '<div class="history-list">' + items.join('') + '</div>';
         }
@@ -4216,26 +4086,6 @@
         reader.onload = () => { state.selectedMdTextPreview = String(reader.result || ''); };
         reader.readAsText(file, 'utf-8');
         renderMdFileBox();
-      }
-
-      function handleImgFile(file) {
-        if (!file) return;
-        if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type || '') && !/\.(png|jpe?g|webp|gif)$/i.test(file.name || '')) {
-          showFormError('图片格式不支持，请选择 PNG / JPG / WebP / GIF 格式');
-          return;
-        }
-        if (file.size > MAX_IMG_BYTES) {
-          showFormError('用户模型图过大（上限 20MB），请压缩后重试');
-          return;
-        }
-        showFormError('');
-        state.selectedImgFile = file;
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.selectedImgDataUrl = String(reader.result || '');
-          renderImgBox();
-        };
-        reader.readAsDataURL(file);
       }
 
       // ===================== API 通信 =====================
@@ -4361,11 +4211,6 @@
           return;
         }
 
-        if (n === 1 && state.selectedImgFile && state.selectedImgFile.size > MAX_IMG_BYTES) {
-          showFormError('用户模型图过大（上限 20MB），请压缩后重试');
-          return;
-        }
-
         if (n === 3 && !state.selectedTier) {
           showFormError('请先选择「本次需求调研做到什么档位」（必填 4 选 1）');
           node3TierBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4380,9 +4225,6 @@
           fd.append('md_file', state.selectedMdFile, state.selectedMdFile.name);
         } else {
           fd.append('md_text', pastedMd);
-        }
-        if (n === 1 && state.selectedImgFile) {
-          fd.append('image_file', state.selectedImgFile, state.selectedImgFile.name || 'user_model.png');
         }
         if (n === 3) {
           fd.append('survey_tier', state.selectedTier);
@@ -4416,7 +4258,7 @@
             survey_tier: data.survey_tier || '',
             review_status: data.review_status || '',
             posted_in_group: groupCheckInput.checked,
-            has_image: n === 1 ? Boolean(state.selectedImgFile || (state.nodes[1] && state.nodes[1].has_image)) : false,
+            has_image: n === 1 ? Boolean(state.nodes[1] && state.nodes[1].has_image) : false,
           };
 
           renderIdentityBar();
@@ -4510,46 +4352,6 @@
 
       summaryTextarea.addEventListener('input', updateSummaryMeter);
 
-      btnChooseImg.addEventListener('click', (e) => { e.stopPropagation(); imgFileInput.click(); });
-      imgDropZone.addEventListener('click', () => imgFileInput.click());
-      imgDropZone.addEventListener('dragover', (e) => { e.preventDefault(); imgDropZone.classList.add('dragover'); });
-      imgDropZone.addEventListener('dragleave', () => imgDropZone.classList.remove('dragover'));
-      imgDropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        imgDropZone.classList.remove('dragover');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleImgFile(e.dataTransfer.files[0]);
-        }
-      });
-      imgFileInput.addEventListener('change', () => {
-        if (imgFileInput.files && imgFileInput.files[0]) handleImgFile(imgFileInput.files[0]);
-      });
-      btnReplaceImg.addEventListener('click', () => imgFileInput.click());
-      btnClearImg.addEventListener('click', () => {
-        state.selectedImgFile = null;
-        state.selectedImgDataUrl = '';
-        imgFileInput.value = '';
-        renderImgBox();
-      });
-      imgPreviewEl.addEventListener('click', () => {
-        if (state.selectedImgDataUrl) {
-          openModal('🖼️ 用户模型图预览', `<img class="lightbox-img" src="${state.selectedImgDataUrl}" alt="用户模型图大图" />`, true);
-        }
-      });
-      document.addEventListener('paste', (e) => {
-        if (state.activeNode !== 1 || !e.clipboardData || !e.clipboardData.items) return;
-        for (const item of e.clipboardData.items) {
-          if (item.type && item.type.startsWith('image/')) {
-            const file = item.getAsFile();
-            if (file) {
-              handleImgFile(file);
-              showToast('🖼️ 已从剪贴板粘贴用户模型图');
-              break;
-            }
-          }
-        }
-      });
-
       tierGrid.addEventListener('change', (e) => {
         if (e.target && e.target.name === 'survey_tier') {
           state.selectedTier = e.target.value;
@@ -4620,7 +4422,7 @@
         if (zoomWrap) {
           const hn = state.historyNodes[Number(zoomWrap.dataset.zoomNode)];
           if (hn && hn.image) {
-            openModal('🖼️ 第 1 步用户模型图', `<img class="lightbox-img" src="${hn.image}" alt="用户模型图大图" />`, true);
+            openModal('🖼️ 第 1 步历史附图', `<img class="lightbox-img" src="${hn.image}" alt="历史附图大图" />`, true);
           }
         }
       });

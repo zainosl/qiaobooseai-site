@@ -283,23 +283,51 @@ class W03StaticAndSecurityTests(unittest.TestCase):
 
         self.assertIn('content="noindex, nofollow"', html)
         self.assertNotIn("fonts.googleapis.com", html)
-        # Zero banned words
-        for banned in ("陪跑", "Skill 4", "Skill4", "skill4", "证书已发放", "下载证书", "已自动通关"):
+        # Zero banned words (incl. removed Node 1 PNG image artifacts & 找法层 typo)
+        for banned in (
+            "陪跑",
+            "Skill 4",
+            "Skill4",
+            "skill4",
+            "证书已发放",
+            "下载证书",
+            "已自动通关",
+            "高清用户模型图",
+            "高清用户模型 .png",
+            "没看到高清 .png",
+            "选择用户模型图文件",
+            "node1ImageBlock",
+            "找法层",
+        ):
             self.assertNotIn(banned, html, "Banned word found in opc/w03/index.html: %s" % banned)
+        # Backend stage_config Node 1 copy must also have zero residual 用户模型图 / 找法层
+        stage1_cfg = w03_stage_config.STAGES_SPEC["1"]
+        for field_k in ("subtitle", "step_guide", "group_check_label"):
+            self.assertNotIn("用户模型图", stage1_cfg[field_k], "Residual 用户模型图 in stage_config stage 1 %s" % field_k)
+        self.assertNotIn("找法层", json.dumps(w03_stage_config.STAGES_SPEC, ensure_ascii=False))
         # Required P0 warm manual review copy
         self.assertIn("第 3 关通关大作业已提交成功！老师将逐份人工审阅后为你亲自颁发第 3 关【探需者】证书", html)
         # Required 3-step onboarding verified URLs & prompt
         self.assertIn("https://www.doubao.com/download/desktop", html)
         self.assertIn("https://www.workbuddy.cn/", html)
         self.assertIn("请学习这个技能", html)
-        # Required sticky 3-node wizard, helper drawers, weapon library & Node 3 verbatim examples
+        # Required sticky 3-node wizard, helper drawers, Node-2-only weapon library & Node 3 verbatim examples
         self.assertIn("position: sticky;", html)
         self.assertIn("第 1 步｜画清用户模型", html)
         self.assertIn("第 2 步｜渠道与访谈计划", html)
         self.assertIn("第 3 步｜需求推演终稿", html)
         self.assertIn("推荐 AI 工具清单（支持拖入 .zip 技能包）", html)
-        self.assertIn("常见小问题 10 秒排障（6 问速查）", html)
+        self.assertIn("常见小问题 10 秒排障（5 问速查）", html)
+        self.assertIn("const weaponDrawerHtml = nodeNum === 2", html)
         self.assertIn("https://scn56ft587i4.feishu.cn/wiki/FDVOwXlHpiFLfgkThcec6pi7n7d", html)
+        # Node 3 dual-path order: Path A (AI first, recommended) BEFORE Path B (manual fill, optional)
+        idx_path_a = html.find("路径 A：先让 AI 按模板写初稿，自己理解再手改一遍")
+        idx_path_b = html.find("路径 B：直接亲手对照填写")
+        self.assertGreater(idx_path_a, 0, "Missing Node 3 Path A AI-first copy")
+        self.assertGreater(idx_path_b, 0, "Missing Node 3 Path B manual-fill copy")
+        self.assertLess(idx_path_a, idx_path_b, "Node 3 Path A must appear before Path B")
+        self.assertIn("先让 AI 按模板写初稿，自己理解再手改一遍 <span class=\"path-badge\">推荐</span>", html)
+        self.assertIn("直接亲手对照填写 <span class=\"path-badge optional\">可选</span>", html)
         self.assertIn("我的第 3 关作业提交汇总", html)
         self.assertIn("填写示例（照着填 1 分钟搞定）", html)
         self.assertIn(
@@ -364,7 +392,11 @@ class W03HttpIntegrationTests(unittest.TestCase):
         # 1. Free top download of skill1 (NO cookie, NO login!)
         st, hdrs, raw = _http_req(self.base, "GET", "/opc/api/w03/asset?key=skill1")
         self.assertEqual(st, 200)
-        self.assertEqual(len(raw), 61064)
+        self.assertEqual(len(raw), 33771)
+        self.assertEqual(
+            hashlib.sha256(raw).hexdigest(),
+            "696226afca11481f80f5958afe17f7d3a8528dcbc12b574a63dfb83e56cc5260",
+        )
         self.assertEqual(hashlib.sha256(raw).hexdigest(), w03_stage_config.OFFICIAL_ASSETS["skill1"]["expected_sha256"])
         self.assertIn("noindex, nofollow", hdrs.get("X-Robots-Tag", ""))
 
@@ -478,18 +510,18 @@ class W03HttpIntegrationTests(unittest.TestCase):
 
         st_tpl, _, raw_tpl = _http_req(self.base, "GET", "/opc/api/w03/asset?key=template", cookie=cookie)
         self.assertEqual(st_tpl, 200)
-        self.assertEqual(len(raw_tpl), 14937)
+        self.assertEqual(len(raw_tpl), 15230)
         self.assertEqual(
             hashlib.sha256(raw_tpl).hexdigest(),
-            "f01ee7f54ed6124adaab96a3cfbbe6d2e15079a5e7f0db2f9239d0fddb0721f7",
+            "1010a37b4ac80c8e186bd57d370bc32d0544ea7ac7e9da46b4f36f0d33f3e2f9",
         )
         self.assertEqual(hashlib.sha256(raw_tpl).hexdigest(), w03_stage_config.OFFICIAL_ASSETS["template"]["expected_sha256"])
 
         st_tt, _, raw_tt = _http_req(self.base, "GET", "/opc/api/w03/template-text", cookie=cookie)
         self.assertEqual(st_tt, 200)
         tt = json.loads(raw_tt.decode("utf-8"))
-        self.assertEqual(tt["size_bytes"], 14937)
-        self.assertEqual(tt["sha256"], "f01ee7f54ed6124adaab96a3cfbbe6d2e15079a5e7f0db2f9239d0fddb0721f7")
+        self.assertEqual(tt["size_bytes"], 15230)
+        self.assertEqual(tt["sha256"], "1010a37b4ac80c8e186bd57d370bc32d0544ea7ac7e9da46b4f36f0d33f3e2f9")
         self.assertEqual(tt["sha256"], w03_stage_config.OFFICIAL_ASSETS["template"]["expected_sha256"])
         self.assertEqual(tt["content"].encode("utf-8"), raw_tpl)
 
